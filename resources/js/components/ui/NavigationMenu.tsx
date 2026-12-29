@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import {
     ChevronDown,
     GraduationCap,
@@ -11,11 +11,13 @@ import {
 } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
+import type { SharedProps } from '@/types';
 
 type MenuKey = 'home' | 'programs' | 'services' | null;
 
 export function DesktopNavigationMenu({ currentUrl }: { currentUrl: string }) {
     const { t } = useI18n();
+    const { navPrograms = [] } = usePage<SharedProps>().props;
     const [openMenu, setOpenMenu] = useState<MenuKey>(null);
     const closeTimer = useRef<number | null>(null);
     const containerRef = useRef<HTMLDivElement>(null);
@@ -176,48 +178,62 @@ export function DesktopNavigationMenu({ currentUrl }: { currentUrl: string }) {
                         className="absolute top-full left-0 z-50 mt-2.5 w-[560px] rounded-xl border border-white/15 bg-dark-green-900/95 p-4 backdrop-blur-md"
                     >
                         <div className="grid grid-cols-2 gap-2">
-                            {[
-                                {
-                                    title: t.nav.catWorship,
-                                    desc: t.nav.catWorshipDesc,
-                                    href: '/programs/kajian-rutin-majelis-ilmu',
-                                },
-                                {
-                                    title: t.nav.catEducation,
-                                    desc: t.nav.catEducationDesc,
-                                    href: '/programs/tpq-missi-islam-generasi-qurani',
-                                },
-                                {
-                                    title: t.nav.catSocial,
-                                    desc: t.nav.catSocialDesc,
-                                    href: '/programs/jumat-berbagi-dapur-peduli',
-                                },
-                                {
-                                    title: t.nav.catYouth,
-                                    desc: t.nav.catYouthDesc,
-                                    href: '/programs/missi-youth-circle',
-                                },
-                                {
-                                    title: t.nav.catEmpowerment,
-                                    desc: t.nav.catEmpowermentDesc,
-                                    href: '/programs/klinik-usaha-pemberdayaan-jamaah',
-                                },
-                                {
-                                    title: t.nav.allPrograms,
-                                    desc: t.nav.allProgramsDesc,
-                                    href: '/programs',
-                                },
-                            ].map((item) => (
-                                <Link
-                                    key={item.href + item.title}
-                                    href={item.href}
-                                    onClick={() => setOpenMenu(null)}
-                                    className="rounded-lg p-3 transition-colors hover:bg-white/8"
-                                >
-                                    <p className="text-sm font-semibold text-white">{item.title}</p>
-                                    <p className="mt-0.5 text-xs leading-relaxed text-white/60">{item.desc}</p>
-                                </Link>
-                            ))}
+                            {(navPrograms.length > 0
+                                ? navPrograms.slice(0, 5).map((program) => ({
+                                      title: program.title,
+                                      desc: program.summary || program.category,
+                                      href: `/programs/${program.slug}`,
+                                  }))
+                                : [
+                                      {
+                                          title: t.nav.catWorship,
+                                          desc: t.nav.catWorshipDesc,
+                                          href: '/programs?category=Worship+and+Islamic+Activities',
+                                      },
+                                      {
+                                          title: t.nav.catEducation,
+                                          desc: t.nav.catEducationDesc,
+                                          href: '/programs?category=Education',
+                                      },
+                                      {
+                                          title: t.nav.catSocial,
+                                          desc: t.nav.catSocialDesc,
+                                          href: '/programs?category=Social+and+Humanity',
+                                      },
+                                      {
+                                          title: t.nav.catYouth,
+                                          desc: t.nav.catYouthDesc,
+                                          href: '/programs?category=Youth+and+Community',
+                                      },
+                                      {
+                                          title: t.nav.catEmpowerment,
+                                          desc: t.nav.catEmpowermentDesc,
+                                          href: '/programs?category=Empowerment',
+                                      },
+                                  ]
+                            )
+                                .concat([
+                                    {
+                                        title: t.nav.allPrograms,
+                                        desc: t.nav.allProgramsDesc,
+                                        href: '/programs',
+                                    },
+                                ])
+                                .map((item) => (
+                                    <Link
+                                        key={item.href + item.title}
+                                        href={item.href}
+                                        onClick={() => setOpenMenu(null)}
+                                        className="rounded-lg p-3 transition-colors hover:bg-white/8"
+                                    >
+                                        <p className="line-clamp-1 text-sm font-semibold text-white">
+                                            {item.title}
+                                        </p>
+                                        <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-white/60">
+                                            {item.desc}
+                                        </p>
+                                    </Link>
+                                ))}
                         </div>
                     </div>
                 )}

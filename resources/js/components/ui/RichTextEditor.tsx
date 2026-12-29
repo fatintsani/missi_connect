@@ -195,9 +195,9 @@ export function RichTextEditor({
     return (
         <div
             className={cn(
-                'overflow-hidden rounded-lg border border-grey-border bg-white transition-colors focus-within:border-dark-green focus-within:ring-2 focus-within:ring-dark-green/15',
+                'overflow-hidden rounded-xl border border-grey-border bg-white transition-all focus-within:border-dark-green focus-within:ring-2 focus-within:ring-dark-green/15',
                 hasError && 'border-red-600 focus-within:border-red-600 focus-within:ring-red-600/15',
-                disabled && 'cursor-not-allowed opacity-70',
+                disabled && 'cursor-not-allowed bg-ivory/60 opacity-75',
                 className,
             )}
         >
@@ -319,7 +319,7 @@ export function RichTextEditor({
             <div className="relative">
                 {isEmpty && placeholder && (
                     <div
-                        className="pointer-events-none absolute top-2.5 left-3.5 right-3.5 text-sm text-grey/70"
+                        className="pointer-events-none absolute top-2.5 right-3.5 left-3.5 text-sm font-normal text-grey/65 select-none"
                         aria-hidden="true"
                     >
                         {placeholder}

@@ -365,6 +365,14 @@ export interface FacilityItem {
     notes: string | null;
 }
 
+export interface NavProgramItem {
+    id: number;
+    title: string;
+    slug: string;
+    summary: string | null;
+    category: string;
+}
+
 export interface SharedProps {
     [key: string]: unknown;
     locale: 'en' | 'id';
@@ -376,4 +384,5 @@ export interface SharedProps {
         error: string | null;
     };
     site: SiteSettings;
+    navPrograms?: NavProgramItem[];
 }

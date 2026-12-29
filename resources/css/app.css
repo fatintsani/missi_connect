@@ -119,6 +119,21 @@
         touch-action: manipulation;
     }
 
+    input::placeholder,
+    textarea::placeholder {
+        color: rgba(115, 123, 120, 0.65);
+        font-weight: 400;
+    }
+
+    input[type='range'] {
+        accent-color: #173F35;
+    }
+
+    input[type='checkbox'],
+    input[type='radio'] {
+        accent-color: #173F35;
+    }
+
     ::-webkit-scrollbar {
         width: 7px;
         height: 7px;

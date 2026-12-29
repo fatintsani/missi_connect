@@ -26,8 +26,8 @@ export default function ProgramDetail({ program, relatedEvents, galleries }: Pro
         <PublicLayout>
             <Head title={`${program.title} | ${t.nav.programs}`} />
 
-            <section className="py-8 lg:py-12">
-                <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <section className="py-10 lg:py-14">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div className="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
                         {/* Left Column: Clean Editorial Content */}
                         <article className="space-y-6 lg:col-span-8">

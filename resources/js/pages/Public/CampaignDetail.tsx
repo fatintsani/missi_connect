@@ -14,7 +14,7 @@ import { PublicLayout } from '@/layouts/PublicLayout';
 import { Reveal } from '@/components/motion/Reveal';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Input, Select, Textarea } from '@/components/ui/FormControls';
+import { Checkbox, FileUpload, Input, Select, Textarea } from '@/components/ui/FormControls';
 import { useI18n } from '@/i18n';
 import { formatCurrencyIDR, formatDate } from '@/lib/utils';
 import type { Campaign, CampaignUpdate } from '@/types';
@@ -81,26 +81,8 @@ export default function CampaignDetail({ campaign, recentDonors }: CampaignDetai
         <PublicLayout>
             <Head title={`${campaign.title} | MissiConnect`} />
 
-            <section className="py-8 lg:py-12">
-                <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-                    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-                        <Link
-                            href="/contribute"
-                            className="inline-flex items-center gap-2 text-sm font-medium text-grey transition-colors hover:text-dark-green"
-                        >
-                            <ArrowLeft className="h-4 w-4" />
-                            <span>
-                                {isId ? 'Kembali ke Daftar Kampanye' : 'Back to Campaigns'}
-                            </span>
-                        </Link>
-                        <Link
-                            href="/donations/track"
-                            className="text-xs font-semibold text-terracotta hover:underline"
-                        >
-                            {isId ? 'Lacak Status Donasi →' : 'Track Donation Status →'}
-                        </Link>
-                    </div>
-
+            <section className="py-10 lg:py-14">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
                         {/* Left Column: Campaign Info, Progress, Updates, Verified Donors */}
                         <div className="space-y-8 lg:col-span-7">
@@ -264,6 +246,24 @@ export default function CampaignDetail({ campaign, recentDonors }: CampaignDetai
                                         </div>
                                     </div>
                                 )}
+
+                                <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-grey-border pt-6">
+                                    <Link
+                                        href="/contribute"
+                                        className="inline-flex items-center gap-2 text-sm font-medium text-grey transition-colors hover:text-dark-green"
+                                    >
+                                        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                                        <span>
+                                            {isId ? 'Kembali ke Daftar Kampanye' : 'Back to Campaigns'}
+                                        </span>
+                                    </Link>
+                                    <Link
+                                        href="/donations/track"
+                                        className="text-sm font-semibold text-terracotta hover:underline"
+                                    >
+                                        {isId ? 'Lacak Status Donasi →' : 'Track Donation Status →'}
+                                    </Link>
+                                </div>
                             </Reveal>
                         </div>
 
@@ -399,24 +399,19 @@ export default function CampaignDetail({ campaign, recentDonors }: CampaignDetai
                                                 error={form.errors.donor_name}
                                             />
 
-                                            <label className="flex items-center gap-2 text-xs font-medium text-dark-green cursor-pointer">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={form.data.is_anonymous}
-                                                    onChange={(e) =>
-                                                        form.setData(
-                                                            'is_anonymous',
-                                                            e.target.checked,
-                                                        )
-                                                    }
-                                                    className="accent-dark-green"
-                                                />
-                                                <span>
-                                                    {isId
-                                                        ? 'Tampilkan sebagai "Hamba Allah" di daftar publik'
-                                                        : 'Display as "Hamba Allah" (Anonymous) publicly'}
-                                                </span>
-                                            </label>
+                                            <Checkbox
+                                                label={
+                                                    <span className="text-xs">
+                                                        {isId
+                                                            ? 'Tampilkan sebagai "Hamba Allah" di daftar publik'
+                                                            : 'Display as "Hamba Allah" (Anonymous) publicly'}
+                                                    </span>
+                                                }
+                                                checked={form.data.is_anonymous}
+                                                onChange={(checked) =>
+                                                    form.setData('is_anonymous', checked)
+                                                }
+                                            />
 
                                             <div className="grid gap-3 sm:grid-cols-2">
                                                 <Input
@@ -480,32 +475,24 @@ export default function CampaignDetail({ campaign, recentDonors }: CampaignDetai
                                                 />
                                             </div>
 
-                                            <div>
-                                                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-dark-green">
-                                                    <Upload className="h-3.5 w-3.5 text-terracotta" />
-                                                    <span>
-                                                        {isId
-                                                            ? 'Unggah Bukti Transfer / QRIS (JPG, PNG, PDF, maks 4MB)'
-                                                            : 'Upload Payment Proof (JPG, PNG, PDF, max 4MB)'}
-                                                    </span>
-                                                </label>
-                                                <input
-                                                    type="file"
-                                                    accept="image/jpeg,image/png,image/webp,application/pdf"
-                                                    onChange={(e) =>
-                                                        form.setData(
-                                                            'evidence_file',
-                                                            e.target.files?.[0] || null,
-                                                        )
-                                                    }
-                                                    className="w-full rounded-xl border border-grey-border bg-ivory/40 px-3 py-2 text-xs text-grey"
-                                                />
-                                                {form.errors.evidence_file && (
-                                                    <p className="mt-1 text-xs text-red-700">
-                                                        {form.errors.evidence_file}
-                                                    </p>
-                                                )}
-                                            </div>
+                                            <FileUpload
+                                                label={
+                                                    isId
+                                                        ? 'Bukti Transfer / QRIS (JPG, PNG, PDF, maks 4MB)'
+                                                        : 'Payment Proof (JPG, PNG, PDF, max 4MB)'
+                                                }
+                                                accept="image/jpeg,image/png,image/webp,application/pdf"
+                                                file={form.data.evidence_file}
+                                                onChange={(file) =>
+                                                    form.setData('evidence_file', file)
+                                                }
+                                                placeholder={
+                                                    isId
+                                                        ? 'Pilih gambar atau PDF bukti transfer'
+                                                        : 'Select image or PDF proof'
+                                                }
+                                                error={form.errors.evidence_file}
+                                            />
 
                                             <Textarea
                                                 label={

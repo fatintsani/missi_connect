@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, KeyRound } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/FormControls';
+import { Checkbox, Input } from '@/components/ui/FormControls';
 import { useI18n } from '@/i18n';
 import { authenticateWithPasskey, isPasskeySupported } from '@/lib/passkey';
 import type { SharedProps } from '@/types';
@@ -242,15 +242,11 @@ export default function Login({ initialMode = 'login' }: { initialMode?: 'login'
                                     />
                                 </div>
 
-                                <label className="flex items-center gap-2 text-xs text-grey cursor-pointer">
-                                    <input
-                                        type="checkbox"
-                                        checked={loginForm.data.remember}
-                                        onChange={(e) => loginForm.setData('remember', e.target.checked)}
-                                        className="rounded border-grey-border text-dark-green focus:ring-dark-green"
-                                    />
-                                    <span>{t.auth.rememberMe}</span>
-                                </label>
+                                <Checkbox
+                                    label={<span className="text-xs text-grey">{t.auth.rememberMe}</span>}
+                                    checked={loginForm.data.remember}
+                                    onChange={(checked) => loginForm.setData('remember', checked)}
+                                />
 
                                 <Button type="submit" variant="terracotta" className="w-full" loading={loginForm.processing}>
                                     {t.auth.submitBtn}

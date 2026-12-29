@@ -31,7 +31,7 @@ export function PublicLayout({
     transparentHeader?: boolean;
 }) {
     const { url, props } = usePage<SharedProps>();
-    const { auth, flash, site } = props;
+    const { auth, flash, site, navPrograms = [] } = props;
     const { locale, t } = useI18n();
     const [mobileOpen, setMobileOpen] = useState(false);
     const [mobileGroup, setMobileGroup] = useState<'home' | 'programs' | 'services' | null>(null);
@@ -81,11 +81,18 @@ export function PublicLayout({
             label: t.nav.programs,
             active: isActive('/programs'),
             items: [
-                { label: t.nav.catWorship, href: '/programs/kajian-rutin-majelis-ilmu' },
-                { label: t.nav.catEducation, href: '/programs/tpq-missi-islam-generasi-qurani' },
-                { label: t.nav.catSocial, href: '/programs/jumat-berbagi-dapur-peduli' },
-                { label: t.nav.catYouth, href: '/programs/missi-youth-circle' },
-                { label: t.nav.catEmpowerment, href: '/programs/klinik-usaha-pemberdayaan-jamaah' },
+                ...(navPrograms.length > 0
+                    ? navPrograms.slice(0, 5).map((program) => ({
+                          label: program.title,
+                          href: `/programs/${program.slug}`,
+                      }))
+                    : [
+                          { label: t.nav.catWorship, href: '/programs?category=Worship+and+Islamic+Activities' },
+                          { label: t.nav.catEducation, href: '/programs?category=Education' },
+                          { label: t.nav.catSocial, href: '/programs?category=Social+and+Humanity' },
+                          { label: t.nav.catYouth, href: '/programs?category=Youth+and+Community' },
+                          { label: t.nav.catEmpowerment, href: '/programs?category=Empowerment' },
+                      ]),
                 { label: t.nav.allPrograms, href: '/programs' },
             ],
         },

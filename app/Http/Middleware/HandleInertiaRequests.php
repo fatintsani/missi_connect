@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Program;
 use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -51,7 +52,29 @@ class HandleInertiaRequests extends Middleware
                 'error' => fn () => $request->session()->get('error'),
             ],
             'site' => fn () => $this->getSiteSettings(),
+            'navPrograms' => fn () => $this->getNavPrograms(),
         ];
+    }
+
+    /**
+     * Load published programs for the public navigation menu dynamically.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    protected function getNavPrograms(): array
+    {
+        if (! Schema::hasTable('programs')) {
+            return [];
+        }
+
+        return Program::query()
+            ->published()
+            ->select(['id', 'title', 'slug', 'summary', 'category'])
+            ->orderByDesc('is_featured')
+            ->latest('published_at')
+            ->take(5)
+            ->get()
+            ->toArray();
     }
 
     /**

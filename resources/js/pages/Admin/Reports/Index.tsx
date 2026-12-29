@@ -4,6 +4,7 @@ import { Download, Search, ShieldAlert } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
+import { Select } from '@/components/ui/FormControls';
 import { useI18n } from '@/i18n';
 import { formatCurrencyIDR, formatDate } from '@/lib/utils';
 import type { Paginated } from '@/types';
@@ -157,19 +158,21 @@ export default function ReportsAdmin({ summary, logs, filters }: ReportsAdminPro
                                     className="h-9 rounded-xl border border-grey-border bg-white pl-8 pr-3 text-xs text-dark-green"
                                 />
                             </form>
-                            <select
-                                value={filters.action}
-                                onChange={(e) => applyFilter({ action: e.target.value })}
-                                className="h-9 rounded-xl border border-grey-border bg-white px-3 text-xs text-dark-green"
-                            >
-                                <option value="">Semua Modul</option>
-                                <option value="program">Program</option>
-                                <option value="donation">Donasi</option>
-                                <option value="finance">Keuangan</option>
-                                <option value="facility">Fasilitas</option>
-                                <option value="tpq">TPQ</option>
-                                <option value="user">Pengguna</option>
-                            </select>
+                            <div className="min-w-[150px]">
+                                <Select
+                                    value={filters.action}
+                                    onChange={(e) => applyFilter({ action: e.target.value })}
+                                    className="h-9 py-1.5 text-xs"
+                                >
+                                    <option value="">Semua Modul</option>
+                                    <option value="program">Program</option>
+                                    <option value="donation">Donasi</option>
+                                    <option value="finance">Keuangan</option>
+                                    <option value="facility">Fasilitas</option>
+                                    <option value="tpq">TPQ</option>
+                                    <option value="user">Pengguna</option>
+                                </Select>
+                            </div>
                         </div>
                     </div>
 

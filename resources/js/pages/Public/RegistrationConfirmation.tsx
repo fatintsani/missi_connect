@@ -76,8 +76,8 @@ export default function RegistrationConfirmation({
                 title={`${isId ? 'Konfirmasi Pendaftaran' : 'Registration Confirmation'} - ${registration.registration_code}`}
             />
 
-            <section className="py-10 lg:py-16">
-                <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+            <section className="py-10 lg:py-14">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <Reveal>
                         <div className="rounded-2xl border border-grey-border bg-white p-6 sm:p-10">
                             <div className="flex flex-col items-start justify-between gap-4 border-b border-grey-border pb-6 sm:flex-row sm:items-center">

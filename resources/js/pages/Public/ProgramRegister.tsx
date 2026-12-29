@@ -13,7 +13,7 @@ import { PublicLayout } from '@/layouts/PublicLayout';
 import { Reveal } from '@/components/motion/Reveal';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Input, Select, Textarea } from '@/components/ui/FormControls';
+import { Checkbox, Input, RadioGroup, Select, Textarea } from '@/components/ui/FormControls';
 import { useI18n } from '@/i18n';
 import { formatDate } from '@/lib/utils';
 import type { FormField, MosqueEvent, Program } from '@/types';
@@ -86,20 +86,8 @@ export default function ProgramRegister({
                 title={`${isId ? 'Pendaftaran' : 'Registration'}: ${program.title}`}
             />
 
-            <section className="py-8 lg:py-12">
-                <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-                    <div className="mb-6">
-                        <Link
-                            href={`/programs/${program.slug}`}
-                            className="inline-flex items-center gap-2 text-sm font-medium text-grey transition-colors hover:text-dark-green"
-                        >
-                            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                            <span>
-                                {isId ? 'Kembali ke Detail Program' : 'Back to Program Details'}
-                            </span>
-                        </Link>
-                    </div>
-
+            <section className="py-10 lg:py-14">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div className="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
                         {/* Left Column: Registration Form */}
                         <div className="lg:col-span-8">
@@ -339,101 +327,44 @@ export default function ProgramRegister({
 
                                                     if (field.type === 'radio') {
                                                         return (
-                                                            <div
+                                                            <RadioGroup
                                                                 key={field.id}
-                                                                className="space-y-2"
-                                                            >
-                                                                <p className="block text-sm font-medium text-dark-green">
-                                                                    {field.label}
-                                                                    {field.is_required && (
-                                                                        <span className="ml-1 text-terracotta">
-                                                                            *
-                                                                        </span>
-                                                                    )}
-                                                                </p>
-                                                                <div className="flex flex-wrap gap-3">
-                                                                    {(field.options || []).map(
-                                                                        (opt) => (
-                                                                            <label
-                                                                                key={opt}
-                                                                                className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-grey-border bg-ivory/40 px-3.5 py-2 text-sm text-dark-green transition-colors hover:bg-ivory"
-                                                                            >
-                                                                                <input
-                                                                                    type="radio"
-                                                                                    name={`field_${field.name}`}
-                                                                                    value={opt}
-                                                                                    disabled={
-                                                                                        !isOpen
-                                                                                    }
-                                                                                    checked={
-                                                                                        val === opt
-                                                                                    }
-                                                                                    onChange={() =>
-                                                                                        setAnswer(
-                                                                                            field.name,
-                                                                                            opt,
-                                                                                        )
-                                                                                    }
-                                                                                    className="accent-dark-green"
-                                                                                />
-                                                                                <span>{opt}</span>
-                                                                            </label>
-                                                                        ),
-                                                                    )}
-                                                                </div>
-                                                                {field.help_text && (
-                                                                    <p className="text-xs text-grey">
-                                                                        {field.help_text}
-                                                                    </p>
-                                                                )}
-                                                                {err && (
-                                                                    <p className="text-xs font-medium text-red-700">
-                                                                        {err}
-                                                                    </p>
-                                                                )}
-                                                            </div>
+                                                                label={field.label}
+                                                                required={field.is_required}
+                                                                options={field.options || []}
+                                                                value={String(val ?? '')}
+                                                                onChange={(next) =>
+                                                                    setAnswer(field.name, next)
+                                                                }
+                                                                disabled={!isOpen}
+                                                                hint={field.help_text || undefined}
+                                                                error={err}
+                                                            />
                                                         );
                                                     }
 
                                                     if (field.type === 'checkbox') {
                                                         return (
-                                                            <div
+                                                            <Checkbox
                                                                 key={field.id}
-                                                                className="space-y-1.5"
-                                                            >
-                                                                <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-dark-green">
-                                                                    <input
-                                                                        type="checkbox"
-                                                                        disabled={!isOpen}
-                                                                        checked={Boolean(val)}
-                                                                        onChange={(e) =>
-                                                                            setAnswer(
-                                                                                field.name,
-                                                                                e.target.checked,
-                                                                            )
-                                                                        }
-                                                                        className="h-4 w-4 rounded accent-dark-green"
-                                                                    />
-                                                                    <span>
+                                                                label={
+                                                                    <>
                                                                         {field.label}
                                                                         {field.is_required && (
                                                                             <span className="ml-1 text-terracotta">
                                                                                 *
                                                                             </span>
                                                                         )}
-                                                                    </span>
-                                                                </label>
-                                                                {field.help_text && (
-                                                                    <p className="text-xs text-grey">
-                                                                        {field.help_text}
-                                                                    </p>
-                                                                )}
-                                                                {err && (
-                                                                    <p className="text-xs font-medium text-red-700">
-                                                                        {err}
-                                                                    </p>
-                                                                )}
-                                                            </div>
+                                                                    </>
+                                                                }
+                                                                checked={Boolean(val)}
+                                                                onChange={(checked) =>
+                                                                    setAnswer(field.name, checked)
+                                                                }
+                                                                disabled={!isOpen}
+                                                                hint={field.help_text || undefined}
+                                                                error={err}
+                                                            />
                                                         );
                                                     }
 
@@ -489,12 +420,18 @@ export default function ProgramRegister({
                                             />
                                         </div>
 
-                                        <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
-                                            <p className="text-xs text-grey">
-                                                {isId
-                                                    ? 'Setelah mengirim, Anda akan mendapatkan kode registrasi unik.'
-                                                    : 'Upon submission, you will receive a unique registration code.'}
-                                            </p>
+                                        <div className="flex flex-col-reverse gap-4 border-t border-grey-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+                                            <Link
+                                                href={`/programs/${program.slug}`}
+                                                className="inline-flex items-center gap-2 text-sm font-medium text-grey transition-colors hover:text-dark-green"
+                                            >
+                                                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                                                <span>
+                                                    {isId
+                                                        ? 'Kembali ke Detail Program'
+                                                        : 'Back to Program Details'}
+                                                </span>
+                                            </Link>
                                             <Button
                                                 type="submit"
                                                 variant="primary"
