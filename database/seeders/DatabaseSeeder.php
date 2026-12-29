@@ -454,5 +454,6 @@ class DatabaseSeeder extends Seeder
         $this->call(PhaseTwoSeeder::class);
         $this->call(PhaseThreeSeeder::class);
         $this->call(PhaseFourSeeder::class);
+        $this->call(PhaseFiveSeeder::class);
     }
 }

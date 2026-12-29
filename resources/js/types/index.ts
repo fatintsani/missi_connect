@@ -338,6 +338,33 @@ export interface TpqAnnouncement {
     published_at: string | null;
 }
 
+export interface FinancialTransactionItem {
+    id: number;
+    transaction_code: string;
+    type: 'income' | 'expense';
+    category: string;
+    title: string;
+    description: string | null;
+    amount: number;
+    transaction_date: string;
+    reference_number: string | null;
+    campaign_id: number | null;
+    campaign?: { id: number; title: string } | null;
+}
+
+export interface FacilityItem {
+    id: number;
+    code: string;
+    name: string;
+    category: string;
+    location: string | null;
+    capacity: number | null;
+    condition: 'good' | 'needs_maintenance' | 'under_repair';
+    status: 'available' | 'in_use' | 'maintenance';
+    last_checked_at: string | null;
+    notes: string | null;
+}
+
 export interface SharedProps {
     [key: string]: unknown;
     locale: 'en' | 'id';

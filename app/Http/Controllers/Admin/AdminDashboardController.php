@@ -64,6 +64,18 @@ class AdminDashboardController extends Controller
         if ($module === 'tpq') {
             return redirect()->route('admin.tpq.index');
         }
+        if ($module === 'finance') {
+            return redirect()->route('admin.finance.index');
+        }
+        if ($module === 'facilities') {
+            return redirect()->route('admin.facilities.index');
+        }
+        if ($module === 'reports') {
+            return redirect()->route('admin.reports.index');
+        }
+        if ($module === 'users-roles') {
+            return redirect()->route('admin.users-roles.index');
+        }
 
         $modules = [
             'registrations' => ['title' => 'Registrations Management', 'phase' => 'Phase 2', 'description' => 'Formulir pendaftaran program dinamis, manajemen kuota peserta, dan ekspor data peserta.'],

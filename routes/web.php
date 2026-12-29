@@ -6,12 +6,16 @@ use App\Http\Controllers\Admin\CmsController;
 use App\Http\Controllers\Admin\CommunityAdminController;
 use App\Http\Controllers\Admin\DonationAdminController;
 use App\Http\Controllers\Admin\EventAdminController;
+use App\Http\Controllers\Admin\FacilityAdminController;
+use App\Http\Controllers\Admin\FinanceAdminController;
 use App\Http\Controllers\Admin\FormFieldAdminController;
 use App\Http\Controllers\Admin\GalleryAdminController;
 use App\Http\Controllers\Admin\ProgramAdminController;
 use App\Http\Controllers\Admin\RegistrationAdminController;
+use App\Http\Controllers\Admin\ReportsAdminController;
 use App\Http\Controllers\Admin\SettingsAdminController;
 use App\Http\Controllers\Admin\TpqAdminController;
+use App\Http\Controllers\Admin\UserRoleAdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CommunityServiceController;
 use App\Http\Controllers\DonationController;
@@ -145,6 +149,29 @@ Route::prefix('admin')
         Route::post('/tpq/teachers', [TpqAdminController::class, 'storeTeacher'])->name('tpq.teachers.store');
         Route::post('/tpq/announcements', [TpqAdminController::class, 'storeAnnouncement'])->name('tpq.announcements.store');
         Route::delete('/tpq/announcements/{tpqAnnouncement}', [TpqAdminController::class, 'destroyAnnouncement'])->name('tpq.announcements.destroy');
+
+        // Finance Management
+        Route::get('/finance', [FinanceAdminController::class, 'index'])->name('finance.index');
+        Route::get('/finance/export', [FinanceAdminController::class, 'export'])->name('finance.export');
+        Route::post('/finance', [FinanceAdminController::class, 'store'])->name('finance.store');
+        Route::put('/finance/{financialTransaction}', [FinanceAdminController::class, 'update'])->name('finance.update');
+        Route::delete('/finance/{financialTransaction}', [FinanceAdminController::class, 'destroy'])->name('finance.destroy');
+
+        // Facility Management
+        Route::get('/facilities', [FacilityAdminController::class, 'index'])->name('facilities.index');
+        Route::post('/facilities', [FacilityAdminController::class, 'store'])->name('facilities.store');
+        Route::put('/facilities/{facility}', [FacilityAdminController::class, 'update'])->name('facilities.update');
+        Route::delete('/facilities/{facility}', [FacilityAdminController::class, 'destroy'])->name('facilities.destroy');
+
+        // Reports & Audit Logs
+        Route::get('/reports', [ReportsAdminController::class, 'index'])->name('reports.index');
+        Route::get('/reports/export', [ReportsAdminController::class, 'export'])->name('reports.export');
+
+        // Users & Roles Management
+        Route::get('/users-roles', [UserRoleAdminController::class, 'index'])->name('users-roles.index');
+        Route::post('/users-roles', [UserRoleAdminController::class, 'store'])->name('users-roles.store');
+        Route::put('/users-roles/{user}/roles', [UserRoleAdminController::class, 'updateRoles'])->name('users-roles.update-roles');
+        Route::delete('/users-roles/{user}', [UserRoleAdminController::class, 'destroy'])->name('users-roles.destroy');
 
         // Events
         Route::get('/events', [EventAdminController::class, 'index'])->name('events.index');

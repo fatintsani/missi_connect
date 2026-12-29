@@ -40,11 +40,11 @@ const sidebarItems = [
     { label: 'Donations', href: '/admin/donations', icon: HeartHandshake, phase: null },
     { label: 'Community', href: '/admin/community', icon: Users, phase: null },
     { label: 'TPQ', href: '/admin/tpq', icon: GraduationCap, phase: null },
-    { label: 'Finance', href: '/admin/roadmap/finance', icon: Wallet, phase: 'P5' },
-    { label: 'Facilities', href: '/admin/roadmap/facilities', icon: Building2, phase: 'P5' },
+    { label: 'Finance', href: '/admin/finance', icon: Wallet, phase: null },
+    { label: 'Facilities', href: '/admin/facilities', icon: Building2, phase: null },
     { label: 'Gallery and Media', href: '/admin/galleries', icon: ImageIcon, phase: null },
-    { label: 'Reports', href: '/admin/roadmap/reports', icon: BarChart3, phase: 'P5' },
-    { label: 'Users and Roles', href: '/admin/roadmap/users-roles', icon: ShieldCheck, phase: 'P5' },
+    { label: 'Reports', href: '/admin/reports', icon: BarChart3, phase: null },
+    { label: 'Users and Roles', href: '/admin/users-roles', icon: ShieldCheck, phase: null },
     { label: 'Settings', href: '/admin/settings', icon: Settings, phase: null },
 ];
 
