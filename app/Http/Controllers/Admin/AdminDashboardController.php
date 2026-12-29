@@ -30,6 +30,11 @@ class AdminDashboardController extends Controller
                 'enabledSections' => HomepageSection::query()->where('is_enabled', true)->count(),
                 'unreadMessages' => ContactMessage::query()->where('status', 'new')->count(),
             ],
+            'campaigns' => Campaign::query()
+                ->select(['id', 'title', 'category', 'verified_amount', 'target_amount', 'status'])
+                ->latest()
+                ->take(6)
+                ->get(),
             'recentLogs' => ActivityLog::query()->with('user:id,name')->latest()->take(8)->get(),
             'recentMessages' => ContactMessage::query()->latest()->take(5)->get(),
         ]);
