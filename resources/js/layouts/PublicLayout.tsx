@@ -55,7 +55,7 @@ export function PublicLayout({
         };
     }, [mobileOpen]);
 
-    const adminRoles = ['super_admin', 'admin', 'editor', 'tpq_admin', 'finance_admin'];
+    const adminRoles = ['super-admin', 'cms-admin'];
     const isAdminUser = Boolean(
         auth.user?.roles?.some((role) => adminRoles.includes(role)),
     );
