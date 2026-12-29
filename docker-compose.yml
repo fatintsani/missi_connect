@@ -1,0 +1,74 @@
+services:
+  app:
+    image: ghcr.io/fatintsani/missiconnect-app:${IMAGE_TAG:-latest}
+    container_name: missiconnect-app
+    restart: unless-stopped
+    init: true
+    env_file:
+      - .env
+    volumes:
+      - missiconnect-public:/var/www/html/storage/app/public
+    networks:
+      - missiconnect-internal
+      - missiconnect-data
+    mem_limit: 384m
+    cpus: 0.75
+    pids_limit: 100
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "php -r \"exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);\""
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  web:
+    image: ghcr.io/fatintsani/missiconnect-web:${IMAGE_TAG:-latest}
+    container_name: missiconnect-web
+    restart: unless-stopped
+    init: true
+    depends_on:
+      app:
+        condition: service_healthy
+    volumes:
+      - missiconnect-public:/var/www/html/storage/app/public:ro
+    networks:
+      - missiconnect-internal
+      - proxy-shared
+    mem_limit: 64m
+    cpus: 0.25
+    pids_limit: 50
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1/up
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  missiconnect-public:
+    name: missiconnect-public
+
+networks:
+  missiconnect-internal:
+    name: missiconnect-internal
+    driver: bridge
+
+  missiconnect-data:
+    external: true
+    name: fatintsani-data
+
+  proxy-shared:
+    external: true
+    name: proxy-shared
