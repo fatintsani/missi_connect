@@ -1,0 +1,73 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+@source '../js/**/*.tsx';
+@source '../js/**/*.ts';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+    --color-dark-green: #173F35;
+    --color-dark-green-900: #0F2B24;
+    --color-dark-green-800: #173F35;
+    --color-dark-green-700: #215447;
+
+    --color-soft-green: #A8C5AE;
+    --color-soft-green-light: #D7E6DA;
+    --color-soft-green-tint: #EEF4EF;
+
+    --color-ivory: #F5F1E8;
+    --color-ivory-dark: #EAE3D3;
+
+    --color-grey: #737B78;
+    --color-grey-light: #B8BEBC;
+    --color-grey-border: #D9D5C9;
+
+    --color-terracotta: #C96F4A;
+    --color-terracotta-dark: #B05B38;
+    --color-terracotta-tint: #F8EDE8;
+}
+
+@layer base {
+    html {
+        font-family: var(--font-sans);
+        overflow-x: clip;
+    }
+
+    body {
+        background-color: var(--color-ivory);
+        color: var(--color-dark-green);
+        overflow-x: clip;
+    }
+
+    button,
+    a {
+        touch-action: manipulation;
+    }
+
+    ::-webkit-scrollbar {
+        width: 7px;
+        height: 7px;
+    }
+
+    ::-webkit-scrollbar-button {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #0F2B24;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #A8C5AE;
+        border-radius: 9999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: #FF541F;
+    }
+}

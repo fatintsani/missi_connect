@@ -1,0 +1,30 @@
+<?php
+
+return [
+    'contact_received' => 'Thank you for reaching out. Our mosque team has received your message and will get back to you soon.',
+    'auth_invalid' => 'That email or password does not match our records. Please check and try again.',
+    'auth_unauthorized' => 'This account does not have access to the management portal.',
+    'admin_forbidden' => 'You do not have permission to view this page.',
+    'section_updated' => 'Updated ":title".',
+    'prayer_updated' => 'Updated :name prayer time.',
+    'page_created' => 'Created page ":title".',
+    'page_updated' => 'Updated page ":title".',
+    'message_status_updated' => 'Message status updated.',
+    'program_created' => 'Added program ":title".',
+    'program_updated' => 'Updated program ":title".',
+    'program_deleted' => 'Removed program ":title".',
+    'event_created' => 'Added event ":title".',
+    'event_updated' => 'Updated event ":title".',
+    'event_deleted' => 'Removed event ":title".',
+    'gallery_created' => 'Added ":title" to the gallery.',
+    'gallery_deleted' => 'Removed ":title" from the gallery.',
+    'settings_updated' => 'Settings saved.',
+    'validation' => [
+        'name_required' => 'Please enter your full name.',
+        'email_required' => 'Please enter your email address.',
+        'email_valid' => 'Please enter a valid email address.',
+        'subject_required' => 'Please enter a subject.',
+        'message_required' => 'Please write your message.',
+        'message_min' => 'Your message needs at least :min characters.',
+    ],
+];

@@ -1,0 +1,30 @@
+<?php
+
+return [
+    'contact_received' => 'Terima kasih sudah menghubungi kami. Pesan Anda sudah diterima pengurus dan akan segera kami tindak lanjuti.',
+    'auth_invalid' => 'Email atau kata sandi belum cocok. Silakan periksa kembali.',
+    'auth_unauthorized' => 'Akun ini tidak memiliki akses ke portal pengurus.',
+    'admin_forbidden' => 'Anda tidak memiliki izin untuk membuka halaman ini.',
+    'section_updated' => 'Bagian ":title" diperbarui.',
+    'prayer_updated' => 'Jadwal :name diperbarui.',
+    'page_created' => 'Halaman ":title" dibuat.',
+    'page_updated' => 'Halaman ":title" diperbarui.',
+    'message_status_updated' => 'Status pesan diperbarui.',
+    'program_created' => 'Program ":title" ditambahkan.',
+    'program_updated' => 'Program ":title" diperbarui.',
+    'program_deleted' => 'Program ":title" dihapus.',
+    'event_created' => 'Acara ":title" ditambahkan.',
+    'event_updated' => 'Acara ":title" diperbarui.',
+    'event_deleted' => 'Acara ":title" dihapus.',
+    'gallery_created' => '":title" ditambahkan ke galeri.',
+    'gallery_deleted' => '":title" dihapus dari galeri.',
+    'settings_updated' => 'Pengaturan disimpan.',
+    'validation' => [
+        'name_required' => 'Nama lengkap belum diisi.',
+        'email_required' => 'Alamat email belum diisi.',
+        'email_valid' => 'Format email belum sesuai.',
+        'subject_required' => 'Perihal pesan belum diisi.',
+        'message_required' => 'Isi pesan belum diisi.',
+        'message_min' => 'Pesan minimal :min karakter.',
+    ],
+];

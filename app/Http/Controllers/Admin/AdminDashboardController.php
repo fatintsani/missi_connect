@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
+use App\Models\Campaign;
+use App\Models\ContactMessage;
+use App\Models\Event;
+use App\Models\Gallery;
+use App\Models\HomepageSection;
+use App\Models\Page;
+use App\Models\Program;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class AdminDashboardController extends Controller
+{
+    public function index(): Response
+    {
+        return Inertia::render('Admin/Overview', [
+            'stats' => [
+                'publishedPrograms' => Program::query()->where('status', 'published')->count(),
+                'totalPrograms' => Program::query()->count(),
+                'upcomingEvents' => Event::query()->where('status', 'published')->where('starts_at', '>=', now())->count(),
+                'activeCampaigns' => Campaign::query()->where('status', 'active')->count(),
+                'verifiedDonationsTotal' => (int) Campaign::query()->sum('verified_amount'),
+                'publishedGalleries' => Gallery::query()->where('status', 'published')->count(),
+                'publishedPages' => Page::query()->where('status', 'published')->count(),
+                'enabledSections' => HomepageSection::query()->where('is_enabled', true)->count(),
+                'unreadMessages' => ContactMessage::query()->where('status', 'new')->count(),
+            ],
+            'recentLogs' => ActivityLog::query()->with('user:id,name')->latest()->take(8)->get(),
+            'recentMessages' => ContactMessage::query()->latest()->take(5)->get(),
+        ]);
+    }
+
+    public function roadmap(string $module): Response
+    {
+        $modules = [
+            'registrations' => ['title' => 'Registrations Management', 'phase' => 'Phase 2', 'description' => 'Formulir pendaftaran program dinamis, manajemen kuota peserta, dan ekspor data peserta.'],
+            'donations' => ['title' => 'Donations & Verification', 'phase' => 'Phase 3', 'description' => 'Manajemen kampanye infaq/wakaf, konfirmasi pembayaran QRIS, dan verifikasi donasi oleh admin.'],
+            'community' => ['title' => 'Community & Volunteers', 'phase' => 'Phase 4', 'description' => 'Pendaftaran anggota komunitas, seleksi relawan per divisi, dan penjadwalan kegiatan.'],
+            'tpq' => ['title' => 'TPQ Education Portal', 'phase' => 'Phase 4', 'description' => 'Profil santri, wali santri, pengajar, kelas, absensi, dan catatan pembelajaran Al-Qur\'an.'],
+            'finance' => ['title' => 'Finance Management', 'phase' => 'Phase 5', 'description' => 'Pencatatan transaksi keuangan masjid, kas masuk/keluar, dan laporan transparansi publik.'],
+            'facilities' => ['title' => 'Facility Management', 'phase' => 'Phase 5', 'description' => 'Inventarisasi ruangan, pemeliharaan fasilitas, dan peminjaman aula masjid.'],
+            'reports' => ['title' => 'Reports & Analytics', 'phase' => 'Phase 5', 'description' => 'Laporan terpadu program, donasi, partisipasi jamaah, dan perkembangan TPQ.'],
+            'users-roles' => ['title' => 'Users & Roles', 'phase' => 'Phase 5', 'description' => 'Pengelolaan akun pengurus, pengajar TPQ, orang tua, dan hak akses berbasis peran.'],
+        ];
+
+        abort_unless(isset($modules[$module]), 404);
+
+        return Inertia::render('Admin/RoadmapModule', [
+            'moduleKey' => $module,
+            'module' => $modules[$module],
+        ]);
+    }
+}

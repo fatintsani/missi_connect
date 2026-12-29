@@ -1,0 +1,223 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreContactMessageRequest;
+use App\Models\Campaign;
+use App\Models\ContactMessage;
+use App\Models\Event;
+use App\Models\Gallery;
+use App\Models\HomepageSection;
+use App\Models\Page;
+use App\Models\PrayerSchedule;
+use App\Models\Program;
+use App\Models\Setting;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class PublicController extends Controller
+{
+    public function home(): Response
+    {
+        $sections = HomepageSection::query()
+            ->where('is_enabled', true)
+            ->orderBy('sort_order')
+            ->get()
+            ->keyBy('key');
+
+        $orderedKeys = HomepageSection::query()
+            ->where('is_enabled', true)
+            ->orderBy('sort_order')
+            ->pluck('key')
+            ->all();
+
+        return Inertia::render('Public/Home', [
+            'sections' => $sections,
+            'orderedSectionKeys' => $orderedKeys,
+            'prayers' => PrayerSchedule::query()->where('is_active', true)->orderBy('sort_order')->get(),
+            'featuredPrograms' => Program::query()->published()->where('is_featured', true)->latest('published_at')->take(4)->get(),
+            'upcomingEvents' => Event::query()->published()->where('starts_at', '>=', now()->subDay())->orderBy('starts_at')->take(3)->get(),
+            'featuredCampaigns' => Campaign::query()->active()->where('is_featured', true)->latest()->take(3)->get(),
+            'latestGalleries' => Gallery::query()->published()->latest('taken_at')->take(4)->get(),
+            'demoNotice' => Setting::getValue('demo_notice'),
+        ]);
+    }
+
+    public function about(): Response
+    {
+        return Inertia::render('Public/About', [
+            'profilePage' => Page::query()->where('slug', 'profil-masjid-missi')->where('status', 'published')->first(),
+        ]);
+    }
+
+    public function programs(Request $request): Response
+    {
+        $category = $request->string('category')->toString();
+        $search = $request->string('search')->toString();
+
+        $programs = Program::query()
+            ->published()
+            ->when($category !== '', fn ($q) => $q->where('category', $category))
+            ->when($search !== '', fn ($q) => $q->where(function ($sub) use ($search) {
+                $sub->where('title', 'ilike', "%{$search}%")
+                    ->orWhere('summary', 'ilike', "%{$search}%");
+            }))
+            ->orderByDesc('is_featured')
+            ->latest('published_at')
+            ->get();
+
+        $events = Event::query()
+            ->published()
+            ->where('starts_at', '>=', now()->subDay())
+            ->orderBy('starts_at')
+            ->take(6)
+            ->get();
+
+        return Inertia::render('Public/Programs', [
+            'programs' => $programs,
+            'events' => $events,
+            'filters' => [
+                'category' => $category,
+                'search' => $search,
+            ],
+            'categories' => [
+                'Worship and Islamic Activities',
+                'Education',
+                'Social and Humanity',
+                'Youth and Community',
+                'Empowerment',
+            ],
+        ]);
+    }
+
+    public function programDetail(string $slug): Response
+    {
+        $program = Program::query()
+            ->published()
+            ->where('slug', $slug)
+            ->firstOrFail();
+
+        $relatedEvents = Event::query()
+            ->published()
+            ->where('program_id', $program->id)
+            ->orderBy('starts_at')
+            ->get();
+
+        $galleries = Gallery::query()
+            ->published()
+            ->latest('taken_at')
+            ->take(3)
+            ->get();
+
+        return Inertia::render('Public/ProgramDetail', [
+            'program' => $program,
+            'relatedEvents' => $relatedEvents,
+            'galleries' => $galleries,
+        ]);
+    }
+
+    public function contribute(Request $request): Response
+    {
+        $category = $request->string('category')->toString();
+
+        $campaigns = Campaign::query()
+            ->active()
+            ->when($category !== '', fn ($q) => $q->where('category', $category))
+            ->orderByDesc('is_featured')
+            ->latest()
+            ->get();
+
+        return Inertia::render('Public/Contribute', [
+            'campaigns' => $campaigns,
+            'filters' => [
+                'category' => $category,
+            ],
+            'categories' => [
+                "Jum'at Berbagi",
+                'Wakaf Jariyah',
+                'DAWWAM',
+                'Pendidikan Masjid',
+                'Operasional Masjid',
+                'Pembangunan Fasilitas',
+            ],
+        ]);
+    }
+
+    public function community(): Response
+    {
+        $communityPrograms = Program::query()
+            ->published()
+            ->whereIn('category', ['Youth and Community', 'Social and Humanity'])
+            ->get();
+
+        return Inertia::render('Public/Community', [
+            'communityPrograms' => $communityPrograms,
+        ]);
+    }
+
+    public function tpq(): Response
+    {
+        $tpqPrograms = Program::query()
+            ->published()
+            ->where('category', 'Education')
+            ->get();
+
+        $tpqGalleries = Gallery::query()
+            ->published()
+            ->where('category', 'Education')
+            ->take(4)
+            ->get();
+
+        return Inertia::render('Public/Tpq', [
+            'tpqPrograms' => $tpqPrograms,
+            'tpqGalleries' => $tpqGalleries,
+        ]);
+    }
+
+    public function gallery(Request $request): Response
+    {
+        $category = $request->string('category')->toString();
+        $mediaType = $request->string('type')->toString();
+
+        $items = Gallery::query()
+            ->published()
+            ->when($category !== '', fn ($q) => $q->where('category', $category))
+            ->when($mediaType !== '', fn ($q) => $q->where('media_type', $mediaType))
+            ->latest('taken_at')
+            ->get();
+
+        return Inertia::render('Public/Gallery', [
+            'items' => $items,
+            'filters' => [
+                'category' => $category,
+                'type' => $mediaType,
+            ],
+            'categories' => [
+                'Worship',
+                'Education',
+                'Social',
+                'Community',
+                'Ramadan',
+                'Development',
+            ],
+        ]);
+    }
+
+    public function contact(): Response
+    {
+        return Inertia::render('Public/Contact');
+    }
+
+    public function storeContact(StoreContactMessageRequest $request): RedirectResponse
+    {
+        ContactMessage::query()->create([
+            ...$request->validated(),
+            'status' => 'new',
+            'ip_address' => $request->ip(),
+        ]);
+
+        return back()->with('success', __('messages.contact_received'));
+    }
+}

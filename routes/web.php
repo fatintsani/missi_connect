@@ -1,0 +1,77 @@
+<?php
+
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\CmsController;
+use App\Http\Controllers\Admin\EventAdminController;
+use App\Http\Controllers\Admin\GalleryAdminController;
+use App\Http\Controllers\Admin\ProgramAdminController;
+use App\Http\Controllers\Admin\SettingsAdminController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\PublicController;
+use Illuminate\Support\Facades\Route;
+
+// Locale Switcher
+Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
+
+// Public Website (Missi Public)
+Route::get('/', [PublicController::class, 'home'])->name('home');
+Route::get('/about', [PublicController::class, 'about'])->name('about');
+Route::get('/programs', [PublicController::class, 'programs'])->name('programs.index');
+Route::get('/programs/{slug}', [PublicController::class, 'programDetail'])->name('programs.show');
+Route::get('/contribute', [PublicController::class, 'contribute'])->name('contribute');
+Route::get('/community', [PublicController::class, 'community'])->name('community');
+Route::get('/tpq', [PublicController::class, 'tpq'])->name('tpq');
+Route::get('/gallery', [PublicController::class, 'gallery'])->name('gallery');
+Route::get('/contact', [PublicController::class, 'contact'])->name('contact');
+Route::post('/contact', [PublicController::class, 'storeContact'])
+    ->middleware('throttle:5,1')
+    ->name('contact.store');
+
+// Authentication
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+});
+
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
+
+// Missi Management System (Admin Layer)
+Route::prefix('admin')
+    ->middleware(['auth', 'admin'])
+    ->name('admin.')
+    ->group(function () {
+        Route::get('/', [AdminDashboardController::class, 'index'])->name('overview');
+        Route::get('/roadmap/{module}', [AdminDashboardController::class, 'roadmap'])->name('roadmap');
+
+        // CMS & Website Management
+        Route::get('/cms', [CmsController::class, 'index'])->name('cms.index');
+        Route::put('/cms/sections/{section}', [CmsController::class, 'updateSection'])->name('cms.sections.update');
+        Route::put('/cms/prayers/{prayer}', [CmsController::class, 'updatePrayer'])->name('cms.prayers.update');
+        Route::post('/cms/pages', [CmsController::class, 'storePage'])->name('cms.pages.store');
+        Route::put('/cms/pages/{page}', [CmsController::class, 'updatePage'])->name('cms.pages.update');
+        Route::put('/cms/messages/{message}', [CmsController::class, 'updateMessageStatus'])->name('cms.messages.update');
+
+        // Programs
+        Route::get('/programs', [ProgramAdminController::class, 'index'])->name('programs.index');
+        Route::post('/programs', [ProgramAdminController::class, 'store'])->name('programs.store');
+        Route::put('/programs/{program}', [ProgramAdminController::class, 'update'])->name('programs.update');
+        Route::delete('/programs/{program}', [ProgramAdminController::class, 'destroy'])->name('programs.destroy');
+
+        // Events
+        Route::get('/events', [EventAdminController::class, 'index'])->name('events.index');
+        Route::post('/events', [EventAdminController::class, 'store'])->name('events.store');
+        Route::put('/events/{event}', [EventAdminController::class, 'update'])->name('events.update');
+        Route::delete('/events/{event}', [EventAdminController::class, 'destroy'])->name('events.destroy');
+
+        // Galleries
+        Route::get('/galleries', [GalleryAdminController::class, 'index'])->name('galleries.index');
+        Route::post('/galleries', [GalleryAdminController::class, 'store'])->name('galleries.store');
+        Route::delete('/galleries/{gallery}', [GalleryAdminController::class, 'destroy'])->name('galleries.destroy');
+
+        // Settings
+        Route::get('/settings', [SettingsAdminController::class, 'index'])->name('settings.index');
+        Route::put('/settings', [SettingsAdminController::class, 'update'])->name('settings.update');
+    });
