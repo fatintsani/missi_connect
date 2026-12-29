@@ -17,7 +17,11 @@ class EventAdminController extends Controller
     public function index(): Response
     {
         return Inertia::render('Admin/Events/Index', [
-            'events' => Event::query()->with('program:id,title')->orderByDesc('starts_at')->get(),
+            'events' => Event::query()
+                ->with('program:id,title')
+                ->withCount('registrations')
+                ->orderByDesc('starts_at')
+                ->get(),
             'programs' => Program::query()->select('id', 'title')->orderBy('title')->get(),
         ]);
     }
@@ -34,6 +38,8 @@ class EventAdminController extends Controller
             'starts_at' => ['required', 'date'],
             'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
             'registration_status' => ['required', 'in:open,closed,info_only'],
+            'quota' => ['nullable', 'integer', 'min:1', 'max:100000'],
+            'registration_deadline' => ['nullable', 'date'],
             'is_featured' => ['boolean'],
             'status' => ['required', 'in:draft,published'],
         ]);
@@ -73,6 +79,8 @@ class EventAdminController extends Controller
             'starts_at' => ['required', 'date'],
             'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
             'registration_status' => ['required', 'in:open,closed,info_only'],
+            'quota' => ['nullable', 'integer', 'min:1', 'max:100000'],
+            'registration_deadline' => ['nullable', 'date'],
             'is_featured' => ['boolean'],
             'status' => ['required', 'in:draft,published'],
         ]);

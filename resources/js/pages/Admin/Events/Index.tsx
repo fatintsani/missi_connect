@@ -32,6 +32,8 @@ export default function EventsAdmin({ events, programs }: EventsAdminProps) {
         location: 'Masjid Missi Islam Majalengka',
         starts_at: '',
         registration_status: 'open' as 'open' | 'closed' | 'info_only',
+        quota: '',
+        registration_deadline: '',
         is_featured: true,
         status: 'published' as 'draft' | 'published',
     });
@@ -53,6 +55,10 @@ export default function EventsAdmin({ events, programs }: EventsAdminProps) {
             location: ev.location || '',
             starts_at: ev.starts_at.slice(0, 16),
             registration_status: ev.registration_status,
+            quota: ev.quota ? String(ev.quota) : '',
+            registration_deadline: ev.registration_deadline
+                ? ev.registration_deadline.slice(0, 16)
+                : '',
             is_featured: ev.is_featured,
             status: ev.status,
         });
@@ -194,6 +200,22 @@ export default function EventsAdmin({ events, programs }: EventsAdminProps) {
                         value={form.data.description}
                         onChange={(e) => form.setData('description', e.target.value)}
                     />
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <Input
+                            type="number"
+                            min={1}
+                            label="Kuota Peserta (Opsional)"
+                            placeholder="Kosongkan jika tidak terbatas"
+                            value={form.data.quota}
+                            onChange={(e) => form.setData('quota', e.target.value)}
+                        />
+                        <Input
+                            type="datetime-local"
+                            label="Batas Akhir Pendaftaran (Opsional)"
+                            value={form.data.registration_deadline}
+                            onChange={(e) => form.setData('registration_deadline', e.target.value)}
+                        />
+                    </div>
                     <div className="grid gap-4 sm:grid-cols-2">
                         <Select
                             label="Status Pendaftaran"

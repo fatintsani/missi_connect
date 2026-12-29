@@ -11,6 +11,8 @@ use App\Models\Gallery;
 use App\Models\HomepageSection;
 use App\Models\Page;
 use App\Models\Program;
+use App\Models\Registration;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -29,6 +31,8 @@ class AdminDashboardController extends Controller
                 'publishedPages' => Page::query()->where('status', 'published')->count(),
                 'enabledSections' => HomepageSection::query()->where('is_enabled', true)->count(),
                 'unreadMessages' => ContactMessage::query()->where('status', 'new')->count(),
+                'totalRegistrations' => Registration::query()->count(),
+                'pendingRegistrations' => Registration::query()->where('status', 'pending')->count(),
             ],
             'campaigns' => Campaign::query()
                 ->select(['id', 'title', 'category', 'verified_amount', 'target_amount', 'status'])
@@ -40,8 +44,12 @@ class AdminDashboardController extends Controller
         ]);
     }
 
-    public function roadmap(string $module): Response
+    public function roadmap(string $module): Response|RedirectResponse
     {
+        if ($module === 'registrations') {
+            return redirect()->route('admin.registrations.index');
+        }
+
         $modules = [
             'registrations' => ['title' => 'Registrations Management', 'phase' => 'Phase 2', 'description' => 'Formulir pendaftaran program dinamis, manajemen kuota peserta, dan ekspor data peserta.'],
             'donations' => ['title' => 'Donations & Verification', 'phase' => 'Phase 3', 'description' => 'Manajemen kampanye infaq/wakaf, konfirmasi pembayaran QRIS, dan verifikasi donasi oleh admin.'],

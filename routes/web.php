@@ -3,13 +3,16 @@
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\CmsController;
 use App\Http\Controllers\Admin\EventAdminController;
+use App\Http\Controllers\Admin\FormFieldAdminController;
 use App\Http\Controllers\Admin\GalleryAdminController;
 use App\Http\Controllers\Admin\ProgramAdminController;
+use App\Http\Controllers\Admin\RegistrationAdminController;
 use App\Http\Controllers\Admin\SettingsAdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PasskeyController;
+use App\Http\Controllers\ProgramRegistrationController;
 use App\Http\Controllers\PublicController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,6 +24,11 @@ Route::get('/', [PublicController::class, 'home'])->name('home');
 Route::get('/about', [PublicController::class, 'about'])->name('about');
 Route::get('/programs', [PublicController::class, 'programs'])->name('programs.index');
 Route::get('/programs/{slug}', [PublicController::class, 'programDetail'])->name('programs.show');
+Route::get('/programs/{slug}/register', [ProgramRegistrationController::class, 'show'])->name('programs.register');
+Route::post('/programs/{slug}/register', [ProgramRegistrationController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('programs.register.store');
+Route::get('/registrations/{code}', [ProgramRegistrationController::class, 'confirmation'])->name('registrations.show');
 Route::get('/contribute', [PublicController::class, 'contribute'])->name('contribute');
 Route::get('/community', [PublicController::class, 'community'])->name('community');
 Route::get('/tpq', [PublicController::class, 'tpq'])->name('tpq');
@@ -69,11 +77,20 @@ Route::prefix('admin')
         Route::put('/cms/pages/{page}', [CmsController::class, 'updatePage'])->name('cms.pages.update');
         Route::put('/cms/messages/{message}', [CmsController::class, 'updateMessageStatus'])->name('cms.messages.update');
 
-        // Programs
+        // Programs & Dynamic Form Fields
         Route::get('/programs', [ProgramAdminController::class, 'index'])->name('programs.index');
         Route::post('/programs', [ProgramAdminController::class, 'store'])->name('programs.store');
         Route::put('/programs/{program}', [ProgramAdminController::class, 'update'])->name('programs.update');
         Route::delete('/programs/{program}', [ProgramAdminController::class, 'destroy'])->name('programs.destroy');
+        Route::post('/programs/{program}/fields', [FormFieldAdminController::class, 'store'])->name('programs.fields.store');
+        Route::put('/form-fields/{formField}', [FormFieldAdminController::class, 'update'])->name('form-fields.update');
+        Route::delete('/form-fields/{formField}', [FormFieldAdminController::class, 'destroy'])->name('form-fields.destroy');
+
+        // Registrations Management
+        Route::get('/registrations', [RegistrationAdminController::class, 'index'])->name('registrations.index');
+        Route::get('/registrations/export', [RegistrationAdminController::class, 'export'])->name('registrations.export');
+        Route::put('/registrations/{registration}', [RegistrationAdminController::class, 'update'])->name('registrations.update');
+        Route::delete('/registrations/{registration}', [RegistrationAdminController::class, 'destroy'])->name('registrations.destroy');
 
         // Events
         Route::get('/events', [EventAdminController::class, 'index'])->name('events.index');

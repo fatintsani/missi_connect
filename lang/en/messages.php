@@ -31,6 +31,13 @@ return [
     'gallery_created' => 'Added ":title" to the gallery.',
     'gallery_deleted' => 'Removed ":title" from the gallery.',
     'settings_updated' => 'Settings saved.',
+    'registration_submitted' => 'Registration submitted! Your registration code is :code.',
+    'registration_closed' => 'Sorry, registration for this program or event is currently closed.',
+    'registration_updated' => 'Updated registration :code.',
+    'registration_deleted' => 'Removed registration :code.',
+    'form_field_created' => 'Added form field ":label".',
+    'form_field_updated' => 'Updated form field ":label".',
+    'form_field_deleted' => 'Removed form field ":label".',
     'validation' => [
         'name_required' => 'Please enter your full name.',
         'email_required' => 'Please enter your email address.',

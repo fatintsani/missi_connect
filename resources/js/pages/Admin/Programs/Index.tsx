@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
-import { Edit3, Plus, Trash2 } from 'lucide-react';
+import { ClipboardList, Edit3, ListChecks, Plus, Trash2 } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -9,10 +9,16 @@ import { useFeedback } from '@/components/ui/Feedback';
 import { Input, Select, Textarea } from '@/components/ui/FormControls';
 import { Modal } from '@/components/ui/Modal';
 import { useI18n } from '@/i18n';
-import type { Program } from '@/types';
+import type { FormField, FormFieldType, Program } from '@/types';
+
+interface ProgramWithMeta extends Program {
+    form_fields?: FormField[];
+    form_fields_count?: number;
+    registrations_count?: number;
+}
 
 interface ProgramsAdminProps {
-    programs: Program[];
+    programs: ProgramWithMeta[];
     categories: string[];
 }
 
@@ -20,7 +26,11 @@ export default function ProgramsAdmin({ programs, categories }: ProgramsAdminPro
     const { locale, t } = useI18n();
     const { confirmDialog } = useFeedback();
     const [modalOpen, setModalOpen] = useState(false);
-    const [editing, setEditing] = useState<Program | null>(null);
+    const [editing, setEditing] = useState<ProgramWithMeta | null>(null);
+    const [builderProgramId, setBuilderProgramId] = useState<number | null>(null);
+    const [editingField, setEditingField] = useState<FormField | null>(null);
+
+    const builderProgram = programs.find((p) => p.id === builderProgramId) ?? null;
 
     const form = useForm<{
         title: string;
@@ -32,6 +42,8 @@ export default function ProgramsAdmin({ programs, categories }: ProgramsAdminPro
         location: string;
         schedule_text: string;
         registration_status: 'open' | 'closed' | 'upcoming';
+        quota: string;
+        registration_deadline: string;
         is_featured: boolean;
         status: 'draft' | 'published';
         cover_file: File | null;
@@ -45,9 +57,31 @@ export default function ProgramsAdmin({ programs, categories }: ProgramsAdminPro
         location: '',
         schedule_text: '',
         registration_status: 'open',
+        quota: '',
+        registration_deadline: '',
         is_featured: false,
         status: 'draft',
         cover_file: null,
+    });
+
+    const fieldForm = useForm<{
+        label: string;
+        type: FormFieldType;
+        placeholder: string;
+        help_text: string;
+        options_text: string;
+        is_required: boolean;
+        sort_order: number;
+        is_active: boolean;
+    }>({
+        label: '',
+        type: 'text',
+        placeholder: '',
+        help_text: '',
+        options_text: '',
+        is_required: false,
+        sort_order: 1,
+        is_active: true,
     });
 
     const openCreate = () => {
@@ -56,7 +90,7 @@ export default function ProgramsAdmin({ programs, categories }: ProgramsAdminPro
         setModalOpen(true);
     };
 
-    const openEdit = (program: Program) => {
+    const openEdit = (program: ProgramWithMeta) => {
         setEditing(program);
         form.setData({
             title: program.title,
@@ -68,11 +102,78 @@ export default function ProgramsAdmin({ programs, categories }: ProgramsAdminPro
             location: program.location || '',
             schedule_text: program.schedule_text || '',
             registration_status: program.registration_status,
+            quota: program.quota ? String(program.quota) : '',
+            registration_deadline: program.registration_deadline
+                ? program.registration_deadline.slice(0, 16)
+                : '',
             is_featured: program.is_featured,
             status: program.status,
             cover_file: null,
         });
         setModalOpen(true);
+    };
+
+    const openFieldBuilder = (program: ProgramWithMeta) => {
+        setBuilderProgramId(program.id);
+        setEditingField(null);
+        fieldForm.setData({
+            label: '',
+            type: 'text',
+            placeholder: '',
+            help_text: '',
+            options_text: '',
+            is_required: false,
+            sort_order: (program.form_fields?.length ?? 0) + 1,
+            is_active: true,
+        });
+    };
+
+    const startEditField = (field: FormField) => {
+        setEditingField(field);
+        fieldForm.setData({
+            label: field.label,
+            type: field.type,
+            placeholder: field.placeholder || '',
+            help_text: field.help_text || '',
+            options_text: (field.options || []).join(', '),
+            is_required: field.is_required,
+            sort_order: field.sort_order,
+            is_active: field.is_active,
+        });
+    };
+
+    const submitField = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!builderProgram) return;
+        if (editingField) {
+            fieldForm.put(`/admin/form-fields/${editingField.id}`, {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setEditingField(null);
+                    fieldForm.reset();
+                },
+            });
+        } else {
+            fieldForm.post(`/admin/programs/${builderProgram.id}/fields`, {
+                preserveScroll: true,
+                onSuccess: () => fieldForm.reset(),
+            });
+        }
+    };
+
+    const deleteField = async (field: FormField) => {
+        const confirmed = await confirmDialog({
+            title: locale === 'id' ? 'Hapus Kolom Formulir?' : 'Delete Form Field?',
+            message:
+                locale === 'id'
+                    ? `Kolom "${field.label}" akan dihapus dari formulir program.`
+                    : `Field "${field.label}" will be removed from the form.`,
+            confirmLabel: locale === 'id' ? 'Hapus' : 'Delete',
+            cancelLabel: locale === 'id' ? 'Batal' : 'Cancel',
+            destructive: true,
+        });
+        if (!confirmed) return;
+        router.delete(`/admin/form-fields/${field.id}`, { preserveScroll: true });
     };
 
     const submit = (e: React.FormEvent) => {
@@ -137,11 +238,32 @@ export default function ProgramsAdmin({ programs, categories }: ProgramsAdminPro
                                     </Badge>
                                     <Badge variant="outline">{program.category}</Badge>
                                     {program.is_featured && <Badge variant="dark-green">Featured</Badge>}
+                                    {program.quota && (
+                                        <span className="text-xs text-grey">
+                                            Kuota: {program.registrations_count ?? 0}/{program.quota}
+                                        </span>
+                                    )}
                                 </div>
                                 <h3 className="text-base font-bold text-dark-green">{program.title}</h3>
                                 <p className="text-xs text-grey">{program.summary}</p>
                             </div>
-                            <div className="flex items-center gap-2 shrink-0">
+                            <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => openFieldBuilder(program)}
+                                >
+                                    <ListChecks className="h-3.5 w-3.5" />
+                                    <span>Formulir ({program.form_fields_count ?? 0})</span>
+                                </Button>
+                                <Button
+                                    href={`/admin/registrations?program_id=${program.id}`}
+                                    variant="outline"
+                                    size="sm"
+                                >
+                                    <ClipboardList className="h-3.5 w-3.5" />
+                                    <span>Peserta ({program.registrations_count ?? 0})</span>
+                                </Button>
                                 <Button variant="outline" size="sm" onClick={() => openEdit(program)}>
                                     <Edit3 className="h-3.5 w-3.5" />
                                     <span>Edit</span>
@@ -243,6 +365,26 @@ export default function ProgramsAdmin({ programs, categories }: ProgramsAdminPro
                             <span>Program Unggulan</span>
                         </label>
                     </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <Input
+                            id="prog-quota"
+                            type="number"
+                            min={1}
+                            label="Kuota Peserta (Opsional)"
+                            placeholder="Kosongkan jika tidak terbatas"
+                            value={form.data.quota}
+                            onChange={(e) => form.setData('quota', e.target.value)}
+                            error={form.errors.quota}
+                        />
+                        <Input
+                            id="prog-deadline"
+                            type="datetime-local"
+                            label="Batas Akhir Pendaftaran (Opsional)"
+                            value={form.data.registration_deadline}
+                            onChange={(e) => form.setData('registration_deadline', e.target.value)}
+                            error={form.errors.registration_deadline}
+                        />
+                    </div>
                     <div>
                         <label className="block text-sm font-medium text-dark-green mb-1">
                             Gambar Sampul (Opsional, maks 2MB)
@@ -263,6 +405,189 @@ export default function ProgramsAdmin({ programs, categories }: ProgramsAdminPro
                         </Button>
                     </div>
                 </form>
+            </Modal>
+
+            <Modal
+                open={Boolean(builderProgram)}
+                onClose={() => setBuilderProgramId(null)}
+                title={
+                    builderProgram
+                        ? `Formulir Pendaftaran: ${builderProgram.title}`
+                        : 'Formulir Pendaftaran'
+                }
+                maxWidth="2xl"
+            >
+                {builderProgram && (
+                    <div className="space-y-6">
+                        <div className="space-y-2">
+                            <p className="text-xs font-semibold uppercase tracking-wider text-grey">
+                                Kolom Tambahan Aktif ({builderProgram.form_fields?.length ?? 0})
+                            </p>
+                            {(!builderProgram.form_fields ||
+                                builderProgram.form_fields.length === 0) && (
+                                <p className="rounded-xl border border-dashed border-grey-border p-4 text-xs text-grey">
+                                    Belum ada kolom kustom. Secara bawaan formulir sudah memiliki Nama, Email, No. Telepon, dan Catatan.
+                                </p>
+                            )}
+                            <div className="space-y-2">
+                                {(builderProgram.form_fields || []).map((field) => (
+                                    <div
+                                        key={field.id}
+                                        className="flex items-center justify-between gap-3 rounded-xl border border-grey-border bg-ivory/40 px-4 py-3"
+                                    >
+                                        <div className="min-w-0">
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <span className="text-sm font-semibold text-dark-green">
+                                                    {field.label}
+                                                </span>
+                                                <Badge variant="outline">{field.type}</Badge>
+                                                {field.is_required && (
+                                                    <Badge variant="terracotta">Wajib</Badge>
+                                                )}
+                                                {!field.is_active && (
+                                                    <Badge variant="outline">Nonaktif</Badge>
+                                                )}
+                                            </div>
+                                            {field.options && field.options.length > 0 && (
+                                                <p className="mt-1 truncate text-xs text-grey">
+                                                    Opsi: {field.options.join(', ')}
+                                                </p>
+                                            )}
+                                        </div>
+                                        <div className="flex items-center gap-1.5 shrink-0">
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() => startEditField(field)}
+                                            >
+                                                <Edit3 className="h-3.5 w-3.5" />
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                variant="danger"
+                                                size="sm"
+                                                onClick={() => deleteField(field)}
+                                            >
+                                                <Trash2 className="h-3.5 w-3.5" />
+                                            </Button>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <form
+                            onSubmit={submitField}
+                            className="space-y-4 border-t border-grey-border pt-4"
+                        >
+                            <p className="text-sm font-bold text-dark-green">
+                                {editingField ? 'Edit Kolom Formulir' : 'Tambah Kolom Baru'}
+                            </p>
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                <Input
+                                    label="Label Pertanyaan"
+                                    required
+                                    placeholder="Contoh: Asal Domisili"
+                                    value={fieldForm.data.label}
+                                    onChange={(e) => fieldForm.setData('label', e.target.value)}
+                                    error={fieldForm.errors.label}
+                                />
+                                <Select
+                                    label="Tipe Input"
+                                    value={fieldForm.data.type}
+                                    onChange={(e) =>
+                                        fieldForm.setData('type', e.target.value as FormFieldType)
+                                    }
+                                >
+                                    <option value="text">Teks Singkat</option>
+                                    <option value="textarea">Teks Panjang</option>
+                                    <option value="number">Angka</option>
+                                    <option value="email">Email</option>
+                                    <option value="phone">Telepon</option>
+                                    <option value="date">Tanggal</option>
+                                    <option value="select">Pilihan Dropdown (Select)</option>
+                                    <option value="radio">Pilihan Radio</option>
+                                    <option value="checkbox">Centang (Checkbox)</option>
+                                </Select>
+                            </div>
+                            {(fieldForm.data.type === 'select' ||
+                                fieldForm.data.type === 'radio') && (
+                                <Input
+                                    label="Daftar Pilihan (pisahkan dengan koma)"
+                                    placeholder="Pilihan 1, Pilihan 2, Pilihan 3"
+                                    value={fieldForm.data.options_text}
+                                    onChange={(e) =>
+                                        fieldForm.setData('options_text', e.target.value)
+                                    }
+                                />
+                            )}
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                <Input
+                                    label="Placeholder (Opsional)"
+                                    value={fieldForm.data.placeholder}
+                                    onChange={(e) =>
+                                        fieldForm.setData('placeholder', e.target.value)
+                                    }
+                                />
+                                <Input
+                                    type="number"
+                                    label="Urutan"
+                                    value={String(fieldForm.data.sort_order)}
+                                    onChange={(e) =>
+                                        fieldForm.setData(
+                                            'sort_order',
+                                            Number(e.target.value) || 0,
+                                        )
+                                    }
+                                />
+                            </div>
+                            <div className="flex flex-wrap items-center gap-6">
+                                <label className="flex items-center gap-2 text-sm text-dark-green cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        checked={fieldForm.data.is_required}
+                                        onChange={(e) =>
+                                            fieldForm.setData('is_required', e.target.checked)
+                                        }
+                                    />
+                                    <span>Wajib diisi</span>
+                                </label>
+                                <label className="flex items-center gap-2 text-sm text-dark-green cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        checked={fieldForm.data.is_active}
+                                        onChange={(e) =>
+                                            fieldForm.setData('is_active', e.target.checked)
+                                        }
+                                    />
+                                    <span>Aktif ditampilkan</span>
+                                </label>
+                            </div>
+                            <div className="flex justify-end gap-2">
+                                {editingField && (
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() => {
+                                            setEditingField(null);
+                                            fieldForm.reset();
+                                        }}
+                                    >
+                                        Batal Edit
+                                    </Button>
+                                )}
+                                <Button
+                                    type="submit"
+                                    variant="primary"
+                                    loading={fieldForm.processing}
+                                >
+                                    {editingField ? 'Simpan Perubahan' : 'Tambah Kolom'}
+                                </Button>
+                            </div>
+                        </form>
+                    </div>
+                )}
             </Modal>
         </AdminLayout>
     );

@@ -24,6 +24,8 @@ class Program extends Model
         'schedule_text',
         'cover_image',
         'registration_status',
+        'quota',
+        'registration_deadline',
         'is_featured',
         'status',
         'published_at',
@@ -35,6 +37,8 @@ class Program extends Model
         return [
             'is_featured' => 'boolean',
             'published_at' => 'datetime',
+            'registration_deadline' => 'datetime',
+            'quota' => 'integer',
         ];
     }
 
@@ -51,5 +55,44 @@ class Program extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function formFields(): HasMany
+    {
+        return $this->hasMany(FormField::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function registrations(): HasMany
+    {
+        return $this->hasMany(Registration::class);
+    }
+
+    public function activeRegistrationsCount(): int
+    {
+        return $this->registrations()
+            ->whereIn('status', ['pending', 'confirmed'])
+            ->count();
+    }
+
+    public function remainingQuota(): ?int
+    {
+        if ($this->quota === null) {
+            return null;
+        }
+
+        return max(0, $this->quota - $this->activeRegistrationsCount());
+    }
+
+    public function isRegistrationOpen(): bool
+    {
+        if ($this->status !== 'published' || $this->registration_status !== 'open') {
+            return false;
+        }
+
+        if ($this->registration_deadline && $this->registration_deadline->isPast()) {
+            return false;
+        }
+
+        return true;
     }
 }

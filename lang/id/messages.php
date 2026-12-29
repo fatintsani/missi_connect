@@ -31,6 +31,13 @@ return [
     'gallery_created' => '":title" ditambahkan ke galeri.',
     'gallery_deleted' => '":title" dihapus dari galeri.',
     'settings_updated' => 'Pengaturan disimpan.',
+    'registration_submitted' => 'Pendaftaran berhasil dikirim! Kode registrasi Anda: :code.',
+    'registration_closed' => 'Maaf, pendaftaran untuk program atau agenda ini sedang ditutup.',
+    'registration_updated' => 'Status pendaftaran :code berhasil diperbarui.',
+    'registration_deleted' => 'Data pendaftaran :code dihapus.',
+    'form_field_created' => 'Kolom formulir ":label" ditambahkan.',
+    'form_field_updated' => 'Kolom formulir ":label" diperbarui.',
+    'form_field_deleted' => 'Kolom formulir ":label" dihapus.',
     'validation' => [
         'name_required' => 'Nama lengkap belum diisi.',
         'email_required' => 'Alamat email belum diisi.',

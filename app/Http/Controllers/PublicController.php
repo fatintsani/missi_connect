@@ -9,7 +9,6 @@ use App\Models\Event;
 use App\Models\Gallery;
 use App\Models\HomepageSection;
 use App\Models\Page;
-use App\Models\PrayerSchedule;
 use App\Models\Program;
 use App\Models\Setting;
 use App\Services\PrayerScheduleService;
@@ -116,8 +115,17 @@ class PublicController extends Controller
             ->get();
 
         return Inertia::render('Public/ProgramDetail', [
-            'program' => $program,
-            'relatedEvents' => $relatedEvents,
+            'program' => [
+                ...$program->toArray(),
+                'active_registrations_count' => $program->activeRegistrationsCount(),
+                'remaining_quota' => $program->remainingQuota(),
+                'is_registration_open' => $program->isRegistrationOpen(),
+            ],
+            'relatedEvents' => $relatedEvents->map(fn (Event $ev) => [
+                ...$ev->toArray(),
+                'remaining_quota' => $ev->remainingQuota(),
+                'is_registration_open' => $ev->isRegistrationOpen(),
+            ]),
             'galleries' => $galleries,
         ]);
     }

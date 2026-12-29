@@ -450,5 +450,7 @@ class DatabaseSeeder extends Seeder
                 'updated_by' => $admin->id,
             ]
         );
+
+        $this->call(PhaseTwoSeeder::class);
     }
 }

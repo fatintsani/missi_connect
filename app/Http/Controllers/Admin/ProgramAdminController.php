@@ -17,7 +17,11 @@ class ProgramAdminController extends Controller
     public function index(): Response
     {
         return Inertia::render('Admin/Programs/Index', [
-            'programs' => Program::query()->latest('updated_at')->get(),
+            'programs' => Program::query()
+                ->with(['formFields'])
+                ->withCount(['formFields', 'registrations'])
+                ->latest('updated_at')
+                ->get(),
             'categories' => [
                 'Worship and Islamic Activities',
                 'Education',
@@ -55,6 +59,8 @@ class ProgramAdminController extends Controller
             'schedule_text' => $validated['schedule_text'] ?? null,
             'cover_image' => $coverPath,
             'registration_status' => $validated['registration_status'],
+            'quota' => $validated['quota'] ?? null,
+            'registration_deadline' => $validated['registration_deadline'] ?? null,
             'is_featured' => $validated['is_featured'] ?? false,
             'status' => $validated['status'],
             'published_at' => $validated['status'] === 'published' ? now() : null,
@@ -94,6 +100,8 @@ class ProgramAdminController extends Controller
             'schedule_text' => $validated['schedule_text'] ?? null,
             'cover_image' => $coverPath,
             'registration_status' => $validated['registration_status'],
+            'quota' => $validated['quota'] ?? null,
+            'registration_deadline' => $validated['registration_deadline'] ?? null,
             'is_featured' => $validated['is_featured'] ?? false,
             'status' => $validated['status'],
             'published_at' => $validated['status'] === 'published' ? ($program->published_at ?? now()) : null,
@@ -143,6 +151,8 @@ class ProgramAdminController extends Controller
             'location' => ['nullable', 'string', 'max:180'],
             'schedule_text' => ['nullable', 'string', 'max:180'],
             'registration_status' => ['required', 'in:open,closed,upcoming'],
+            'quota' => ['nullable', 'integer', 'min:1', 'max:100000'],
+            'registration_deadline' => ['nullable', 'date'],
             'is_featured' => ['boolean'],
             'status' => ['required', 'in:draft,published'],
             'cover_file' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:2048'],

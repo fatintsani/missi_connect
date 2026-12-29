@@ -18,7 +18,9 @@ interface ProgramDetailProps {
 export default function ProgramDetail({ program, relatedEvents, galleries }: ProgramDetailProps) {
     const { locale, t } = useI18n();
     const { openPreview } = useImagePreview();
-    const registerHref = `/contact?subject=${encodeURIComponent(`Program Registration: ${program.title}`)}`;
+    const isRegistrationOpen =
+        program.is_registration_open ?? program.registration_status === 'open';
+    const registerHref = `/programs/${program.slug}/register`;
 
     return (
         <PublicLayout>
@@ -180,14 +182,38 @@ export default function ProgramDetail({ program, relatedEvents, galleries }: Pro
                                             />
                                             <span className="capitalize">
                                                 {t.programs.regStatusLabel}: {program.registration_status}
+                                                {program.quota !== null &&
+                                                    program.quota !== undefined && (
+                                                        <span className="ml-1.5 text-xs text-dark-green font-semibold normal-case">
+                                                            ({program.remaining_quota ?? 0}/
+                                                            {program.quota}{' '}
+                                                            {locale === 'id' ? 'tersedia' : 'left'})
+                                                        </span>
+                                                    )}
                                             </span>
                                         </li>
                                     </ul>
 
                                     <div className="mt-6">
-                                        <Button href={registerHref} variant="primary" className="w-full">
-                                            {t.programs.registerNow}
-                                        </Button>
+                                        {isRegistrationOpen ? (
+                                            <Button
+                                                href={registerHref}
+                                                variant="primary"
+                                                className="w-full"
+                                            >
+                                                {t.programs.registerNow}
+                                            </Button>
+                                        ) : (
+                                            <Button
+                                                href={`/contact?subject=${encodeURIComponent(`Info Program: ${program.title}`)}`}
+                                                variant="outline"
+                                                className="w-full"
+                                            >
+                                                {locale === 'id'
+                                                    ? 'Hubungi Pengurus'
+                                                    : 'Contact Organizer'}
+                                            </Button>
+                                        )}
                                     </div>
                                 </div>
 
@@ -206,6 +232,17 @@ export default function ProgramDetail({ program, relatedEvents, galleries }: Pro
                                                     <p className="text-xs text-grey">
                                                         {formatDate(ev.starts_at, locale)} / {ev.location}
                                                     </p>
+                                                    {ev.registration_status === 'open' &&
+                                                        isRegistrationOpen && (
+                                                            <Link
+                                                                href={`/programs/${program.slug}/register?event=${ev.id}`}
+                                                                className="inline-block text-xs font-semibold text-terracotta hover:underline"
+                                                            >
+                                                                {locale === 'id'
+                                                                    ? 'Daftar agenda ini →'
+                                                                    : 'Register for this event →'}
+                                                            </Link>
+                                                        )}
                                                 </div>
                                             ))}
                                         </div>
