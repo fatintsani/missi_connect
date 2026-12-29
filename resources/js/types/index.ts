@@ -247,6 +247,97 @@ export interface CampaignUpdate {
     published_at: string | null;
 }
 
+export interface VolunteerItem {
+    id: number;
+    application_code: string;
+    type: 'community' | 'volunteer';
+    full_name: string;
+    email: string;
+    phone: string;
+    age: number | null;
+    occupation: string | null;
+    preferred_division: string;
+    experience: string | null;
+    availability: string | null;
+    motivation: string | null;
+    status: string;
+    admin_notes: string | null;
+    created_at: string;
+}
+
+export interface CollaborationItem {
+    id: number;
+    collaboration_code: string;
+    organization_name: string;
+    contact_name: string;
+    email: string;
+    phone: string;
+    collaboration_type: string;
+    proposal_summary: string;
+    preferred_date: string | null;
+    status: string;
+    admin_notes: string | null;
+}
+
+export interface TpqTeacher {
+    id: number;
+    user_id: number | null;
+    full_name: string;
+    phone: string | null;
+    specialization: string | null;
+    status: string;
+}
+
+export interface TpqClassItem {
+    id: number;
+    name: string;
+    level: string;
+    teacher_id: number | null;
+    schedule_text: string;
+    room: string | null;
+    capacity: number;
+    status: string;
+    teacher?: { id: number; full_name: string } | null;
+}
+
+export interface TpqStudent {
+    id: number;
+    student_code: string;
+    full_name: string;
+    nickname: string | null;
+    gender: string;
+    level: string;
+    status: string;
+    notes: string | null;
+}
+
+export interface TpqAttendanceItem {
+    id: number;
+    tpq_class_id: number;
+    student_id: number;
+    attendance_date: string;
+    status: string;
+    notes: string | null;
+}
+
+export interface LearningRecordItem {
+    id: number;
+    student_id: number;
+    tpq_class_id: number | null;
+    recorded_date: string;
+    material: string;
+    progress_status: string;
+    notes: string | null;
+}
+
+export interface TpqAnnouncement {
+    id: number;
+    title: string;
+    content: string;
+    target_audience: string;
+    published_at: string | null;
+}
+
 export interface SharedProps {
     [key: string]: unknown;
     locale: 'en' | 'id';

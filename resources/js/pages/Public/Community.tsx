@@ -114,13 +114,13 @@ export default function Community({ communityPrograms }: { communityPrograms: Pr
                             </div>
 
                             <div className="flex flex-wrap gap-3 pt-2">
-                                <Button href="/contact?subject=Join+Missi+Community" variant="primary">
+                                <Button href="/community/apply?mode=community" variant="primary">
                                     {t.community.joinBtn}
                                 </Button>
-                                <Button href="/contact?subject=Volunteer+Application" variant="terracotta">
+                                <Button href="/community/apply?mode=volunteer" variant="terracotta">
                                     {t.community.volunteerBtn}
                                 </Button>
-                                <Button href="/contact?subject=Program+Collaboration" variant="outline">
+                                <Button href="/community/apply?mode=collaborate" variant="outline">
                                     <Handshake className="h-4 w-4" aria-hidden="true" />
                                     <span>{t.community.collaborateBtn}</span>
                                 </Button>

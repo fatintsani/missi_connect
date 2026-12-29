@@ -146,15 +146,15 @@ export default function Tpq({
                             </div>
 
                             <div className="flex flex-wrap gap-3 pt-2">
-                                <Button href="/contact?subject=TPQ+Student+Registration" variant="terracotta">
+                                <Button href="/tpq/register" variant="terracotta">
                                     <GraduationCap className="h-4 w-4" aria-hidden="true" />
                                     <span>{t.tpq.registerBtn}</span>
                                 </Button>
-                                <Button href="/login" variant="primary">
+                                <Button href="/tpq/portal" variant="primary">
                                     <Lock className="h-4 w-4" aria-hidden="true" />
                                     <span>{t.tpq.parentPortal}</span>
                                 </Button>
-                                <Button href="/login" variant="outline">
+                                <Button href="/tpq/portal" variant="outline">
                                     <Lock className="h-4 w-4" aria-hidden="true" />
                                     <span>{t.tpq.teacherPortal}</span>
                                 </Button>

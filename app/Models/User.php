@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -50,5 +51,25 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->hasRole('super-admin', 'cms-admin');
+    }
+
+    public function teacher(): HasOne
+    {
+        return $this->hasOne(Teacher::class);
+    }
+
+    public function tpqParent(): HasOne
+    {
+        return $this->hasOne(TpqParent::class);
+    }
+
+    public function isTeacher(): bool
+    {
+        return $this->hasRole('tpq-teacher') && $this->teacher()->exists();
+    }
+
+    public function isParent(): bool
+    {
+        return $this->hasRole('parent') && $this->tpqParent()->exists();
     }
 }

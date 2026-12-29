@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\CampaignAdminController;
 use App\Http\Controllers\Admin\CmsController;
+use App\Http\Controllers\Admin\CommunityAdminController;
 use App\Http\Controllers\Admin\DonationAdminController;
 use App\Http\Controllers\Admin\EventAdminController;
 use App\Http\Controllers\Admin\FormFieldAdminController;
@@ -10,13 +11,17 @@ use App\Http\Controllers\Admin\GalleryAdminController;
 use App\Http\Controllers\Admin\ProgramAdminController;
 use App\Http\Controllers\Admin\RegistrationAdminController;
 use App\Http\Controllers\Admin\SettingsAdminController;
+use App\Http\Controllers\Admin\TpqAdminController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CommunityServiceController;
 use App\Http\Controllers\DonationController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PasskeyController;
 use App\Http\Controllers\ProgramRegistrationController;
 use App\Http\Controllers\PublicController;
+use App\Http\Controllers\TpqPortalController;
+use App\Http\Controllers\TpqRegistrationController;
 use Illuminate\Support\Facades\Route;
 
 // Locale Switcher
@@ -40,7 +45,15 @@ Route::post('/contribute/{slug}/donate', [DonationController::class, 'store'])
 Route::get('/donations/track', [DonationController::class, 'track'])->name('donations.track');
 Route::get('/donations/track/{code}', [DonationController::class, 'confirmation'])->name('donations.show');
 Route::get('/community', [PublicController::class, 'community'])->name('community');
+Route::get('/community/apply', [CommunityServiceController::class, 'show'])->name('community.apply');
+Route::post('/community/apply', [CommunityServiceController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('community.apply.store');
 Route::get('/tpq', [PublicController::class, 'tpq'])->name('tpq');
+Route::get('/tpq/register', [TpqRegistrationController::class, 'show'])->name('tpq.register');
+Route::post('/tpq/register', [TpqRegistrationController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('tpq.register.store');
 Route::get('/gallery', [PublicController::class, 'gallery'])->name('gallery');
 Route::get('/contact', [PublicController::class, 'contact'])->name('contact');
 Route::post('/contact', [PublicController::class, 'storeContact'])
@@ -68,6 +81,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/passkeys/register/options', [PasskeyController::class, 'registerOptions']);
     Route::post('/passkeys/register', [PasskeyController::class, 'register']);
     Route::delete('/passkeys/{passkey}', [PasskeyController::class, 'destroy']);
+
+    // TPQ Portal (Role-protected for Parents, Teachers & Admins)
+    Route::get('/tpq/portal', [TpqPortalController::class, 'index'])->name('tpq.portal');
+    Route::post('/tpq/portal/classes/{tpqClass}/attendance', [TpqPortalController::class, 'storeAttendance'])->name('tpq.portal.attendance');
+    Route::post('/tpq/portal/classes/{tpqClass}/learning-records', [TpqPortalController::class, 'storeLearningRecord'])->name('tpq.portal.learning');
 });
 
 // Missi Management System (Admin Layer)
@@ -113,6 +131,20 @@ Route::prefix('admin')
         Route::get('/donations/export', [DonationAdminController::class, 'export'])->name('donations.export');
         Route::put('/donations/{donation}/verify', [DonationAdminController::class, 'verify'])->name('donations.verify');
         Route::get('/donations/{donation}/evidence', [DonationAdminController::class, 'evidence'])->name('donations.evidence');
+
+        // Community & Volunteers Management
+        Route::get('/community', [CommunityAdminController::class, 'index'])->name('community.index');
+        Route::put('/community/volunteers/{volunteer}', [CommunityAdminController::class, 'updateVolunteer'])->name('community.volunteers.update');
+        Route::delete('/community/volunteers/{volunteer}', [CommunityAdminController::class, 'destroyVolunteer'])->name('community.volunteers.destroy');
+        Route::put('/community/collaborations/{collaboration}', [CommunityAdminController::class, 'updateCollaboration'])->name('community.collaborations.update');
+
+        // TPQ Management
+        Route::get('/tpq', [TpqAdminController::class, 'index'])->name('tpq.index');
+        Route::put('/tpq/students/{student}', [TpqAdminController::class, 'updateStudent'])->name('tpq.students.update');
+        Route::post('/tpq/classes', [TpqAdminController::class, 'storeClass'])->name('tpq.classes.store');
+        Route::post('/tpq/teachers', [TpqAdminController::class, 'storeTeacher'])->name('tpq.teachers.store');
+        Route::post('/tpq/announcements', [TpqAdminController::class, 'storeAnnouncement'])->name('tpq.announcements.store');
+        Route::delete('/tpq/announcements/{tpqAnnouncement}', [TpqAdminController::class, 'destroyAnnouncement'])->name('tpq.announcements.destroy');
 
         // Events
         Route::get('/events', [EventAdminController::class, 'index'])->name('events.index');

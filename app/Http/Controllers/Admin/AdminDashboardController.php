@@ -13,6 +13,8 @@ use App\Models\HomepageSection;
 use App\Models\Page;
 use App\Models\Program;
 use App\Models\Registration;
+use App\Models\Student;
+use App\Models\Volunteer;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -35,6 +37,8 @@ class AdminDashboardController extends Controller
                 'totalRegistrations' => Registration::query()->count(),
                 'pendingRegistrations' => Registration::query()->where('status', 'pending')->count(),
                 'pendingDonations' => Donation::query()->whereIn('status', ['pending', 'review'])->count(),
+                'pendingVolunteers' => Volunteer::query()->where('status', 'pending')->count(),
+                'activeStudents' => Student::query()->where('status', 'active')->count(),
             ],
             'campaigns' => Campaign::query()
                 ->select(['id', 'title', 'category', 'verified_amount', 'target_amount', 'status'])
@@ -53,6 +57,12 @@ class AdminDashboardController extends Controller
         }
         if ($module === 'donations') {
             return redirect()->route('admin.donations.index');
+        }
+        if ($module === 'community') {
+            return redirect()->route('admin.community.index');
+        }
+        if ($module === 'tpq') {
+            return redirect()->route('admin.tpq.index');
         }
 
         $modules = [
