@@ -170,6 +170,7 @@ Route::prefix('admin')
         // Users & Roles Management
         Route::get('/users-roles', [UserRoleAdminController::class, 'index'])->name('users-roles.index');
         Route::post('/users-roles', [UserRoleAdminController::class, 'store'])->name('users-roles.store');
+        Route::post('/users-roles/{user}/avatar', [UserRoleAdminController::class, 'updateAvatar'])->name('users-roles.update-avatar');
         Route::put('/users-roles/{user}/roles', [UserRoleAdminController::class, 'updateRoles'])->name('users-roles.update-roles');
         Route::delete('/users-roles/{user}', [UserRoleAdminController::class, 'destroy'])->name('users-roles.destroy');
 

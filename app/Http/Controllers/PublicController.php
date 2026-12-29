@@ -85,13 +85,13 @@ class PublicController extends Controller
                 'category' => $category,
                 'search' => $search,
             ],
-            'categories' => [
+            'categories' => array_values(array_unique(array_merge([
                 'Worship and Islamic Activities',
                 'Education',
                 'Social and Humanity',
                 'Youth and Community',
                 'Empowerment',
-            ],
+            ], Program::query()->published()->whereNotNull('category')->distinct()->pluck('category')->all()))),
         ]);
     }
 
@@ -150,14 +150,14 @@ class PublicController extends Controller
             'filters' => [
                 'category' => $category,
             ],
-            'categories' => [
+            'categories' => array_values(array_unique(array_merge([
                 "Jum'at Berbagi",
                 'Wakaf Jariyah',
                 'DAWWAM',
                 'Pendidikan Masjid',
                 'Operasional Masjid',
                 'Pembangunan Fasilitas',
-            ],
+            ], Campaign::query()->active()->whereNotNull('category')->distinct()->pluck('category')->all()))),
         ]);
     }
 
@@ -210,14 +210,10 @@ class PublicController extends Controller
                 'category' => $category,
                 'type' => $mediaType,
             ],
-            'categories' => [
-                'Worship',
-                'Education',
-                'Social',
-                'Community',
-                'Ramadan',
-                'Development',
-            ],
+            'categories' => array_values(array_unique(array_merge(
+                ['Worship', 'Education', 'Social', 'Community', 'Ramadan', 'Development'],
+                Gallery::query()->published()->whereNotNull('category')->distinct()->pluck('category')->all(),
+            ))),
         ]);
     }
 

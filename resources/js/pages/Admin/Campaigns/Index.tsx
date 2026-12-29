@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useFeedback } from '@/components/ui/Feedback';
-import { Input, Select, Textarea } from '@/components/ui/FormControls';
+import { Checkbox, FileUpload, Input, Select, Textarea } from '@/components/ui/FormControls';
 import { Modal } from '@/components/ui/Modal';
 import { useI18n } from '@/i18n';
 import { formatCurrencyIDR, formatDate } from '@/lib/utils';
@@ -221,6 +221,8 @@ export default function CampaignsAdmin({ campaigns, categories }: CampaignsAdmin
                         />
                         <Select
                             label="Kategori"
+                            creatable
+                            createLabel="Tambah kategori"
                             value={form.data.category}
                             onChange={(e) => form.setData('category', e.target.value)}
                         >
@@ -268,14 +270,13 @@ export default function CampaignsAdmin({ campaigns, categories }: CampaignsAdmin
                             <option value="completed">Completed</option>
                             <option value="draft">Draft</option>
                         </Select>
-                        <label className="flex items-center gap-2 pt-7 text-sm font-medium text-dark-green cursor-pointer">
-                            <input
-                                type="checkbox"
+                        <div className="pt-7">
+                            <Checkbox
+                                label="Kampanye Unggulan"
                                 checked={form.data.is_featured}
-                                onChange={(e) => form.setData('is_featured', e.target.checked)}
+                                onChange={(checked) => form.setData('is_featured', checked)}
                             />
-                            <span>Kampanye Unggulan</span>
-                        </label>
+                        </div>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-3">
                         <Input
@@ -294,17 +295,13 @@ export default function CampaignsAdmin({ campaigns, categories }: CampaignsAdmin
                             onChange={(e) => form.setData('account_name', e.target.value)}
                         />
                     </div>
-                    <div>
-                        <label className="mb-1 block text-sm font-medium text-dark-green">
-                            Gambar QRIS (Opsional, JPG/PNG/WEBP maks 2MB)
-                        </label>
-                        <input
-                            type="file"
-                            accept="image/jpeg,image/png,image/webp"
-                            onChange={(e) => form.setData('qris_file', e.target.files?.[0] || null)}
-                            className="text-xs text-grey"
-                        />
-                    </div>
+                    <FileUpload
+                        label="Gambar QRIS (Opsional, JPG/PNG/WEBP maks 2MB)"
+                        accept="image/jpeg,image/png,image/webp"
+                        file={form.data.qris_file}
+                        onChange={(file) => form.setData('qris_file', file)}
+                        placeholder="Pilih gambar QRIS"
+                    />
                     <div className="flex justify-end gap-2 pt-2">
                         <Button type="button" variant="outline" onClick={() => setModalOpen(false)}>
                             Batal

@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useFeedback } from '@/components/ui/Feedback';
-import { Select, Textarea } from '@/components/ui/FormControls';
+import { Checkbox, Select, Textarea } from '@/components/ui/FormControls';
 import { Modal } from '@/components/ui/Modal';
 import { useI18n } from '@/i18n';
 import { formatDate } from '@/lib/utils';
@@ -198,10 +198,10 @@ export default function RegistrationsAdmin({
                                 />
                             </form>
 
-                            <select
+                            <Select
                                 value={filters.program_id}
                                 onChange={(e) => applyFilters({ program_id: e.target.value })}
-                                className="h-10 rounded-xl border border-grey-border bg-white px-3 text-sm text-dark-green focus:border-dark-green focus:outline-none"
+                                className="min-w-[170px]"
                             >
                                 <option value="">Semua Program</option>
                                 {programs.map((p) => (
@@ -209,19 +209,19 @@ export default function RegistrationsAdmin({
                                         {p.title}
                                     </option>
                                 ))}
-                            </select>
+                            </Select>
 
-                            <select
+                            <Select
                                 value={filters.status}
                                 onChange={(e) => applyFilters({ status: e.target.value })}
-                                className="h-10 rounded-xl border border-grey-border bg-white px-3 text-sm text-dark-green focus:border-dark-green focus:outline-none"
+                                className="min-w-[145px]"
                             >
                                 <option value="">Semua Status</option>
                                 <option value="pending">Pending</option>
                                 <option value="confirmed">Confirmed</option>
                                 <option value="waitlisted">Waitlisted</option>
                                 <option value="cancelled">Cancelled</option>
-                            </select>
+                            </Select>
                         </div>
 
                         <div className="flex items-center gap-2">
@@ -450,16 +450,15 @@ export default function RegistrationsAdmin({
                                     <option value="waitlisted">Waitlisted</option>
                                     <option value="cancelled">Cancelled</option>
                                 </Select>
-                                <label className="flex items-center gap-2 pt-7 text-sm font-medium text-dark-green cursor-pointer">
-                                    <input
-                                        type="checkbox"
+                                <div className="pt-7">
+                                    <Checkbox
+                                        label="Peserta Sudah Check-In / Hadir"
                                         checked={reviewForm.data.checked_in}
-                                        onChange={(e) =>
-                                            reviewForm.setData('checked_in', e.target.checked)
+                                        onChange={(checked) =>
+                                            reviewForm.setData('checked_in', checked)
                                         }
                                     />
-                                    <span>Peserta Sudah Check-In / Hadir</span>
-                                </label>
+                                </div>
                             </div>
 
                             <Textarea

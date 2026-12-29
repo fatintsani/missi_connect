@@ -33,7 +33,10 @@ class FacilityAdminController extends Controller
 
         return Inertia::render('Admin/Facilities/Index', [
             'facilities' => $facilities,
-            'categories' => Facility::CATEGORIES,
+            'categories' => array_values(array_unique(array_merge(
+                Facility::CATEGORIES,
+                Facility::query()->whereNotNull('category')->distinct()->pluck('category')->all(),
+            ))),
             'filters' => ['condition' => $condition, 'search' => $search],
             'stats' => [
                 'total' => Facility::query()->count(),

@@ -37,7 +37,10 @@ class FinanceAdminController extends Controller
         return Inertia::render('Admin/Finance/Index', [
             'transactions' => $transactions,
             'campaigns' => Campaign::query()->select('id', 'title')->orderBy('title')->get(),
-            'categories' => FinancialTransaction::CATEGORIES,
+            'categories' => array_values(array_unique(array_merge(
+                FinancialTransaction::CATEGORIES,
+                FinancialTransaction::query()->whereNotNull('category')->distinct()->pluck('category')->all(),
+            ))),
             'filters' => $filters,
             'stats' => [
                 'total_income' => $totalIncome,

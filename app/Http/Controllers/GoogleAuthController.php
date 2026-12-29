@@ -75,6 +75,7 @@ class GoogleAuthController extends Controller
         $email = strtolower((string) $userRes->json('email'));
         $googleId = (string) $userRes->json('sub');
         $name = (string) ($userRes->json('name') ?: explode('@', $email)[0]);
+        $picture = $userRes->json('picture') ? (string) $userRes->json('picture') : null;
 
         $user = User::query()
             ->where('google_id', $googleId)
@@ -95,6 +96,7 @@ class GoogleAuthController extends Controller
                 'username' => $username,
                 'email' => $email,
                 'google_id' => $googleId,
+                'avatar' => $picture,
                 'email_verified_at' => now(),
                 'password' => Hash::make(Str::random(32)),
             ]);
@@ -104,14 +106,31 @@ class GoogleAuthController extends Controller
                 ['name' => 'Community Member', 'description' => 'Registered MissiConnect member']
             );
             $user->roles()->syncWithoutDetaching([$memberRole->id]);
-        } elseif (! $user->google_id) {
-            $user->update(['google_id' => $googleId]);
+        } else {
+            $updates = [];
+            if (! $user->google_id) {
+                $updates['google_id'] = $googleId;
+            }
+            if ($picture && (! $user->avatar || str_starts_with($user->avatar, 'https://lh3.googleusercontent.com'))) {
+                $updates['avatar'] = $picture;
+            }
+            if ($updates !== []) {
+                $user->update($updates);
+            }
         }
 
         Auth::login($user, true);
         $request->session()->regenerate();
+        $request->session()->forget('url.intended');
 
-        return redirect($user->isAdmin() ? '/admin' : '/')
+        $target = '/';
+        if ($user->isAdmin()) {
+            $target = '/admin';
+        } elseif ($user->isTeacher() || $user->isParent()) {
+            $target = '/tpq/portal';
+        }
+
+        return redirect($target)
             ->with('success', __('messages.auth_welcome', ['name' => $user->name]));
     }
 }

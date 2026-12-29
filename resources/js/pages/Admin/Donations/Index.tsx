@@ -193,10 +193,10 @@ export default function DonationsAdmin({
                                 />
                             </form>
 
-                            <select
+                            <Select
                                 value={filters.campaign_id}
                                 onChange={(e) => applyFilters({ campaign_id: e.target.value })}
-                                className="h-10 rounded-xl border border-grey-border bg-white px-3 text-sm text-dark-green focus:border-dark-green focus:outline-none"
+                                className="min-w-[170px]"
                             >
                                 <option value="">Semua Kampanye</option>
                                 {campaigns.map((c) => (
@@ -204,19 +204,19 @@ export default function DonationsAdmin({
                                         {c.title}
                                     </option>
                                 ))}
-                            </select>
+                            </Select>
 
-                            <select
+                            <Select
                                 value={filters.status}
                                 onChange={(e) => applyFilters({ status: e.target.value })}
-                                className="h-10 rounded-xl border border-grey-border bg-white px-3 text-sm text-dark-green focus:border-dark-green focus:outline-none"
+                                className="min-w-[145px]"
                             >
                                 <option value="">Semua Status</option>
                                 <option value="pending">Pending</option>
                                 <option value="review">Review</option>
                                 <option value="verified">Verified</option>
                                 <option value="rejected">Rejected</option>
-                            </select>
+                            </Select>
                         </div>
 
                         <div className="flex items-center gap-2">

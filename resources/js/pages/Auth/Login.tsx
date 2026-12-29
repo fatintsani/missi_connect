@@ -32,7 +32,7 @@ function GoogleIcon() {
 
 export default function Login({ initialMode = 'login' }: { initialMode?: 'login' | 'register' | 'forgot' }) {
     const { flash } = usePage<SharedProps>().props;
-    const { t } = useI18n();
+    const { locale, t } = useI18n();
     const [mode, setMode] = useState<'login' | 'register' | 'forgot'>(initialMode);
     const [slide, setSlide] = useState(0);
     const [passkeyBusy, setPasskeyBusy] = useState(false);
@@ -48,12 +48,20 @@ export default function Login({ initialMode = 'login' }: { initialMode?: 'login'
         remember: false,
     });
 
-    const registerForm = useForm({
+    const registerForm = useForm<{
+        name: string;
+        username: string;
+        email: string;
+        password: string;
+        password_confirmation: string;
+        avatar: File | null;
+    }>({
         name: '',
         username: '',
         email: '',
         password: '',
         password_confirmation: '',
+        avatar: null,
     });
 
     const forgotForm = useForm({
@@ -68,7 +76,7 @@ export default function Login({ initialMode = 'login' }: { initialMode?: 'login'
 
     const handleRegisterSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        registerForm.post('/register');
+        registerForm.post('/register', { forceFormData: true });
     };
 
     const handleForgotSubmit = (e: React.FormEvent) => {
@@ -81,7 +89,7 @@ export default function Login({ initialMode = 'login' }: { initialMode?: 'login'
         setPasskeyBusy(true);
         try {
             const redirectTo = await authenticateWithPasskey(loginForm.data.login);
-            router.visit(redirectTo);
+            window.location.assign(redirectTo);
         } catch (err) {
             setPasskeyError(err instanceof Error ? err.message : 'Passkey login failed.');
         } finally {
@@ -343,6 +351,31 @@ export default function Login({ initialMode = 'login' }: { initialMode?: 'login'
                                     placeholder="••••••••"
                                     autoComplete="new-password"
                                 />
+
+                                <div>
+                                    <label
+                                        htmlFor="reg-avatar"
+                                        className="mb-1.5 block text-xs font-semibold text-dark-green"
+                                    >
+                                        {locale === 'id'
+                                            ? 'Foto Profil (Opsional)'
+                                            : 'Profile Photo (Optional)'}
+                                    </label>
+                                    <input
+                                        id="reg-avatar"
+                                        type="file"
+                                        accept="image/png,image/jpeg,image/webp"
+                                        onChange={(e) =>
+                                            registerForm.setData('avatar', e.target.files?.[0] ?? null)
+                                        }
+                                        className="block w-full rounded-xl border border-grey-border bg-white px-3 py-2 text-xs text-dark-green file:mr-3 file:rounded-lg file:border-0 file:bg-ivory file:px-3 file:py-1 file:text-xs file:font-semibold file:text-dark-green"
+                                    />
+                                    {registerForm.errors.avatar && (
+                                        <p className="mt-1 text-xs text-red-600">
+                                            {registerForm.errors.avatar}
+                                        </p>
+                                    )}
+                                </div>
 
                                 <Button type="submit" variant="terracotta" className="w-full" loading={registerForm.processing}>
                                     {t.auth.registerBtn}

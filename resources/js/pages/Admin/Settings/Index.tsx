@@ -30,7 +30,7 @@ export default function SettingsAdmin({ settings }: { settings: Record<string, s
         <AdminLayout title={t.admin.settingsTitle}>
             <Head title={`${t.admin.settingsTitle} | MissiConnect Admin`} />
 
-            <Card className="max-w-3xl p-7">
+            <Card className="w-full p-7">
                 <h2 className="text-lg font-bold text-dark-green">{t.admin.settingsHeading}</h2>
                 <p className="mt-1 text-sm text-grey">{t.admin.settingsDesc}</p>
 

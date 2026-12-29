@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class AuthController extends Controller
 {
@@ -82,7 +83,7 @@ class AuthController extends Controller
         ]);
     }
 
-    public function login(Request $request): RedirectResponse
+    public function login(Request $request): SymfonyResponse
     {
         $validated = $request->validate([
             'login' => ['required', 'string', 'max:160'],
@@ -99,35 +100,43 @@ class AuthController extends Controller
         }
 
         $request->session()->regenerate();
-
-        $user = $request->user();
-        if ($user?->isAdmin()) {
-            return redirect()->intended('/admin');
-        }
-
-        if ($user && ($user->isTeacher() || $user->isParent())) {
-            return redirect()->intended('/tpq/portal');
-        }
-
         $request->session()->forget('url.intended');
 
-        return redirect('/')->with('success', __('messages.auth_welcome', ['name' => $user?->name ?? '']));
+        $user = $request->user();
+        $target = '/';
+        if ($user?->isAdmin()) {
+            $target = '/admin';
+        } elseif ($user && ($user->isTeacher() || $user->isParent())) {
+            $target = '/tpq/portal';
+        } else {
+            $request->session()->flash('success', __('messages.auth_welcome', ['name' => $user?->name ?? '']));
+        }
+
+        return Inertia::location($target);
     }
 
-    public function register(Request $request): RedirectResponse
+    public function register(Request $request): SymfonyResponse
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'username' => ['required', 'string', 'min:3', 'max:60', 'alpha_dash', 'unique:users,username'],
             'email' => ['required', 'email', 'max:160', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'avatar' => ['nullable', 'image', 'max:2048'],
         ]);
+
+        $avatarPath = null;
+        if ($request->hasFile('avatar')) {
+            $stored = $request->file('avatar')->store('avatars', 'public');
+            $avatarPath = '/storage/'.$stored;
+        }
 
         $user = User::query()->create([
             'name' => $validated['name'],
             'username' => strtolower($validated['username']),
             'email' => strtolower($validated['email']),
             'password' => Hash::make($validated['password']),
+            'avatar' => $avatarPath,
         ]);
 
         $memberRole = Role::query()->firstOrCreate(
@@ -136,7 +145,9 @@ class AuthController extends Controller
         );
         $user->roles()->syncWithoutDetaching([$memberRole->id]);
 
-        return redirect('/login')->with('success', __('messages.auth_registered', ['name' => $user->name]));
+        $request->session()->flash('success', __('messages.auth_registered', ['name' => $user->name]));
+
+        return Inertia::location('/login');
     }
 
     public function logout(Request $request): RedirectResponse

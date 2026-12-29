@@ -165,17 +165,17 @@ export default function CommunityAdmin({
                                 />
                             </form>
                             {tab === 'volunteers' && (
-                                <select
+                                <Select
                                     value={filters.status}
                                     onChange={(e) => applyFilter({ status: e.target.value })}
-                                    className="h-9 rounded-xl border border-grey-border bg-white px-3 text-xs text-dark-green"
+                                    className="h-9 min-w-[140px] py-1 text-xs"
                                 >
                                     <option value="">Semua Status</option>
                                     <option value="pending">Pending</option>
                                     <option value="approved">Approved</option>
                                     <option value="active">Active</option>
                                     <option value="declined">Declined</option>
-                                </select>
+                                </Select>
                             )}
                         </div>
                     </div>

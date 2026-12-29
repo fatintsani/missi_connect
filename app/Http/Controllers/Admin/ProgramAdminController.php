@@ -22,13 +22,13 @@ class ProgramAdminController extends Controller
                 ->withCount(['formFields', 'registrations'])
                 ->latest('updated_at')
                 ->get(),
-            'categories' => [
+            'categories' => array_values(array_unique(array_merge([
                 'Worship and Islamic Activities',
                 'Education',
                 'Social and Humanity',
                 'Youth and Community',
                 'Empowerment',
-            ],
+            ], Program::query()->whereNotNull('category')->distinct()->pluck('category')->all()))),
         ]);
     }
 

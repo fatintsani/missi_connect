@@ -22,7 +22,7 @@ export default function RoadmapModule({ module }: RoadmapModuleProps) {
         <AdminLayout title={module.title}>
             <Head title={`${module.title} | Roadmap`} />
 
-            <Card className="max-w-2xl p-8 space-y-4">
+            <Card className="w-full p-8 space-y-4">
                 <div className="flex items-center gap-3">
                     <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-soft-green-tint text-dark-green">
                         <Layers className="h-5 w-5" />

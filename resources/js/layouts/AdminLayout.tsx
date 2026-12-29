@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
-import { MotionConfig } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import {
     BarChart2,
     Bell,
@@ -10,15 +10,17 @@ import {
     ChevronRight,
     ClipboardList,
     Compass,
+    ExternalLink,
     FileEdit,
+    Globe,
     GraduationCap,
     HeartHandshake,
     Home,
     Image as ImageIcon,
     LogOut,
     Menu,
-    MoreHorizontal,
-    PanelLeft,
+    Pin,
+    PinOff,
     Search,
     Settings,
     ShieldCheck,
@@ -29,7 +31,7 @@ import {
 import { AccessibilityWidget } from '@/components/ui/AccessibilityWidget';
 import { AlertBanner } from '@/components/ui/Feedback';
 import { useI18n } from '@/i18n';
-import { cn } from '@/lib/utils';
+import { cn, formatDate } from '@/lib/utils';
 import type { SharedProps } from '@/types';
 
 interface NavItem {
@@ -71,31 +73,57 @@ const systemNavItems: NavItem[] = [
 
 interface AdminLayoutProps {
     title: string;
-    subtitle?: string;
     headerActions?: React.ReactNode;
     children: React.ReactNode;
 }
 
-export function AdminLayout({ title, subtitle, headerActions, children }: AdminLayoutProps) {
+export function AdminLayout({ title, headerActions, children }: AdminLayoutProps) {
     const { url, props } = usePage<SharedProps>();
-    const { auth, flash } = props;
+    const { auth, flash, adminNotifications } = props;
     const { locale, setLocale, t } = useI18n();
     const [sidebarOpen, setSidebarOpen] = useState(false);
-    const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+    const [sidebarHovered, setSidebarHovered] = useState(false);
+    const [sidebarLocked, setSidebarLocked] = useState(false);
+    const sidebarCollapsed = !sidebarHovered && !sidebarLocked;
     const [navQuery, setNavQuery] = useState('');
-    const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+    const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+    const [headerProfileOpen, setHeaderProfileOpen] = useState(false);
+    const [notifOpen, setNotifOpen] = useState(false);
     const searchInputRef = useRef<HTMLInputElement>(null);
+    const profileMenuRef = useRef<HTMLDivElement>(null);
+    const headerProfileRef = useRef<HTMLDivElement>(null);
+    const notifRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         const onKeyDown = (e: KeyboardEvent) => {
             if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
                 e.preventDefault();
-                setSidebarCollapsed(false);
+                setSidebarLocked(true);
                 setTimeout(() => searchInputRef.current?.focus(), 40);
+            }
+            if (e.key === 'Escape') {
+                setProfileMenuOpen(false);
+                setHeaderProfileOpen(false);
+                setNotifOpen(false);
+            }
+        };
+        const onClickOutside = (e: MouseEvent) => {
+            if (profileMenuRef.current && !profileMenuRef.current.contains(e.target as Node)) {
+                setProfileMenuOpen(false);
+            }
+            if (headerProfileRef.current && !headerProfileRef.current.contains(e.target as Node)) {
+                setHeaderProfileOpen(false);
+            }
+            if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+                setNotifOpen(false);
             }
         };
         window.addEventListener('keydown', onKeyDown);
-        return () => window.removeEventListener('keydown', onKeyDown);
+        document.addEventListener('mousedown', onClickOutside);
+        return () => {
+            window.removeEventListener('keydown', onKeyDown);
+            document.removeEventListener('mousedown', onClickOutside);
+        };
     }, []);
 
     const filterList = (items: NavItem[]) => {
@@ -118,11 +146,6 @@ export function AdminLayout({ title, subtitle, headerActions, children }: AdminL
         return cleanUrl === href || cleanUrl.startsWith(`${href}/`);
     };
 
-    const isOverviewOrReports = useMemo(() => {
-        const cleanUrl = url.split('?')[0];
-        return cleanUrl === '/admin' || cleanUrl.startsWith('/admin/reports');
-    }, [url]);
-
     const handleLogout = () => {
         router.post('/logout');
     };
@@ -137,24 +160,16 @@ export function AdminLayout({ title, subtitle, headerActions, children }: AdminL
             .toUpperCase();
     }, [auth.user?.name]);
 
-    const refreshedText = useMemo(() => {
-        if (subtitle) return subtitle;
-        const now = new Date();
-        const timeStr = now.toLocaleTimeString(locale === 'id' ? 'id-ID' : 'en-US', {
-            hour: 'numeric',
-            minute: '2-digit',
-        });
-        return locale === 'id' ? `Diperbarui hari ini pukul ${timeStr}` : `Refreshed today at ${timeStr}`;
-    }, [locale, subtitle]);
+    const roleLabel = useMemo(() => {
+        const raw = auth.user?.roles?.[0] || 'Admin';
+        return raw
+            .replace(/[_-]+/g, ' ')
+            .replace(/\b\w/g, (char) => char.toUpperCase());
+    }, [auth.user?.roles]);
 
     const renderNavItem = (item: NavItem) => {
         const Icon = item.icon;
-        const active =
-            item.label === 'Analytics'
-                ? isOverviewOrReports
-                : item.href === '/admin'
-                  ? false
-                  : isActive(item.href);
+        const active = isActive(item.href);
 
         return (
             <div key={item.label}>
@@ -163,77 +178,111 @@ export function AdminLayout({ title, subtitle, headerActions, children }: AdminL
                     onClick={() => setSidebarOpen(false)}
                     title={sidebarCollapsed ? item.label : undefined}
                     className={cn(
-                        'group flex items-center gap-2.5 rounded-[8px] px-2.5 py-[6.5px] text-[13px] transition-colors',
+                        'group flex items-center rounded-[8px] px-[14px] py-[7px] text-[13px] transition-colors duration-150',
                         active
-                            ? 'bg-[#2A2B2D] font-semibold text-white'
-                            : 'font-medium text-[#C4C7CA] hover:bg-[#1E1F21] hover:text-white',
-                        sidebarCollapsed && 'justify-center px-2',
+                            ? 'bg-dark-green-700 font-semibold text-white'
+                            : 'font-medium text-ivory/80 hover:bg-dark-green-800 hover:text-white',
                     )}
                 >
                     <Icon
                         className={cn(
-                            'h-[15px] w-[15px] shrink-0 transition-colors',
-                            active ? 'text-white' : 'text-[#8E9296] group-hover:text-white',
+                            'h-[15px] w-[15px] shrink-0 transition-transform duration-150 group-hover:scale-105',
+                            active ? 'text-white' : 'text-soft-green/80 group-hover:text-white',
                         )}
                         aria-hidden="true"
                     />
-                    {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                    <span
+                        className={cn(
+                            'overflow-hidden whitespace-nowrap transition-all duration-200 ease-out',
+                            sidebarCollapsed
+                                ? 'ml-0 max-w-0 -translate-x-1 opacity-0'
+                                : 'ml-2.5 max-w-[160px] translate-x-0 opacity-100',
+                        )}
+                    >
+                        {item.label}
+                    </span>
                 </Link>
 
-                {!sidebarCollapsed && item.children && isOverviewOrReports && (
-                    <div className="mt-0.5 space-y-0.5">
-                        {item.children.map((child) => {
-                            const childActive = isActive(child.href);
-                            return (
-                                <Link
-                                    key={child.label}
-                                    href={child.href}
-                                    onClick={() => setSidebarOpen(false)}
-                                    className={cn(
-                                        'block rounded-[7px] py-[5px] pr-2.5 pl-[34px] text-[12.5px] transition-colors',
-                                        childActive
-                                            ? 'font-medium text-white'
-                                            : 'font-normal text-[#9A9EA4] hover:bg-[#1E1F21] hover:text-white',
-                                    )}
-                                >
-                                    {child.label}
-                                </Link>
-                            );
-                        })}
-                    </div>
-                )}
+                <AnimatePresence initial={false}>
+                    {!sidebarCollapsed && item.children && active && (
+                        <motion.div
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            exit={{ opacity: 0, height: 0 }}
+                            transition={{ duration: 0.2, ease: 'easeOut' }}
+                            className="mt-0.5 space-y-0.5 overflow-hidden"
+                        >
+                            {item.children.map((child) => {
+                                const childActive = isActive(child.href);
+                                return (
+                                    <Link
+                                        key={child.label}
+                                        href={child.href}
+                                        onClick={() => setSidebarOpen(false)}
+                                        className={cn(
+                                            'block rounded-[7px] py-[5px] pr-2.5 pl-[38px] text-[12.5px] transition-colors',
+                                            childActive
+                                                ? 'font-medium text-white'
+                                                : 'font-normal text-soft-green/70 hover:bg-dark-green-800 hover:text-white',
+                                        )}
+                                    >
+                                        {child.label}
+                                    </Link>
+                                );
+                            })}
+                        </motion.div>
+                    )}
+                </AnimatePresence>
             </div>
         );
     };
 
     const SidebarContent = ({ isMobile = false }: { isMobile?: boolean }) => (
-        <div className="flex h-full flex-col bg-[#111213] text-white select-none">
+        <div className="flex h-full flex-col bg-dark-green-900 text-white select-none">
             {/* Top Brand Row */}
             <div
                 className={cn(
-                    'flex items-center justify-between px-3.5 pt-3.5 pb-2.5',
+                    'flex h-[52px] items-center justify-between px-3.5 pt-1',
                     sidebarCollapsed && !isMobile && 'justify-center px-2',
                 )}
             >
                 <Link
                     href="/admin"
-                    className="flex items-center gap-2 focus:outline-none"
+                    className="flex items-center overflow-hidden focus:outline-none"
                     title="MissiConnect Admin"
                 >
-                    <div className="flex h-[26px] w-[26px] items-center justify-center rounded-[7px] bg-[#22A355] p-1 shadow-xs">
-                        <img
-                            src="/images/logo/logo_main_white.png"
-                            alt="Logo Masjid Missi Islam"
-                            className="h-full w-full object-contain"
-                        />
-                    </div>
+                    <AnimatePresence mode="wait" initial={false}>
+                        {!sidebarCollapsed || isMobile ? (
+                            <motion.img
+                                key="logo-name"
+                                src="/images/logo/logo_name.png"
+                                alt="MissiConnect"
+                                initial={{ opacity: 0, x: -6 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                exit={{ opacity: 0, x: -6 }}
+                                transition={{ duration: 0.18, ease: 'easeOut' }}
+                                className="h-6 w-auto object-contain brightness-0 invert"
+                            />
+                        ) : (
+                            <motion.img
+                                key="logo-icon"
+                                src="/images/logo/logo_main_white.png"
+                                alt="Logo Masjid Missi Islam"
+                                initial={{ opacity: 0, scale: 0.85 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.85 }}
+                                transition={{ duration: 0.18, ease: 'easeOut' }}
+                                className="h-7 w-7 object-contain"
+                            />
+                        )}
+                    </AnimatePresence>
                 </Link>
 
                 {isMobile ? (
                     <button
                         type="button"
                         onClick={() => setSidebarOpen(false)}
-                        className="rounded-md p-1 text-[#8E9296] transition-colors hover:bg-white/8 hover:text-white"
+                        className="rounded-md p-1 text-soft-green/80 transition-colors hover:bg-white/10 hover:text-white"
                         aria-label="Tutup sidebar"
                     >
                         <X className="h-4 w-4" />
@@ -242,49 +291,67 @@ export function AdminLayout({ title, subtitle, headerActions, children }: AdminL
                     !sidebarCollapsed && (
                         <button
                             type="button"
-                            onClick={() => setSidebarCollapsed(true)}
-                            className="rounded-md p-1 text-[#8E9296] transition-colors hover:bg-white/8 hover:text-white"
-                            aria-label="Ciutkan sidebar"
-                            title="Toggle sidebar"
+                            onClick={() => setSidebarLocked((prev) => !prev)}
+                            className={cn(
+                                'cursor-pointer rounded-md p-1.5 transition-colors',
+                                sidebarLocked
+                                    ? 'bg-dark-green-700 text-white'
+                                    : 'text-soft-green/80 hover:bg-white/10 hover:text-white',
+                            )}
+                            aria-label={sidebarLocked ? 'Buka kunci sidebar' : 'Kunci sidebar'}
+                            aria-pressed={sidebarLocked}
+                            title={
+                                sidebarLocked
+                                    ? locale === 'id'
+                                        ? 'Kunci aktif (klik untuk auto-hide)'
+                                        : 'Sidebar locked (click for auto-hide)'
+                                    : locale === 'id'
+                                      ? 'Kunci sidebar agar tetap terbuka'
+                                      : 'Lock sidebar open'
+                            }
                         >
-                            <PanelLeft className="h-4 w-4" />
+                            {sidebarLocked ? (
+                                <PinOff className="h-3.5 w-3.5" />
+                            ) : (
+                                <Pin className="h-3.5 w-3.5" />
+                            )}
                         </button>
                     )
                 )}
             </div>
 
-            {sidebarCollapsed && !isMobile && (
-                <div className="flex justify-center pb-2">
-                    <button
-                        type="button"
-                        onClick={() => setSidebarCollapsed(false)}
-                        className="rounded-md p-1.5 text-[#8E9296] transition-colors hover:bg-white/8 hover:text-white"
-                        aria-label="Perluas sidebar"
-                    >
-                        <PanelLeft className="h-4 w-4" />
-                    </button>
-                </div>
-            )}
-
-            {/* Quick Search Input (Shopify-exact dark pill with ⌘K) */}
-            {(!sidebarCollapsed || isMobile) && (
-                <div className="px-3 pb-3">
+            {/* Quick Search Input (consistent height when collapsed or expanded) */}
+            <div className={cn('pb-3', sidebarCollapsed && !isMobile ? 'px-2.5' : 'px-3')}>
+                {!sidebarCollapsed || isMobile ? (
                     <div className="relative flex items-center">
-                        <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[#8E9296]" />
+                        <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-soft-green/70" />
                         <input
                             ref={searchInputRef}
                             type="search"
                             value={navQuery}
                             onChange={(e) => setNavQuery(e.target.value)}
                             placeholder="Search"
-                            className="h-[34px] w-full rounded-[9px] border border-[#323335] bg-[#242526] pr-9 pl-8 text-[12.5px] text-white placeholder:text-[#8E9296] transition-colors focus:border-[#4B4D50] focus:bg-[#2A2B2D] focus:outline-none"
+                            className="h-[34px] w-full rounded-[9px] border border-dark-green-700/70 bg-dark-green-800 pr-9 pl-8 text-[12.5px] text-white placeholder:text-soft-green/60 transition-colors focus:border-soft-green focus:bg-dark-green-700/60 focus:outline-none"
                         />
-                        <span className="pointer-events-none absolute right-2.5 text-[11px] font-medium text-[#7D8185]">
+                        <span className="pointer-events-none absolute right-2.5 text-[11px] font-medium text-soft-green/60">
                             ⌘K
                         </span>
                     </div>
-                </div>
-            )}
+                ) : (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setSidebarLocked(true);
+                            setTimeout(() => searchInputRef.current?.focus(), 40);
+                        }}
+                        className="flex h-[34px] w-full cursor-pointer items-center justify-center rounded-[9px] border border-dark-green-700/70 bg-dark-green-800 text-soft-green/70 transition-colors hover:border-soft-green/60 hover:text-white"
+                        aria-label="Search"
+                        title="Search (⌘K)"
+                    >
+                        <Search className="h-3.5 w-3.5" />
+                    </button>
+                )}
+            </div>
 
             {/* Main Scrollable Navigation */}
             <nav className="flex-1 overflow-y-auto px-2.5 py-0.5" aria-label="Sidebar Admin">
@@ -293,7 +360,7 @@ export function AdminLayout({ title, subtitle, headerActions, children }: AdminL
                 {filteredChannels.length > 0 && (
                     <div className="mt-4">
                         {(!sidebarCollapsed || isMobile) && (
-                            <div className="mb-1 flex items-center gap-1 px-2.5 text-[11px] font-medium text-[#7D8185]">
+                            <div className="mb-1 flex items-center gap-1 px-2.5 text-[11px] font-medium text-soft-green/65">
                                 <span>{locale === 'id' ? 'Saluran publik' : 'Sales channels'}</span>
                                 <ChevronRight className="h-3 w-3" />
                             </div>
@@ -305,7 +372,7 @@ export function AdminLayout({ title, subtitle, headerActions, children }: AdminL
                 {filteredSystem.length > 0 && (
                     <div className="mt-4">
                         {(!sidebarCollapsed || isMobile) && (
-                            <div className="mb-1 flex items-center gap-1 px-2.5 text-[11px] font-medium text-[#7D8185]">
+                            <div className="mb-1 flex items-center gap-1 px-2.5 text-[11px] font-medium text-soft-green/65">
                                 <span>{locale === 'id' ? 'Sistem' : 'Apps'}</span>
                                 <ChevronRight className="h-3 w-3" />
                             </div>
@@ -315,215 +382,473 @@ export function AdminLayout({ title, subtitle, headerActions, children }: AdminL
                 )}
             </nav>
 
-            {/* Bottom Utility & Ambient Green Glow Card */}
+            {/* Bottom Utility & Account Profile Menu */}
             <div className="mt-auto">
                 <div className="space-y-0.5 px-2.5 pb-2">
                     <Link
                         href="/admin/settings"
                         onClick={() => setSidebarOpen(false)}
+                        title={sidebarCollapsed && !isMobile ? 'Settings' : undefined}
                         className={cn(
-                            'flex items-center gap-2.5 rounded-[8px] px-2.5 py-[6.5px] text-[13px] font-medium transition-colors',
+                            'group flex items-center rounded-[8px] px-[14px] py-[7px] text-[13px] font-medium transition-colors duration-150',
                             isActive('/admin/settings')
-                                ? 'bg-[#2A2B2D] font-semibold text-white'
-                                : 'text-[#C4C7CA] hover:bg-[#1E1F21] hover:text-white',
-                            sidebarCollapsed && !isMobile && 'justify-center px-2',
+                                ? 'bg-dark-green-700 font-semibold text-white'
+                                : 'text-ivory/80 hover:bg-dark-green-800 hover:text-white',
                         )}
                     >
-                        <Settings className="h-[15px] w-[15px] shrink-0 text-[#8E9296]" />
-                        {(!sidebarCollapsed || isMobile) && <span>Settings</span>}
+                        <Settings className="h-[15px] w-[15px] shrink-0 text-soft-green/80 transition-transform duration-150 group-hover:scale-105" />
+                        <span
+                            className={cn(
+                                'overflow-hidden whitespace-nowrap transition-all duration-200 ease-out',
+                                sidebarCollapsed && !isMobile
+                                    ? 'ml-0 max-w-0 -translate-x-1 opacity-0'
+                                    : 'ml-2.5 max-w-[160px] translate-x-0 opacity-100',
+                            )}
+                        >
+                            Settings
+                        </span>
                     </Link>
+                </div>
 
-                    <div
+                <div
+                    ref={profileMenuRef}
+                    onMouseEnter={() => setProfileMenuOpen(true)}
+                    onMouseLeave={() => setProfileMenuOpen(false)}
+                    className="relative border-t border-white/10 p-2.5"
+                    style={{
+                        background:
+                            'radial-gradient(120% 110% at 15% 100%, rgba(168, 197, 174, 0.28) 0%, rgba(33, 84, 71, 0.42) 48%, rgba(15, 43, 36, 0.95) 100%)',
+                    }}
+                >
+                    {profileMenuOpen && (
+                        <div
+                            className={cn(
+                                'absolute bottom-full z-50 pb-2',
+                                sidebarCollapsed && !isMobile ? 'left-2.5 w-56' : 'right-2.5 left-2.5',
+                            )}
+                        >
+                            <div className="rounded-xl border border-dark-green-700 bg-dark-green-900 p-1.5 text-white">
+                                <div className="border-b border-white/10 px-2.5 py-2">
+                                    <p className="truncate text-[12.5px] font-semibold text-white">
+                                        {auth.user?.name || 'Masjid Missi'}
+                                    </p>
+                                    {auth.user?.email && (
+                                        <p className="truncate text-[11px] text-soft-green/75">
+                                            {auth.user.email}
+                                        </p>
+                                    )}
+                                </div>
+
+                                <div className="mt-1 space-y-0.5">
+                                    <Link
+                                        href="/admin/settings"
+                                        onClick={() => {
+                                            setProfileMenuOpen(false);
+                                            setSidebarOpen(false);
+                                        }}
+                                        className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-ivory/85 transition-colors hover:bg-dark-green-800 hover:text-white"
+                                    >
+                                        <Settings className="h-3.5 w-3.5 text-soft-green/80" />
+                                        <span>{locale === 'id' ? 'Pengaturan Akun' : 'Account Settings'}</span>
+                                    </Link>
+
+                                    <Link
+                                        href="/"
+                                        onClick={() => {
+                                            setProfileMenuOpen(false);
+                                            setSidebarOpen(false);
+                                        }}
+                                        className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-ivory/85 transition-colors hover:bg-dark-green-800 hover:text-white"
+                                    >
+                                        <ExternalLink className="h-3.5 w-3.5 text-soft-green/80" />
+                                        <span>{locale === 'id' ? 'Website Publik' : 'Public Website'}</span>
+                                    </Link>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setLocale(locale === 'id' ? 'en' : 'id');
+                                            setProfileMenuOpen(false);
+                                        }}
+                                        className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[12.5px] font-medium text-ivory/85 transition-colors hover:bg-dark-green-800 hover:text-white"
+                                    >
+                                        <span className="flex items-center gap-2">
+                                            <Globe className="h-3.5 w-3.5 text-soft-green/80" />
+                                            <span>{locale === 'id' ? 'Bahasa' : 'Language'}</span>
+                                        </span>
+                                        <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
+                                            {locale}
+                                        </span>
+                                    </button>
+                                </div>
+
+                                <div className="mt-1 border-t border-white/10 pt-1">
+                                    <button
+                                        type="button"
+                                        onClick={handleLogout}
+                                        className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] font-medium text-red-300 transition-colors hover:bg-red-500/15 hover:text-red-200"
+                                    >
+                                        <LogOut className="h-3.5 w-3.5" />
+                                        <span>{t.admin.signOut}</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    <button
+                        type="button"
+                        onClick={() => setProfileMenuOpen((prev) => !prev)}
+                        aria-expanded={profileMenuOpen}
+                        aria-haspopup="menu"
                         className={cn(
-                            'flex items-center justify-between rounded-[8px] px-2.5 py-[6.5px] text-[13px] font-medium text-[#D1D5DB]',
-                            sidebarCollapsed && !isMobile && 'justify-center px-2',
+                            'flex cursor-pointer items-center rounded-full border border-soft-green/30 bg-dark-green-800 text-left transition-colors hover:border-soft-green/50 hover:bg-dark-green-700',
+                            profileMenuOpen && 'border-soft-green/50 bg-dark-green-700',
+                            sidebarCollapsed && !isMobile
+                                ? 'mx-auto h-9 w-9 justify-center p-0'
+                                : 'w-full justify-between px-2.5 py-1.5',
                         )}
                     >
                         <div className="flex min-w-0 items-center gap-2.5">
-                            <span className="flex h-[20px] w-[20px] shrink-0 items-center justify-center rounded-[5px] bg-[#E3DE2F] text-[9.5px] font-extrabold text-[#111213]">
-                                {initials}
-                            </span>
-                            {(!sidebarCollapsed || isMobile) && (
-                                <span className="truncate text-[12.5px] font-medium text-[#E5E7EB]">
-                                    {auth.user?.name || 'Masjid Missi'}
+                            {auth.user?.avatar ? (
+                                <img
+                                    src={auth.user.avatar}
+                                    alt={auth.user.name}
+                                    referrerPolicy="no-referrer"
+                                    className="h-7 w-7 shrink-0 rounded-full object-cover"
+                                />
+                            ) : (
+                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-terracotta text-[10.5px] font-extrabold text-white">
+                                    {initials}
                                 </span>
                             )}
+                            {(!sidebarCollapsed || isMobile) && (
+                                <div className="min-w-0">
+                                    <p className="truncate text-[12.5px] font-semibold text-white">
+                                        {auth.user?.name || 'Masjid Missi'}
+                                    </p>
+                                    <p className="truncate text-[11px] text-soft-green/75">
+                                        {auth.user?.email || roleLabel}
+                                    </p>
+                                </div>
+                            )}
                         </div>
-                        {(!sidebarCollapsed || isMobile) && (
-                            <div className="flex items-center gap-1.5">
-                                <Link
-                                    href="/admin/cms"
-                                    className="relative rounded-md p-1 text-[#9A9EA4] transition-colors hover:bg-white/10 hover:text-white"
-                                    title={t.admin.recentMessages}
-                                >
-                                    <Bell className="h-3.5 w-3.5" />
-                                    <span className="absolute top-0.5 right-0.5 flex h-3 w-3 items-center justify-center rounded-full bg-[#E5484D] text-[8px] font-bold text-white">
-                                        1
-                                    </span>
-                                </Link>
-                                <button
-                                    type="button"
-                                    onClick={handleLogout}
-                                    className="cursor-pointer rounded-md p-1 text-[#9A9EA4] transition-colors hover:bg-white/10 hover:text-white"
-                                    title={t.admin.signOut}
-                                    aria-label={t.admin.signOut}
-                                >
-                                    <LogOut className="h-3.5 w-3.5" />
-                                </button>
-                            </div>
-                        )}
-                    </div>
+                    </button>
                 </div>
-
-                {/* Bottom Green Ambient Glow Footer (exact reference match) */}
-                {(!sidebarCollapsed || isMobile) && (
-                    <div
-                        className="border-t border-white/[0.07] px-3 pt-3.5 pb-3"
-                        style={{
-                            background:
-                                'radial-gradient(120% 110% at 15% 100%, rgba(72, 145, 52, 0.42) 0%, rgba(30, 68, 28, 0.34) 48%, rgba(17, 18, 19, 0.95) 100%)',
-                        }}
-                    >
-                        <p className="mb-2.5 text-[12px] font-medium text-[#D7E0D8]">
-                            {locale === 'id' ? 'Portal Publik Aktif' : 'Public Portal Live'}
-                        </p>
-                        <Link
-                            href="/"
-                            className="block w-full rounded-full bg-white py-[7px] text-center text-[12.5px] font-semibold text-[#111213] shadow-xs transition-colors hover:bg-[#F1F2F4]"
-                        >
-                            {locale === 'id' ? 'Lihat Website Publik' : 'View Public Website'}
-                        </Link>
-                    </div>
-                )}
             </div>
         </div>
     );
 
     return (
         <MotionConfig reducedMotion="user">
-            <div className="flex min-h-screen bg-[#111213] text-[#1A1A1A]">
-                {/* Desktop Sidebar */}
-                <aside
-                    className={cn(
-                        'hidden shrink-0 transition-[width] duration-200 lg:block',
-                        sidebarCollapsed ? 'w-[64px]' : 'w-[240px]',
-                    )}
+            <div className="flex min-h-screen bg-dark-green-900 text-dark-green">
+                {/* Desktop Sidebar (smooth spring auto-expand on hover, lockable) */}
+                <motion.aside
+                    onMouseEnter={() => setSidebarHovered(true)}
+                    onMouseLeave={() => setSidebarHovered(false)}
+                    initial={false}
+                    animate={{ width: sidebarCollapsed ? 64 : 240 }}
+                    transition={{ type: 'spring', stiffness: 320, damping: 32, mass: 0.8 }}
+                    className="hidden shrink-0 lg:block"
                 >
                     <div className="sticky top-0 h-screen">
                         <SidebarContent />
                     </div>
-                </aside>
+                </motion.aside>
 
                 {/* Mobile Sidebar Overlay */}
-                {sidebarOpen && (
-                    <div className="fixed inset-0 z-50 flex lg:hidden">
-                        <div className="w-[248px] shrink-0">
-                            <SidebarContent isMobile />
+                <AnimatePresence>
+                    {sidebarOpen && (
+                        <div className="fixed inset-0 z-50 flex lg:hidden">
+                            <motion.div
+                                initial={{ x: '-100%' }}
+                                animate={{ x: 0 }}
+                                exit={{ x: '-100%' }}
+                                transition={{ type: 'spring', stiffness: 340, damping: 34 }}
+                                className="relative z-10 w-[248px] shrink-0"
+                            >
+                                <SidebarContent isMobile />
+                            </motion.div>
+                            <motion.div
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                transition={{ duration: 0.2 }}
+                                className="flex-1 bg-black/60 backdrop-blur-[1px]"
+                                onClick={() => setSidebarOpen(false)}
+                            />
                         </div>
-                        <div
-                            className="flex-1 bg-black/60 backdrop-blur-[1px]"
-                            onClick={() => setSidebarOpen(false)}
-                        />
-                    </div>
-                )}
+                    )}
+                </AnimatePresence>
 
-                {/* Main Content Workspace (Exact rounded light-cool-gray shell) */}
-                <div className="flex min-w-0 flex-1 flex-col bg-[#F6F6F7] lg:my-2 lg:mr-2 lg:rounded-[16px] lg:shadow-[0_0_0_1px_rgba(255,255,255,0.06)]">
-                    {/* Top Seamless Header Bar */}
-                    <header className="flex flex-wrap items-center justify-between gap-3 px-4 pt-3.5 pb-2 sm:px-6">
+                {/* Main Content Workspace */}
+                <div className="flex min-w-0 flex-1 flex-col bg-ivory lg:my-2 lg:mr-2 lg:rounded-[16px]">
+                    {/* Top Header Bar */}
+                    <header className="flex flex-wrap items-center justify-between gap-3 border-b border-grey-border/60 px-4 py-3.5 sm:px-6">
                         <div className="flex min-w-0 items-center gap-2.5">
                             <button
                                 type="button"
                                 onClick={() => setSidebarOpen(true)}
-                                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#E3E5E7] bg-white text-[#1A1A1A] shadow-2xs lg:hidden"
+                                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-grey-border bg-white text-dark-green lg:hidden"
                                 aria-label="Buka sidebar"
                             >
                                 <Menu className="h-4 w-4" />
                             </button>
-                            <div className="flex min-w-0 items-baseline gap-2">
+                            <div className="flex min-w-0 items-center">
                                 <span className="inline-flex items-center gap-2">
                                     <BarChart2
-                                        className="h-4 w-4 shrink-0 text-[#1A1A1A]"
+                                        className="h-4 w-4 shrink-0 text-dark-green"
                                         aria-hidden="true"
                                     />
-                                    <h1 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-[#1A1A1A]">
+                                    <h1 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-dark-green">
                                         {title}
                                     </h1>
-                                </span>
-                                <span className="hidden truncate text-[12px] font-normal text-[#737373] sm:inline">
-                                    {refreshedText}
                                 </span>
                             </div>
                         </div>
 
-                        <div className="flex items-center gap-2">
-                            {headerActions ? (
-                                headerActions
-                            ) : (
-                                <>
-                                    <div className="relative">
-                                        <button
-                                            type="button"
-                                            onClick={() => setMoreMenuOpen((prev) => !prev)}
-                                            className="inline-flex h-[32px] w-[32px] cursor-pointer items-center justify-center rounded-full border border-[#E5E7EB] bg-white text-[#374151] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:bg-[#F9FAFB]"
-                                            aria-label="More options"
-                                        >
-                                            <MoreHorizontal className="h-4 w-4" />
-                                        </button>
-                                        {moreMenuOpen && (
-                                            <div className="absolute right-0 z-40 mt-1.5 w-44 rounded-xl border border-[#E5E7EB] bg-white p-1.5 shadow-lg">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                        setLocale(locale === 'id' ? 'en' : 'id');
-                                                        setMoreMenuOpen(false);
-                                                    }}
-                                                    className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[12.5px] font-medium text-[#1A1A1A] hover:bg-[#F3F4F6]"
-                                                >
-                                                    <span>{locale === 'id' ? 'Bahasa' : 'Language'}</span>
-                                                    <span className="rounded bg-[#F3F4F6] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#4B5563]">
-                                                        {locale}
+                        <div className="flex items-center gap-4">
+                            {headerActions}
+
+                            {/* Simple Language Flag Toggle (flag only, no background) */}
+                            <button
+                                type="button"
+                                onClick={() => setLocale(locale === 'id' ? 'en' : 'id')}
+                                className="inline-flex cursor-pointer items-center justify-center transition-opacity hover:opacity-80"
+                                title={locale === 'id' ? 'Ganti ke English' : 'Switch to Bahasa Indonesia'}
+                                aria-label={locale === 'id' ? 'Ganti ke English' : 'Switch to Bahasa Indonesia'}
+                            >
+                                {locale === 'id' ? (
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        viewBox="0 0 24 16"
+                                        className="h-4 w-6 rounded-[2px] ring-1 ring-black/10"
+                                        aria-hidden="true"
+                                    >
+                                        <rect width="24" height="8" fill="#CE1126" />
+                                        <rect y="8" width="24" height="8" fill="#FFFFFF" />
+                                    </svg>
+                                ) : (
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        viewBox="0 0 24 16"
+                                        className="h-4 w-6 rounded-[2px] ring-1 ring-black/10"
+                                        aria-hidden="true"
+                                    >
+                                        <rect width="24" height="16" fill="#012169" />
+                                        <path d="M0 0L24 16M24 0L0 16" stroke="#FFFFFF" strokeWidth="3" />
+                                        <path d="M0 0L24 16M24 0L0 16" stroke="#C8102E" strokeWidth="1.5" />
+                                        <path d="M12 0V16M0 8H24" stroke="#FFFFFF" strokeWidth="5" />
+                                        <path d="M12 0V16M0 8H24" stroke="#C8102E" strokeWidth="3" />
+                                    </svg>
+                                )}
+                            </button>
+
+                            {/* Notification Bell with Red Count Badge & Modal Popover */}
+                            <div ref={notifRef} className="relative">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setNotifOpen((prev) => !prev);
+                                        setHeaderProfileOpen(false);
+                                    }}
+                                    aria-expanded={notifOpen}
+                                    aria-haspopup="dialog"
+                                    className="relative inline-flex cursor-pointer items-center justify-center text-grey transition-colors hover:text-dark-green"
+                                    title={locale === 'id' ? 'Notifikasi' : 'Notifications'}
+                                    aria-label={locale === 'id' ? 'Notifikasi' : 'Notifications'}
+                                >
+                                    <Bell className="h-[18px] w-[18px]" />
+                                    {(adminNotifications?.totalUnread ?? 0) > 0 && (
+                                        <span className="absolute -top-1.5 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[9.5px] leading-none font-bold text-white tabular-nums">
+                                            {(adminNotifications?.totalUnread ?? 0) > 99
+                                                ? '99+'
+                                                : adminNotifications?.totalUnread}
+                                        </span>
+                                    )}
+                                </button>
+
+                                {notifOpen && (
+                                    <div
+                                        role="dialog"
+                                        aria-label={locale === 'id' ? 'Notifikasi' : 'Notifications'}
+                                        className="absolute top-full right-0 z-50 mt-2.5 w-80 rounded-2xl border border-grey-border bg-white sm:w-96"
+                                    >
+                                        <div className="flex items-center justify-between border-b border-ivory-dark px-4 py-3">
+                                            <div className="flex items-center gap-2">
+                                                <h2 className="text-[13.5px] font-semibold text-dark-green">
+                                                    {locale === 'id' ? 'Notifikasi' : 'Notifications'}
+                                                </h2>
+                                                {(adminNotifications?.totalUnread ?? 0) > 0 && (
+                                                    <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-600">
+                                                        {adminNotifications?.totalUnread}{' '}
+                                                        {locale === 'id' ? 'baru' : 'new'}
                                                     </span>
-                                                </button>
+                                                )}
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => setNotifOpen(false)}
+                                                className="cursor-pointer rounded-md p-1 text-grey transition-colors hover:bg-ivory hover:text-dark-green"
+                                                aria-label={locale === 'id' ? 'Tutup notifikasi' : 'Close notifications'}
+                                            >
+                                                <X className="h-3.5 w-3.5" />
+                                            </button>
+                                        </div>
+
+                                        <div className="max-h-80 overflow-y-auto">
+                                            {(adminNotifications?.items.length ?? 0) === 0 ? (
+                                                <div className="px-4 py-8 text-center text-[12.5px] text-grey">
+                                                    {locale === 'id'
+                                                        ? 'Tidak ada notifikasi baru saat ini.'
+                                                        : 'You are all caught up.'}
+                                                </div>
+                                            ) : (
+                                                <div className="divide-y divide-ivory-dark">
+                                                    {adminNotifications?.items.map((item) => (
+                                                        <Link
+                                                            key={item.id}
+                                                            href={item.href}
+                                                            onClick={() => setNotifOpen(false)}
+                                                            className="flex items-start justify-between gap-3 px-4 py-3 transition-colors hover:bg-ivory/70"
+                                                        >
+                                                            <div className="min-w-0">
+                                                                <p className="truncate text-[12.5px] font-semibold text-dark-green">
+                                                                    {item.title}
+                                                                </p>
+                                                                <p className="truncate text-[11.5px] text-grey">
+                                                                    {item.subtitle}
+                                                                </p>
+                                                            </div>
+                                                            {item.created_at && (
+                                                                <span className="shrink-0 text-[10.5px] text-grey">
+                                                                    {formatDate(item.created_at, locale)}
+                                                                </span>
+                                                            )}
+                                                        </Link>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <div className="border-t border-ivory-dark px-4 py-2.5 text-center">
+                                            <Link
+                                                href="/admin/reports"
+                                                onClick={() => setNotifOpen(false)}
+                                                className="text-[12px] font-semibold text-dark-green transition-colors hover:text-terracotta"
+                                            >
+                                                {locale === 'id'
+                                                    ? 'Lihat semua aktivitas'
+                                                    : 'View all activity'}
+                                            </Link>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Profile with Name & Role (hover or click menu) */}
+                            <div
+                                ref={headerProfileRef}
+                                onMouseEnter={() => setHeaderProfileOpen(true)}
+                                onMouseLeave={() => setHeaderProfileOpen(false)}
+                                className="relative"
+                            >
+                                <button
+                                    type="button"
+                                    onClick={() => setHeaderProfileOpen((prev) => !prev)}
+                                    aria-expanded={headerProfileOpen}
+                                    aria-haspopup="menu"
+                                    className="flex cursor-pointer items-center gap-2 rounded-full border border-grey-border bg-white py-1 pr-3 pl-1.5 text-left transition-colors hover:bg-ivory-dark/40"
+                                >
+                                    {auth.user?.avatar ? (
+                                        <img
+                                            src={auth.user.avatar}
+                                            alt={auth.user.name}
+                                            referrerPolicy="no-referrer"
+                                            className="h-7 w-7 shrink-0 rounded-full object-cover"
+                                        />
+                                    ) : (
+                                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-dark-green text-[10.5px] font-bold text-ivory">
+                                            {initials}
+                                        </span>
+                                    )}
+                                    <div className="hidden min-w-0 leading-tight sm:block">
+                                        <p className="truncate text-[12.5px] font-semibold text-dark-green">
+                                            {auth.user?.name || 'Masjid Missi'}
+                                        </p>
+                                        <p className="truncate text-[11px] text-grey">
+                                            {roleLabel}
+                                        </p>
+                                    </div>
+                                    <ChevronDown className="h-3.5 w-3.5 text-grey" />
+                                </button>
+
+                                {headerProfileOpen && (
+                                    <div className="absolute top-full right-0 z-50 w-52 pt-1.5">
+                                        <div className="rounded-xl border border-grey-border bg-white p-1.5">
+                                            <div className="border-b border-ivory-dark px-2.5 py-2">
+                                                <p className="truncate text-[12.5px] font-semibold text-dark-green">
+                                                    {auth.user?.name || 'Masjid Missi'}
+                                                </p>
+                                                <p className="truncate text-[11px] text-grey">
+                                                    {roleLabel}
+                                                    {auth.user?.email ? ` · ${auth.user.email}` : ''}
+                                                </p>
+                                            </div>
+
+                                            <div className="mt-1 space-y-0.5">
+                                                <Link
+                                                    href="/admin/settings"
+                                                    onClick={() => setHeaderProfileOpen(false)}
+                                                    className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-dark-green transition-colors hover:bg-ivory"
+                                                >
+                                                    <Settings className="h-3.5 w-3.5 text-grey" />
+                                                    <span>
+                                                        {locale === 'id' ? 'Pengaturan Akun' : 'Account Settings'}
+                                                    </span>
+                                                </Link>
+
                                                 <Link
                                                     href="/admin/reports"
-                                                    onClick={() => setMoreMenuOpen(false)}
-                                                    className="block rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-[#1A1A1A] hover:bg-[#F3F4F6]"
+                                                    onClick={() => setHeaderProfileOpen(false)}
+                                                    className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-dark-green transition-colors hover:bg-ivory"
                                                 >
-                                                    {locale === 'id' ? 'Laporan & Audit' : 'Reports & Audit'}
+                                                    <BarChart2 className="h-3.5 w-3.5 text-grey" />
+                                                    <span>
+                                                        {locale === 'id' ? 'Laporan & Audit' : 'Reports & Audit'}
+                                                    </span>
                                                 </Link>
+
+                                                <Link
+                                                    href="/"
+                                                    onClick={() => setHeaderProfileOpen(false)}
+                                                    className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-dark-green transition-colors hover:bg-ivory"
+                                                >
+                                                    <ExternalLink className="h-3.5 w-3.5 text-grey" />
+                                                    <span>
+                                                        {locale === 'id' ? 'Website Publik' : 'Public Website'}
+                                                    </span>
+                                                </Link>
+                                            </div>
+
+                                            <div className="mt-1 border-t border-ivory-dark pt-1">
                                                 <button
                                                     type="button"
                                                     onClick={handleLogout}
-                                                    className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] font-medium text-red-600 hover:bg-red-50"
+                                                    className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] font-medium text-red-600 transition-colors hover:bg-red-50"
                                                 >
                                                     <LogOut className="h-3.5 w-3.5" />
                                                     <span>{t.admin.signOut}</span>
                                                 </button>
                                             </div>
-                                        )}
+                                        </div>
                                     </div>
-
-                                    <Link
-                                        href="/admin/cms"
-                                        className="inline-flex h-[32px] items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-3.5 text-[12.5px] font-medium text-[#1A1A1A] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:bg-[#F9FAFB]"
-                                    >
-                                        <span>{t.admin.manageWebsite}</span>
-                                        <ChevronDown className="h-3.5 w-3.5 text-[#6B7280]" />
-                                    </Link>
-
-                                    <Link
-                                        href="/admin/programs"
-                                        className="inline-flex h-[32px] items-center rounded-full bg-[#1A1A1A] px-3.5 text-[12.5px] font-medium text-white shadow-[0_1px_2px_rgba(0,0,0,0.12)] transition-colors hover:bg-[#303030]"
-                                    >
-                                        <span>{locale === 'id' ? 'Eksplorasi baru' : 'New exploration'}</span>
-                                    </Link>
-                                </>
-                            )}
+                                )}
+                            </div>
                         </div>
                     </header>
 
-                    <main className="flex-1 px-4 pt-1 pb-6 sm:px-6">
+                    <main className="flex-1 px-4 pt-5 pb-8 sm:px-6">
                         {(flash.success || flash.error) && (
                             <div className="mb-4 space-y-2">
                                 {flash.success && (

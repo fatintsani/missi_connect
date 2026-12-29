@@ -154,13 +154,24 @@ export default function EventsAdmin({ events, programs }: EventsAdminProps) {
                     <div className="grid gap-4 sm:grid-cols-2">
                         <Select
                             label="Kategori"
+                            creatable
+                            createLabel="Tambah kategori"
                             value={form.data.category}
                             onChange={(e) => form.setData('category', e.target.value)}
                         >
-                            <option value="kajian">Kajian</option>
-                            <option value="worship">Worship</option>
-                            <option value="education">Education</option>
-                            <option value="community">Community</option>
+                            {Array.from(
+                                new Set([
+                                    'kajian',
+                                    'worship',
+                                    'education',
+                                    'community',
+                                    ...events.map((ev) => ev.category).filter(Boolean),
+                                ]),
+                            ).map((cat) => (
+                                <option key={cat} value={cat}>
+                                    {cat.charAt(0).toUpperCase() + cat.slice(1)}
+                                </option>
+                            ))}
                         </Select>
                         <Select
                             label="Program Terkait (Opsional)"

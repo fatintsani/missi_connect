@@ -5,7 +5,7 @@ import { AdminLayout } from '@/layouts/AdminLayout';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Input, Select, Textarea } from '@/components/ui/FormControls';
+import { Checkbox, Input, Select, Textarea } from '@/components/ui/FormControls';
 import { Modal } from '@/components/ui/Modal';
 import { useI18n } from '@/i18n';
 import type { CmsPage, HomepageSection, PrayerSchedule } from '@/types';
@@ -213,8 +213,9 @@ export default function CmsIndex({ sections, pages, prayers, messages }: CmsInde
                                         <Badge variant={msg.status === 'new' ? 'terracotta' : 'soft-green'}>
                                             {msg.status}
                                         </Badge>
-                                        <select
+                                        <Select
                                             value={msg.status}
+                                            searchable={false}
                                             onChange={(e) =>
                                                 router.put(
                                                     `/admin/cms/messages/${msg.id}`,
@@ -222,12 +223,12 @@ export default function CmsIndex({ sections, pages, prayers, messages }: CmsInde
                                                     { preserveScroll: true },
                                                 )
                                             }
-                                            className="rounded-lg border border-grey-border bg-white px-2.5 py-1 text-xs text-dark-green"
+                                            className="h-8 min-w-[110px] py-1 text-xs"
                                         >
                                             <option value="new">New</option>
                                             <option value="read">Read</option>
                                             <option value="replied">Replied</option>
-                                        </select>
+                                        </Select>
                                     </div>
                                 </div>
                                 <p className="text-sm text-grey">{msg.message}</p>
@@ -285,14 +286,13 @@ export default function CmsIndex({ sections, pages, prayers, messages }: CmsInde
                             value={sectionForm.data.sort_order}
                             onChange={(e) => sectionForm.setData('sort_order', Number(e.target.value))}
                         />
-                        <label className="flex items-center gap-2 pt-5 text-sm font-medium text-dark-green cursor-pointer">
-                            <input
-                                type="checkbox"
+                        <div className="pt-5">
+                            <Checkbox
+                                label="Tampilkan di Beranda"
                                 checked={sectionForm.data.is_enabled}
-                                onChange={(e) => sectionForm.setData('is_enabled', e.target.checked)}
+                                onChange={(checked) => sectionForm.setData('is_enabled', checked)}
                             />
-                            <span>Tampilkan di Beranda</span>
-                        </label>
+                        </div>
                     </div>
                     <div className="flex justify-end gap-2 pt-2">
                         <Button type="button" variant="outline" onClick={() => setEditingSection(null)}>
@@ -385,14 +385,11 @@ function PrayerCard({ prayer }: { prayer: PrayerSchedule }) {
             <form onSubmit={submit} className="space-y-3">
                 <div className="flex items-center justify-between">
                     <h3 className="text-base font-bold text-dark-green">{prayer.prayer_name}</h3>
-                    <label className="flex items-center gap-1.5 text-xs text-grey cursor-pointer">
-                        <input
-                            type="checkbox"
-                            checked={form.data.is_active}
-                            onChange={(e) => form.setData('is_active', e.target.checked)}
-                        />
-                        <span>Aktif</span>
-                    </label>
+                    <Checkbox
+                        label="Aktif"
+                        checked={form.data.is_active}
+                        onChange={(checked) => form.setData('is_active', checked)}
+                    />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                     <Input

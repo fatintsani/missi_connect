@@ -18,7 +18,10 @@ class GalleryAdminController extends Controller
     {
         return Inertia::render('Admin/Galleries/Index', [
             'items' => Gallery::query()->latest()->get(),
-            'categories' => ['Worship', 'Education', 'Social', 'Community', 'Ramadan', 'Development'],
+            'categories' => array_values(array_unique(array_merge(
+                ['Worship', 'Education', 'Social', 'Community', 'Ramadan', 'Development'],
+                Gallery::query()->whereNotNull('category')->distinct()->pluck('category')->all(),
+            ))),
         ]);
     }
 

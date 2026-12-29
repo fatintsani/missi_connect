@@ -162,8 +162,16 @@ class PasskeyController extends Controller
         Auth::login($passkey->user, true);
         $request->session()->regenerate();
 
+        $user = $passkey->user;
+        $target = '/';
+        if ($user->isAdmin()) {
+            $target = '/admin';
+        } elseif ($user->isTeacher() || $user->isParent()) {
+            $target = '/tpq/portal';
+        }
+
         return response()->json([
-            'redirect' => $passkey->user->isAdmin() ? '/admin' : '/',
+            'redirect' => $target,
         ]);
     }
 

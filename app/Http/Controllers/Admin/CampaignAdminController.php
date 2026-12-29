@@ -26,14 +26,14 @@ class CampaignAdminController extends Controller
                 ])
                 ->latest('updated_at')
                 ->get(),
-            'categories' => [
+            'categories' => array_values(array_unique(array_merge([
                 "Jum'at Berbagi",
                 'Wakaf Jariyah',
                 'DAWWAM',
                 'Pendidikan Masjid',
                 'Operasional Masjid',
                 'Pembangunan Fasilitas',
-            ],
+            ], Campaign::query()->whereNotNull('category')->distinct()->pluck('category')->all()))),
         ]);
     }
 

@@ -38,6 +38,7 @@ class UserRoleAdminController extends Controller
                 'name' => $user->name,
                 'username' => $user->username,
                 'email' => $user->email,
+                'avatar' => $user->avatar,
                 'roles' => $user->roles->map(fn (Role $r) => [
                     'id' => $r->id,
                     'name' => $r->name,
@@ -60,15 +61,23 @@ class UserRoleAdminController extends Controller
             'username' => ['nullable', 'string', 'max:60', 'unique:users,username'],
             'email' => ['required', 'email', 'max:180', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8'],
+            'avatar' => ['nullable', 'image', 'max:2048'],
             'role_ids' => ['required', 'array', 'min:1'],
             'role_ids.*' => ['integer', Rule::exists('roles', 'id')],
         ]);
+
+        $avatarPath = null;
+        if ($request->hasFile('avatar')) {
+            $stored = $request->file('avatar')->store('avatars', 'public');
+            $avatarPath = '/storage/'.$stored;
+        }
 
         $user = User::query()->create([
             'name' => $validated['name'],
             'username' => $validated['username'] ?? null,
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
+            'avatar' => $avatarPath,
             'email_verified_at' => now(),
         ]);
 
@@ -114,6 +123,29 @@ class UserRoleAdminController extends Controller
         ]);
 
         return back()->with('success', __('messages.user_roles_updated'));
+    }
+
+    public function updateAvatar(Request $request, User $user): RedirectResponse
+    {
+        $request->validate([
+            'avatar' => ['required', 'image', 'max:2048'],
+        ]);
+
+        $stored = $request->file('avatar')->store('avatars', 'public');
+        $user->update([
+            'avatar' => '/storage/'.$stored,
+        ]);
+
+        ActivityLog::query()->create([
+            'user_id' => $request->user()->id,
+            'action' => 'user.avatar_updated',
+            'subject_type' => User::class,
+            'subject_id' => $user->id,
+            'description' => "Memperbarui foto profil akun {$user->name}",
+            'ip_address' => $request->ip(),
+        ]);
+
+        return back()->with('success', 'Foto profil akun berhasil diperbarui.');
     }
 
     public function destroy(Request $request, User $user): RedirectResponse

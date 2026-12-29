@@ -6,6 +6,8 @@ import {
     ChevronLeft,
     ChevronRight,
     Clock,
+    Plus,
+    Search,
     Upload,
     X,
 } from 'lucide-react';
@@ -245,7 +247,7 @@ function CustomDateInput({
             />
 
             {open && (
-                <div className="absolute left-0 z-50 mt-1.5 w-[290px] rounded-2xl border border-grey-border bg-white p-3.5 shadow-xl">
+                <div className="absolute left-0 z-50 mt-1.5 w-[290px] rounded-2xl border border-grey-border bg-white p-3.5">
                     {/* Month & Year Navigation */}
                     <div className="mb-3 flex items-center justify-between">
                         <button
@@ -526,6 +528,10 @@ interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
     error?: string;
     hint?: string;
     placeholder?: string;
+    searchable?: boolean;
+    creatable?: boolean;
+    searchPlaceholder?: string;
+    createLabel?: string;
     children: React.ReactNode;
 }
 
@@ -541,18 +547,72 @@ export function Select({
     defaultValue,
     onChange,
     placeholder,
+    searchable = true,
+    creatable = false,
+    searchPlaceholder,
+    createLabel,
     className,
     children,
 }: SelectProps) {
-    const options = useMemo(() => extractOptionsFromChildren(children), [children]);
+    const baseOptions = useMemo(() => extractOptionsFromChildren(children), [children]);
     const [open, setOpen] = useState(false);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [createdOptions, setCreatedOptions] = useState<ParsedOption[]>([]);
     const [internalVal, setInternalVal] = useState<string>(() =>
-        defaultValue !== undefined ? String(defaultValue) : options[0]?.value ?? '',
+        defaultValue !== undefined ? String(defaultValue) : baseOptions[0]?.value ?? '',
     );
     const containerRef = useRef<HTMLDivElement>(null);
+    const searchInputRef = useRef<HTMLInputElement>(null);
 
     const currentVal = value !== undefined ? String(value) : internalVal;
+
+    const options = useMemo(() => {
+        const merged = [...baseOptions];
+        const seen = new Set(merged.map((o) => o.value));
+        for (const extra of createdOptions) {
+            if (!seen.has(extra.value)) {
+                seen.add(extra.value);
+                merged.push(extra);
+            }
+        }
+        if (currentVal && !seen.has(currentVal)) {
+            merged.push({ value: currentVal, label: currentVal });
+        }
+        return merged;
+    }, [baseOptions, createdOptions, currentVal]);
+
     const selectedOption = options.find((opt) => opt.value === currentVal) ?? options[0];
+
+    const trimmedQuery = searchQuery.trim();
+    const filteredOptions = useMemo(() => {
+        if (!searchable || !trimmedQuery) return options;
+        const q = trimmedQuery.toLowerCase();
+        return options.filter(
+            (opt) =>
+                opt.label.toLowerCase().includes(q) || opt.value.toLowerCase().includes(q),
+        );
+    }, [options, searchable, trimmedQuery]);
+
+    const hasExactMatch = useMemo(() => {
+        if (!trimmedQuery) return true;
+        const q = trimmedQuery.toLowerCase();
+        return options.some(
+            (opt) => opt.label.toLowerCase() === q || opt.value.toLowerCase() === q,
+        );
+    }, [options, trimmedQuery]);
+
+    const canCreate = creatable && trimmedQuery.length > 0 && !hasExactMatch;
+
+    useEffect(() => {
+        if (!open) {
+            setSearchQuery('');
+            return;
+        }
+        if (searchable) {
+            const timer = window.setTimeout(() => searchInputRef.current?.focus(), 20);
+            return () => window.clearTimeout(timer);
+        }
+    }, [open, searchable]);
 
     useEffect(() => {
         if (!open) return;
@@ -575,6 +635,7 @@ export function Select({
     const handleSelect = (nextValue: string) => {
         if (value === undefined) setInternalVal(nextValue);
         setOpen(false);
+        setSearchQuery('');
         if (onChange) {
             const synthetic = {
                 target: { value: nextValue, name: name ?? '', id: id ?? '' },
@@ -582,6 +643,15 @@ export function Select({
             } as unknown as React.ChangeEvent<HTMLSelectElement>;
             onChange(synthetic);
         }
+    };
+
+    const handleCreate = () => {
+        if (!canCreate) return;
+        const nextVal = trimmedQuery;
+        setCreatedOptions((prev) =>
+            prev.some((o) => o.value === nextVal) ? prev : [...prev, { value: nextVal, label: nextVal }],
+        );
+        handleSelect(nextVal);
     };
 
     return (
@@ -635,31 +705,80 @@ export function Select({
                 {open && (
                     <div
                         role="listbox"
-                        className="absolute right-0 left-0 z-50 mt-1.5 max-h-60 overflow-y-auto rounded-xl border border-grey-border bg-white p-1.5 shadow-xl"
+                        className="absolute right-0 left-0 z-50 mt-1.5 rounded-xl border border-grey-border bg-white p-1.5"
                     >
-                        {options.map((opt) => {
-                            const selected = opt.value === currentVal;
-                            return (
+                        {searchable && (
+                            <div className="mb-1.5 border-b border-ivory-dark pb-1.5">
+                                <div className="relative flex items-center">
+                                    <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-grey" />
+                                    <input
+                                        ref={searchInputRef}
+                                        type="text"
+                                        value={searchQuery}
+                                        onChange={(e) => setSearchQuery(e.target.value)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter' && canCreate) {
+                                                e.preventDefault();
+                                                handleCreate();
+                                            }
+                                        }}
+                                        placeholder={
+                                            searchPlaceholder ??
+                                            (creatable ? 'Cari atau ketik untuk tambah...' : 'Cari...')
+                                        }
+                                        className="w-full rounded-lg border border-grey-border bg-ivory/40 py-1.5 pr-2.5 pl-8 text-xs text-dark-green placeholder:text-grey/70 focus:border-dark-green focus:bg-white focus:outline-none"
+                                    />
+                                </div>
+                            </div>
+                        )}
+
+                        <div className="max-h-52 overflow-y-auto">
+                            {filteredOptions.length === 0 && !canCreate ? (
+                                <p className="px-3 py-2 text-center text-xs text-grey">
+                                    Tidak ada hasil ditemukan
+                                </p>
+                            ) : (
+                                filteredOptions.map((opt) => {
+                                    const selected = opt.value === currentVal;
+                                    return (
+                                        <button
+                                            key={opt.value}
+                                            type="button"
+                                            role="option"
+                                            aria-selected={selected}
+                                            disabled={opt.disabled}
+                                            onClick={() => !opt.disabled && handleSelect(opt.value)}
+                                            className={cn(
+                                                'flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors',
+                                                selected
+                                                    ? 'bg-dark-green font-semibold text-white'
+                                                    : 'text-dark-green hover:bg-ivory',
+                                                opt.disabled &&
+                                                    'cursor-not-allowed opacity-45 hover:bg-transparent',
+                                            )}
+                                        >
+                                            <span className="truncate">{opt.label}</span>
+                                            {selected && <Check className="h-3.5 w-3.5 shrink-0" />}
+                                        </button>
+                                    );
+                                })
+                            )}
+
+                            {canCreate && (
                                 <button
-                                    key={opt.value}
                                     type="button"
-                                    role="option"
-                                    aria-selected={selected}
-                                    disabled={opt.disabled}
-                                    onClick={() => !opt.disabled && handleSelect(opt.value)}
-                                    className={cn(
-                                        'flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors',
-                                        selected
-                                            ? 'bg-dark-green font-semibold text-white'
-                                            : 'text-dark-green hover:bg-ivory',
-                                        opt.disabled && 'cursor-not-allowed opacity-45 hover:bg-transparent',
-                                    )}
+                                    onClick={handleCreate}
+                                    className="mt-1 flex w-full cursor-pointer items-center gap-2 rounded-lg border border-dashed border-terracotta/50 bg-terracotta-tint/60 px-3 py-2 text-left text-xs font-semibold text-terracotta transition-colors hover:bg-terracotta-tint"
                                 >
-                                    <span className="truncate">{opt.label}</span>
-                                    {selected && <Check className="h-3.5 w-3.5 shrink-0" />}
+                                    <Plus className="h-3.5 w-3.5 shrink-0" />
+                                    <span className="truncate">
+                                        {createLabel
+                                            ? `${createLabel} "${trimmedQuery}"`
+                                            : `Tambah "${trimmedQuery}"`}
+                                    </span>
                                 </button>
-                            );
-                        })}
+                            )}
+                        </div>
                     </div>
                 )}
             </div>
@@ -707,7 +826,7 @@ export function Checkbox({
                     className={cn(
                         'flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-all',
                         checked
-                            ? 'border-dark-green bg-dark-green text-white shadow-2xs'
+                            ? 'border-dark-green bg-dark-green text-white'
                             : 'border-grey-border bg-white hover:border-dark-green/60',
                     )}
                 >
@@ -758,7 +877,7 @@ export function RadioGroup({
                             className={cn(
                                 'inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-medium transition-all',
                                 selected
-                                    ? 'border-dark-green bg-dark-green text-white shadow-2xs'
+                                    ? 'border-dark-green bg-dark-green text-white'
                                     : 'border-grey-border bg-ivory/50 text-dark-green hover:bg-ivory',
                                 disabled && 'cursor-not-allowed opacity-60',
                             )}
@@ -831,7 +950,7 @@ export function Slider({
                     className="missi-slider absolute inset-0 h-full w-full cursor-pointer opacity-0"
                 />
                 <div
-                    className="pointer-events-none absolute h-4 w-4 -translate-x-1/2 rounded-full border-2 border-white bg-terracotta shadow-md transition-all"
+                    className="pointer-events-none absolute h-4 w-4 -translate-x-1/2 rounded-full border-2 border-white bg-terracotta transition-all"
                     style={{ left: `${pct}%` }}
                 />
             </div>

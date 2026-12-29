@@ -3,6 +3,7 @@ export interface User {
     name: string;
     username: string | null;
     email: string;
+    avatar?: string | null;
     roles: string[];
     passkeys?: {
         id: number;
@@ -373,6 +374,26 @@ export interface NavProgramItem {
     category: string;
 }
 
+export interface AdminNotificationItem {
+    id: string;
+    type: 'message' | 'donation' | 'registration' | 'volunteer';
+    title: string;
+    subtitle: string;
+    href: string;
+    created_at: string | null;
+}
+
+export interface AdminNotifications {
+    totalUnread: number;
+    counts: {
+        messages: number;
+        registrations: number;
+        donations: number;
+        volunteers: number;
+    };
+    items: AdminNotificationItem[];
+}
+
 export interface SharedProps {
     [key: string]: unknown;
     locale: 'en' | 'id';
@@ -385,4 +406,5 @@ export interface SharedProps {
     };
     site: SiteSettings;
     navPrograms?: NavProgramItem[];
+    adminNotifications?: AdminNotifications | null;
 }

@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
-import { Plus, Search, ShieldCheck, Trash2 } from 'lucide-react';
+import { Camera, Plus, Search, ShieldCheck, Trash2 } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useFeedback } from '@/components/ui/Feedback';
-import { Input } from '@/components/ui/FormControls';
+import { Checkbox, FileUpload, Input, Select } from '@/components/ui/FormControls';
 import { Modal } from '@/components/ui/Modal';
 
 interface UserItem {
@@ -14,6 +14,7 @@ interface UserItem {
     name: string;
     username: string | null;
     email: string;
+    avatar?: string | null;
     roles: { id: number; name: string; slug: string }[];
 }
 
@@ -42,18 +43,29 @@ export default function UsersRolesAdmin({ users, roles, filters }: UsersRolesAdm
         username: string;
         email: string;
         password: string;
+        avatar: File | null;
         role_ids: number[];
     }>({
         name: '',
         username: '',
         email: '',
         password: '',
+        avatar: null,
         role_ids: roles[0] ? [roles[0].id] : [],
     });
 
     const roleForm = useForm<{ role_ids: number[] }>({
         role_ids: [],
     });
+
+    const handleAvatarUpload = (userId: number, file: File | null) => {
+        if (!file) return;
+        router.post(
+            `/admin/users-roles/${userId}/avatar`,
+            { avatar: file },
+            { forceFormData: true, preserveScroll: true },
+        );
+    };
 
     const applyFilter = (next: Partial<typeof filters>) => {
         const merged = { ...filters, ...next };
@@ -81,6 +93,7 @@ export default function UsersRolesAdmin({ users, roles, filters }: UsersRolesAdm
     const submitCreate = (e: React.FormEvent) => {
         e.preventDefault();
         createForm.post('/admin/users-roles', {
+            forceFormData: true,
             preserveScroll: true,
             onSuccess: () => {
                 setCreateModal(false);
@@ -155,10 +168,10 @@ export default function UsersRolesAdmin({ users, roles, filters }: UsersRolesAdm
                                 className="h-10 w-full rounded-xl border border-grey-border bg-white pl-9 pr-3 text-sm text-dark-green"
                             />
                         </form>
-                        <select
+                        <Select
                             value={filters.role}
                             onChange={(e) => applyFilter({ role: e.target.value })}
-                            className="h-10 rounded-xl border border-grey-border bg-white px-3 text-sm text-dark-green"
+                            className="min-w-[160px]"
                         >
                             <option value="">Semua Peran</option>
                             {roles.map((r) => (
@@ -166,7 +179,7 @@ export default function UsersRolesAdmin({ users, roles, filters }: UsersRolesAdm
                                     {r.name}
                                 </option>
                             ))}
-                        </select>
+                        </Select>
                     </div>
                 </Card>
 
@@ -176,21 +189,52 @@ export default function UsersRolesAdmin({ users, roles, filters }: UsersRolesAdm
                             key={u.id}
                             className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"
                         >
-                            <div className="space-y-1">
-                                <div className="flex flex-wrap items-center gap-2">
-                                    {u.roles.map((r) => (
-                                        <Badge key={r.id} variant="soft-green">
-                                            {r.name}
-                                        </Badge>
-                                    ))}
+                            <div className="flex items-center gap-3.5">
+                                {u.avatar ? (
+                                    <img
+                                        src={u.avatar}
+                                        alt={u.name}
+                                        referrerPolicy="no-referrer"
+                                        className="h-11 w-11 shrink-0 rounded-full border border-grey-border object-cover"
+                                    />
+                                ) : (
+                                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-dark-green text-xs font-bold text-ivory">
+                                        {u.name
+                                            .split(' ')
+                                            .map((p) => p[0])
+                                            .join('')
+                                            .slice(0, 2)
+                                            .toUpperCase()}
+                                    </span>
+                                )}
+                                <div className="space-y-1">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        {u.roles.map((r) => (
+                                            <Badge key={r.id} variant="soft-green">
+                                                {r.name}
+                                            </Badge>
+                                        ))}
+                                    </div>
+                                    <h3 className="text-base font-bold text-dark-green">{u.name}</h3>
+                                    <p className="text-xs text-grey">
+                                        {u.email}
+                                        {u.username ? ` • @${u.username}` : ''}
+                                    </p>
                                 </div>
-                                <h3 className="text-base font-bold text-dark-green">{u.name}</h3>
-                                <p className="text-xs text-grey">
-                                    {u.email}
-                                    {u.username ? ` • @${u.username}` : ''}
-                                </p>
                             </div>
-                            <div className="flex items-center gap-2 shrink-0">
+                            <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-grey-border bg-white px-3 text-xs font-semibold text-dark-green transition-colors hover:bg-ivory">
+                                    <Camera className="h-3.5 w-3.5" />
+                                    <span>Foto Profil</span>
+                                    <input
+                                        type="file"
+                                        accept="image/png,image/jpeg,image/webp"
+                                        className="hidden"
+                                        onChange={(e) =>
+                                            handleAvatarUpload(u.id, e.target.files?.[0] ?? null)
+                                        }
+                                    />
+                                </label>
                                 <Button
                                     variant="outline"
                                     size="sm"
@@ -245,16 +289,24 @@ export default function UsersRolesAdmin({ users, roles, filters }: UsersRolesAdm
                         onChange={(e) => createForm.setData('password', e.target.value)}
                         error={createForm.errors.password}
                     />
+                    <FileUpload
+                        label="Foto Profil (Opsional, JPG/PNG/WebP maks 2MB)"
+                        accept="image/png,image/jpeg,image/webp"
+                        file={createForm.data.avatar}
+                        onChange={(file) => createForm.setData('avatar', file)}
+                        placeholder="Pilih foto profil"
+                        error={createForm.errors.avatar}
+                    />
                     <div className="space-y-2">
                         <p className="text-xs font-semibold text-dark-green">Pilih Peran</p>
                         <div className="grid gap-2 sm:grid-cols-2">
                             {roles.map((r) => (
-                                <label
+                                <div
                                     key={r.id}
-                                    className="flex items-center gap-2 rounded-xl border border-grey-border px-3 py-2 text-xs cursor-pointer"
+                                    className="rounded-xl border border-grey-border px-3 py-2"
                                 >
-                                    <input
-                                        type="checkbox"
+                                    <Checkbox
+                                        label={r.name}
                                         checked={createForm.data.role_ids.includes(r.id)}
                                         onChange={() =>
                                             createForm.setData(
@@ -263,8 +315,7 @@ export default function UsersRolesAdmin({ users, roles, filters }: UsersRolesAdm
                                             )
                                         }
                                     />
-                                    <span>{r.name}</span>
-                                </label>
+                                </div>
                             ))}
                         </div>
                     </div>
@@ -302,8 +353,8 @@ export default function UsersRolesAdmin({ users, roles, filters }: UsersRolesAdm
                                             <p className="text-xs text-grey">{r.description}</p>
                                         )}
                                     </div>
-                                    <input
-                                        type="checkbox"
+                                    <Checkbox
+                                        label=""
                                         checked={roleForm.data.role_ids.includes(r.id)}
                                         onChange={() =>
                                             roleForm.setData(

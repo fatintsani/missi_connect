@@ -63,7 +63,7 @@ function DashedHeading({ children, className }: { children: React.ReactNode; cla
     return (
         <span
             className={cn(
-                'inline-block w-fit border-b border-dashed border-[#D4D6DA] pb-0.5 text-[12.5px] font-semibold tracking-[-0.01em] text-[#1A1A1A]',
+                'inline-block w-fit border-b border-dashed border-grey-border pb-0.5 text-[12.5px] font-semibold tracking-[-0.01em] text-dark-green',
                 className,
             )}
         >
@@ -72,7 +72,7 @@ function DashedHeading({ children, className }: { children: React.ReactNode; cla
     );
 }
 
-function MiniSparkline({ points, color = '#26A9E0' }: { points: number[]; color?: string }) {
+function MiniSparkline({ points, color = '#173F35' }: { points: number[]; color?: string }) {
     const max = Math.max(...points, 1);
     const min = Math.min(...points, 0);
     const range = Math.max(max - min, 1);
@@ -171,14 +171,14 @@ function ShopifyLineChart({
                                 x2={viewWidth - padRight}
                                 y1={tick.y}
                                 y2={tick.y}
-                                stroke="#EEF0F2"
+                                stroke="#EAE3D3"
                                 strokeWidth="1"
                             />
                             <text
                                 x={padLeft - 10}
                                 y={tick.y + 3.5}
                                 textAnchor="end"
-                                className="fill-[#7A7E85] text-[10.5px]"
+                                className="fill-grey text-[10.5px]"
                             >
                                 {yFormatter(tick.value)}
                             </text>
@@ -189,17 +189,17 @@ function ShopifyLineChart({
                     <path
                         d={buildPath(compareSeries)}
                         fill="none"
-                        stroke="#9BD5F0"
+                        stroke="#A8C5AE"
                         strokeWidth="1.6"
                         strokeDasharray="2.5 3.5"
                         strokeLinecap="round"
                     />
 
-                    {/* Primary solid sky-blue line */}
+                    {/* Primary solid dark-green line */}
                     <path
                         d={buildPath(currentSeries)}
                         fill="none"
-                        stroke="#26A9E0"
+                        stroke="#173F35"
                         strokeWidth="2"
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -213,7 +213,7 @@ function ShopifyLineChart({
                                 x2={toX(hoveredIdx)}
                                 y1={padTop}
                                 y2={padTop + plotH}
-                                stroke="#D1D5DB"
+                                stroke="#D9D5C9"
                                 strokeDasharray="3 3"
                                 strokeWidth="1"
                             />
@@ -221,7 +221,7 @@ function ShopifyLineChart({
                                 cx={toX(hoveredIdx)}
                                 cy={toY(currentSeries[hoveredIdx] ?? 0)}
                                 r="3.5"
-                                fill="#26A9E0"
+                                fill="#C96F4A"
                                 stroke="#FFFFFF"
                                 strokeWidth="1.5"
                             />
@@ -235,7 +235,7 @@ function ShopifyLineChart({
                                 x={toX(idx)}
                                 y={height - 6}
                                 textAnchor="middle"
-                                className="fill-[#7A7E85] text-[10px]"
+                                className="fill-grey text-[10px]"
                             >
                                 {label}
                             </text>
@@ -254,29 +254,29 @@ function ShopifyLineChart({
                 </svg>
 
                 {hoveredIdx !== null && (
-                    <div className="pointer-events-none absolute top-1 right-2 rounded-lg border border-[#E5E7EB] bg-white/95 px-2.5 py-1.5 text-[11px] shadow-sm">
-                        <p className="font-semibold text-[#1A1A1A]">{labels[hoveredIdx]}</p>
-                        <p className="text-[#26A9E0]">
+                    <div className="pointer-events-none absolute top-1 right-2 rounded-lg border border-grey-border bg-white/95 px-2.5 py-1.5 text-[11px]">
+                        <p className="font-semibold text-dark-green">{labels[hoveredIdx]}</p>
+                        <p className="text-terracotta">
                             {legendCurrent}:{' '}
-                            <span className="font-semibold text-[#1A1A1A]">
+                            <span className="font-semibold text-dark-green">
                                 {yFormatter(currentSeries[hoveredIdx] ?? 0)}
                             </span>
                         </p>
-                        <p className="text-[#7A7E85]">
+                        <p className="text-grey">
                             {legendCompare}: {yFormatter(compareSeries[hoveredIdx] ?? 0)}
                         </p>
                     </div>
                 )}
             </div>
 
-            {/* Centered 2-dot Legend (Shopify exact style) */}
-            <div className="mt-2.5 flex items-center justify-center gap-5 text-[11px] text-[#6B7280]">
+            {/* Centered 2-dot Legend */}
+            <div className="mt-2.5 flex items-center justify-center gap-5 text-[11px] text-grey">
                 <span className="inline-flex items-center gap-1.5">
-                    <span className="h-[7px] w-[7px] rounded-full bg-[#26A9E0]" />
+                    <span className="h-[7px] w-[7px] rounded-full bg-dark-green" />
                     <span>{legendCurrent}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                    <span className="h-[7px] w-[7px] rounded-full bg-[#9BD5F0]" />
+                    <span className="h-[7px] w-[7px] rounded-full bg-soft-green" />
                     <span>{legendCompare}</span>
                 </span>
             </div>
@@ -504,15 +504,15 @@ export default function Overview({ stats, campaigns = [], recentLogs, recentMess
                         <button
                             type="button"
                             onClick={() => setRangeMenuOpen((prev) => !prev)}
-                            className="inline-flex h-[28px] cursor-pointer items-center gap-1.5 rounded-full bg-[#EBECEE] px-3 text-[12px] font-medium text-[#2A2A2A] transition-colors hover:bg-[#E2E4E8]"
+                            className="inline-flex h-[28px] cursor-pointer items-center gap-1.5 rounded-full bg-ivory-dark px-3 text-[12px] font-medium text-dark-green transition-colors hover:bg-grey-border/70"
                         >
-                            <Calendar className="h-3.5 w-3.5 text-[#525252]" />
+                            <Calendar className="h-3.5 w-3.5 text-dark-green-700" />
                             <span>{dateRangeLabel}</span>
-                            <ChevronDown className="h-3 w-3 text-[#6B7280]" />
+                            <ChevronDown className="h-3 w-3 text-grey" />
                         </button>
 
                         {rangeMenuOpen && (
-                            <div className="absolute left-0 z-30 mt-1.5 w-40 rounded-xl border border-[#E5E7EB] bg-white p-1 shadow-lg">
+                            <div className="absolute left-0 z-30 mt-1.5 w-40 rounded-xl border border-grey-border bg-white p-1">
                                 {(
                                     [
                                         { key: 'today', label: locale === 'id' ? 'Hari ini' : 'Today' },
@@ -530,8 +530,8 @@ export default function Overview({ stats, campaigns = [], recentLogs, recentMess
                                         className={cn(
                                             'block w-full cursor-pointer rounded-lg px-2.5 py-1.5 text-left text-[12px] font-medium transition-colors',
                                             dateRange === opt.key
-                                                ? 'bg-[#F3F4F6] font-semibold text-[#1A1A1A]'
-                                                : 'text-[#4B5563] hover:bg-[#F9FAFB]',
+                                                ? 'bg-soft-green-tint font-semibold text-dark-green'
+                                                : 'text-grey hover:bg-ivory',
                                         )}
                                     >
                                         {opt.label}
@@ -541,14 +541,14 @@ export default function Overview({ stats, campaigns = [], recentLogs, recentMess
                         )}
                     </div>
 
-                    <span className="inline-flex h-[28px] items-center gap-1.5 rounded-full bg-[#EBECEE] px-3 text-[12px] font-medium text-[#2A2A2A]">
-                        <Calendar className="h-3.5 w-3.5 text-[#525252]" />
+                    <span className="inline-flex h-[28px] items-center gap-1.5 rounded-full bg-ivory-dark px-3 text-[12px] font-medium text-dark-green">
+                        <Calendar className="h-3.5 w-3.5 text-dark-green-700" />
                         <span>{prevDateStr}</span>
-                        <ChevronDown className="h-3 w-3 text-[#6B7280]" />
+                        <ChevronDown className="h-3 w-3 text-grey" />
                     </span>
 
-                    <span className="inline-flex h-[28px] items-center gap-1.5 rounded-full bg-[#EBECEE] px-3 text-[12px] font-medium text-[#2A2A2A]">
-                        <ArrowLeftRight className="h-3.5 w-3.5 text-[#525252]" />
+                    <span className="inline-flex h-[28px] items-center gap-1.5 rounded-full bg-ivory-dark px-3 text-[12px] font-medium text-dark-green">
+                        <ArrowLeftRight className="h-3.5 w-3.5 text-dark-green-700" />
                         <span>IDR Rp</span>
                     </span>
                 </div>
@@ -559,14 +559,14 @@ export default function Overview({ stats, campaigns = [], recentLogs, recentMess
                         <Link
                             key={metric.label}
                             href={metric.href}
-                            className="flex flex-col justify-between rounded-[14px] border border-[#EAECEF] bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-all hover:border-[#D4D6DC] hover:shadow-[0_2px_6px_rgba(0,0,0,0.05)]"
+                            className="flex flex-col justify-between rounded-[14px] border border-grey-border bg-white px-4 py-3.5 transition-all hover:border-dark-green/40"
                         >
                             <DashedHeading>{metric.label}</DashedHeading>
                             <div className="mt-2.5 flex items-end justify-between gap-2">
-                                <span className="text-[16px] font-semibold tracking-[-0.01em] text-[#1A1A1A] tabular-nums">
+                                <span className="text-[16px] font-semibold tracking-[-0.01em] text-dark-green tabular-nums">
                                     {metric.value}
                                 </span>
-                                <MiniSparkline points={metric.spark} color="#26A9E0" />
+                                <MiniSparkline points={metric.spark} color="#173F35" />
                             </div>
                         </Link>
                     ))}
@@ -575,14 +575,14 @@ export default function Overview({ stats, campaigns = [], recentLogs, recentMess
                 {/* Row 2: Main Time-Series Chart (8 cols) + Zebra-Striped Breakdown Table (4 cols) */}
                 <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-12">
                     {/* Left: Main Chart Card */}
-                    <div className="flex flex-col justify-between rounded-[14px] border border-[#EAECEF] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] lg:col-span-8">
+                    <div className="flex flex-col justify-between rounded-[14px] border border-grey-border bg-white p-5 lg:col-span-8">
                         <div className="mb-4">
                             <DashedHeading>
                                 {locale === 'id'
                                     ? 'Total donasi dari waktu ke waktu'
                                     : 'Total donations over time'}
                             </DashedHeading>
-                            <p className="mt-1.5 text-[22px] font-bold tracking-[-0.02em] text-[#1A1A1A] tabular-nums">
+                            <p className="mt-1.5 text-[22px] font-bold tracking-[-0.02em] text-dark-green tabular-nums">
                                 {formatCurrencyIDR(stats.verifiedDonationsTotal)}
                             </p>
                         </div>
@@ -601,7 +601,7 @@ export default function Overview({ stats, campaigns = [], recentLogs, recentMess
                     </div>
 
                     {/* Right: Zebra-Striped Breakdown Table */}
-                    <div className="rounded-[14px] border border-[#EAECEF] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] lg:col-span-4">
+                    <div className="rounded-[14px] border border-grey-border bg-white p-5 lg:col-span-4">
                         <DashedHeading>
                             {locale === 'id' ? 'Rincian ekosistem' : 'Ecosystem breakdown'}
                         </DashedHeading>
@@ -612,18 +612,18 @@ export default function Overview({ stats, campaigns = [], recentLogs, recentMess
                                     key={row.label}
                                     href={row.href}
                                     className={cn(
-                                        'flex items-center justify-between rounded-[6px] px-2.5 py-[7px] text-[12.5px] transition-colors hover:bg-[#EEF2F6]',
-                                        index % 2 === 1 ? 'bg-[#F7F8FA]' : 'bg-white',
+                                        'flex items-center justify-between rounded-[6px] px-2.5 py-[7px] text-[12.5px] transition-colors hover:bg-soft-green-tint',
+                                        index % 2 === 1 ? 'bg-ivory/60' : 'bg-white',
                                     )}
                                 >
-                                    <span className="truncate font-medium text-[#1D70D6] hover:underline">
+                                    <span className="truncate font-medium text-dark-green hover:text-terracotta hover:underline">
                                         {row.label}
                                     </span>
                                     <div className="ml-3 flex shrink-0 items-center gap-3">
-                                        <span className="font-semibold text-[#1A1A1A] tabular-nums">
+                                        <span className="font-semibold text-dark-green tabular-nums">
                                             {row.value}
                                         </span>
-                                        <span className="w-3 text-right text-[#9CA3AF]">—</span>
+                                        <span className="w-3 text-right text-grey-light">—</span>
                                     </div>
                                 </Link>
                             ))}
@@ -634,13 +634,13 @@ export default function Overview({ stats, campaigns = [], recentLogs, recentMess
                 {/* Row 3: 3 Equal Cards */}
                 <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-3">
                     {/* Card 1: Donations by Campaign */}
-                    <div className="flex min-h-[268px] flex-col rounded-[14px] border border-[#EAECEF] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                    <div className="flex min-h-[268px] flex-col rounded-[14px] border border-grey-border bg-white p-5">
                         <DashedHeading>
                             {locale === 'id' ? 'Donasi per kampanye' : 'Total donations by campaign'}
                         </DashedHeading>
 
                         {campaigns.length === 0 ? (
-                            <div className="flex flex-1 items-center justify-center text-[12.5px] text-[#6B7280]">
+                            <div className="flex flex-1 items-center justify-center text-[12.5px] text-grey">
                                 {locale === 'id'
                                     ? 'Belum ada data untuk rentang ini'
                                     : 'No data for this date range'}
@@ -658,16 +658,16 @@ export default function Overview({ stats, campaigns = [], recentLogs, recentMess
                                     return (
                                         <div key={camp.id} className="space-y-1">
                                             <div className="flex items-center justify-between gap-2 text-[12px]">
-                                                <span className="truncate font-medium text-[#1A1A1A]">
+                                                <span className="truncate font-medium text-dark-green">
                                                     {camp.title}
                                                 </span>
-                                                <span className="shrink-0 font-semibold text-[#4B5563] tabular-nums">
+                                                <span className="shrink-0 font-semibold text-dark-green-700 tabular-nums">
                                                     {formatCurrencyIDR(camp.verified_amount)}
                                                 </span>
                                             </div>
-                                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EEF0F2]">
+                                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-ivory-dark">
                                                 <div
-                                                    className="h-full rounded-full bg-[#26A9E0]"
+                                                    className="h-full rounded-full bg-terracotta"
                                                     style={{ width: `${Math.max(pct, 4)}%` }}
                                                 />
                                             </div>
@@ -679,14 +679,14 @@ export default function Overview({ stats, campaigns = [], recentLogs, recentMess
                     </div>
 
                     {/* Card 2: Average Activity Over Time (Middle Chart Card) */}
-                    <div className="flex min-h-[268px] flex-col justify-between rounded-[14px] border border-[#EAECEF] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                    <div className="flex min-h-[268px] flex-col justify-between rounded-[14px] border border-grey-border bg-white p-5">
                         <div>
                             <DashedHeading>
                                 {locale === 'id'
                                     ? 'Rata-rata aktivitas harian'
                                     : 'Average activity over time'}
                             </DashedHeading>
-                            <p className="mt-1.5 text-[18px] font-bold text-[#1A1A1A] tabular-nums">
+                            <p className="mt-1.5 text-[18px] font-bold text-dark-green tabular-nums">
                                 {stats.totalRegistrations
                                     ? `${stats.totalRegistrations}`
                                     : '—'}
@@ -707,41 +707,41 @@ export default function Overview({ stats, campaigns = [], recentLogs, recentMess
                     </div>
 
                     {/* Card 3: Recent Messages */}
-                    <div className="flex min-h-[268px] flex-col rounded-[14px] border border-[#EAECEF] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                    <div className="flex min-h-[268px] flex-col rounded-[14px] border border-grey-border bg-white p-5">
                         <div className="flex items-center justify-between gap-2">
                             <DashedHeading>
                                 {locale === 'id' ? 'Pesan masuk terbaru' : 'Recent messages'}
                             </DashedHeading>
                             <Link
                                 href="/admin/cms"
-                                className="text-[11.5px] font-medium text-[#1D70D6] hover:underline"
+                                className="text-[11.5px] font-medium text-terracotta hover:underline"
                             >
                                 {t.admin.manageAll}
                             </Link>
                         </div>
 
                         {recentMessages.length === 0 ? (
-                            <div className="flex flex-1 items-center justify-center text-[12.5px] text-[#6B7280]">
+                            <div className="flex flex-1 items-center justify-center text-[12.5px] text-grey">
                                 {locale === 'id'
                                     ? 'Belum ada data untuk rentang ini'
                                     : 'No data for this date range'}
                             </div>
                         ) : (
-                            <div className="mt-3.5 flex-1 divide-y divide-[#F0F1F3]">
+                            <div className="mt-3.5 flex-1 divide-y divide-ivory-dark">
                                 {recentMessages.slice(0, 4).map((msg) => (
                                     <div
                                         key={msg.id}
                                         className="flex items-center justify-between gap-2 py-2.5 text-[12px]"
                                     >
                                         <div className="min-w-0">
-                                            <p className="truncate font-medium text-[#1A1A1A]">
+                                            <p className="truncate font-medium text-dark-green">
                                                 {msg.subject}
                                             </p>
-                                            <p className="truncate text-[11px] text-[#7A7E85]">
+                                            <p className="truncate text-[11px] text-grey">
                                                 {msg.name} · {formatDate(msg.created_at, locale)}
                                             </p>
                                         </div>
-                                        <span className="shrink-0 rounded-full bg-[#F3F4F6] px-2 py-0.5 text-[10px] font-semibold capitalize text-[#374151]">
+                                        <span className="shrink-0 rounded-full bg-soft-green-tint px-2 py-0.5 text-[10px] font-semibold capitalize text-dark-green">
                                             {msg.status}
                                         </span>
                                     </div>
@@ -754,7 +754,7 @@ export default function Overview({ stats, campaigns = [], recentLogs, recentMess
                 {/* Row 4: Bottom Cards (Passkeys / Sessions + Activity Breakdown) */}
                 <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-3">
                     {/* Bottom Left: Sessions / Passkeys */}
-                    <div className="rounded-[14px] border border-[#EAECEF] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                    <div className="rounded-[14px] border border-grey-border bg-white p-5">
                         <div className="flex items-center justify-between gap-2">
                             <DashedHeading>
                                 {locale === 'id' ? 'Sesi & keamanan passkey' : 'Sessions & passkeys'}
@@ -764,33 +764,33 @@ export default function Overview({ stats, campaigns = [], recentLogs, recentMess
                                     type="button"
                                     disabled={passkeyBusy}
                                     onClick={handleRegisterPasskey}
-                                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11px] font-medium text-[#1A1A1A] hover:bg-[#F9FAFB] disabled:opacity-50"
+                                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-grey-border bg-white px-2.5 py-1 text-[11px] font-medium text-dark-green hover:bg-ivory disabled:opacity-50"
                                 >
                                     <KeyRound className="h-3 w-3" />
                                     <span>{locale === 'id' ? 'Tambah' : 'Add'}</span>
                                 </button>
                             )}
                         </div>
-                        <p className="mt-2 text-[20px] font-bold text-[#1A1A1A] tabular-nums">
+                        <p className="mt-2 text-[20px] font-bold text-dark-green tabular-nums">
                             {auth.user?.passkeys?.length ?? 0}
                         </p>
                         {passkeyNotice && (
-                            <p className="mt-1.5 text-[11.5px] font-medium text-[#1D70D6]">{passkeyNotice}</p>
+                            <p className="mt-1.5 text-[11.5px] font-medium text-terracotta">{passkeyNotice}</p>
                         )}
                         {(auth.user?.passkeys?.length ?? 0) > 0 && (
-                            <div className="mt-2.5 divide-y divide-[#F0F1F3]">
+                            <div className="mt-2.5 divide-y divide-ivory-dark">
                                 {auth.user?.passkeys?.slice(0, 2).map((pk) => (
                                     <div
                                         key={pk.id}
                                         className="flex items-center justify-between py-1.5 text-[11.5px]"
                                     >
-                                        <span className="truncate font-medium text-[#374151]">
+                                        <span className="truncate font-medium text-dark-green">
                                             {pk.name}
                                         </span>
                                         <button
                                             type="button"
                                             onClick={() => handleDeletePasskey(pk.id)}
-                                            className="cursor-pointer rounded p-1 text-[#9CA3AF] hover:bg-red-50 hover:text-red-600"
+                                            className="cursor-pointer rounded p-1 text-grey hover:bg-red-50 hover:text-red-600"
                                             aria-label="Hapus passkey"
                                         >
                                             <Trash2 className="h-3 w-3" />
@@ -805,20 +805,20 @@ export default function Overview({ stats, campaigns = [], recentLogs, recentMess
                     <div className="hidden lg:block" />
 
                     {/* Bottom Right: Recent Activity Log */}
-                    <div className="rounded-[14px] border border-[#EAECEF] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                    <div className="rounded-[14px] border border-grey-border bg-white p-5">
                         <DashedHeading>
                             {locale === 'id' ? 'Aktivitas terakhir' : 'Activity breakdown'}
                         </DashedHeading>
                         {recentLogs.length === 0 ? (
-                            <p className="mt-2 text-[14px] font-medium text-[#9CA3AF]">—</p>
+                            <p className="mt-2 text-[14px] font-medium text-grey-light">—</p>
                         ) : (
-                            <div className="mt-2.5 divide-y divide-[#F0F1F3]">
+                            <div className="mt-2.5 divide-y divide-ivory-dark">
                                 {recentLogs.slice(0, 2).map((log) => (
                                     <div key={log.id} className="py-1.5 text-[11.5px]">
-                                        <p className="truncate font-medium text-[#1A1A1A]">
+                                        <p className="truncate font-medium text-dark-green">
                                             {log.description}
                                         </p>
-                                        <p className="text-[10.5px] text-[#7A7E85]">
+                                        <p className="text-[10.5px] text-grey">
                                             {log.user?.name || (locale === 'id' ? 'Sistem' : 'System')} ·{' '}
                                             {formatDate(log.created_at, locale)}
                                         </p>
@@ -830,16 +830,16 @@ export default function Overview({ stats, campaigns = [], recentLogs, recentMess
                 </div>
             </div>
 
-            {/* Floating Bottom Center Assistant Pill (Shopify Sidekick-exact style) */}
+            {/* Floating Bottom Center Assistant Pill */}
             <div className="pointer-events-none fixed right-0 bottom-5 left-0 z-30 flex justify-center px-4 lg:left-[240px]">
                 <div className="pointer-events-auto relative w-full max-w-[390px]">
                     {assistantFocused && filteredCommands.length > 0 && (
-                        <div className="absolute right-0 bottom-full left-0 mb-2 rounded-2xl border border-[#E5E7EB] bg-white p-1.5 shadow-xl">
+                        <div className="absolute right-0 bottom-full left-0 mb-2 rounded-2xl border border-grey-border bg-white p-1.5">
                             {filteredCommands.map((cmd) => (
                                 <Link
                                     key={cmd.href}
                                     href={cmd.href}
-                                    className="block rounded-xl px-3 py-2 text-[12.5px] font-medium text-[#1A1A1A] transition-colors hover:bg-[#F3F4F6]"
+                                    className="block rounded-xl px-3 py-2 text-[12.5px] font-medium text-dark-green transition-colors hover:bg-ivory"
                                 >
                                     {cmd.label}
                                 </Link>
@@ -847,8 +847,8 @@ export default function Overview({ stats, campaigns = [], recentLogs, recentMess
                         </div>
                     )}
 
-                    <div className="flex items-center gap-2 rounded-full border border-[#E4E6EA] bg-white/95 px-3 py-2 shadow-[0_8px_28px_rgba(0,0,0,0.09)] backdrop-blur-md">
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#5B4CE6] to-[#3B2FBF] text-white shadow-xs">
+                    <div className="flex items-center gap-2 rounded-full border border-grey-border bg-white/95 px-3 py-2 backdrop-blur-md">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-dark-green text-ivory">
                             <Sparkles className="h-3.5 w-3.5" />
                         </span>
                         <input
@@ -862,12 +862,12 @@ export default function Overview({ stats, campaigns = [], recentLogs, recentMess
                                     ? 'Navigasi cepat MissiConnect...'
                                     : 'Work with Missi Assistant...'
                             }
-                            className="min-w-0 flex-1 bg-transparent text-[12.5px] text-[#1A1A1A] placeholder:text-[#8E9296] focus:outline-none"
+                            className="min-w-0 flex-1 bg-transparent text-[12.5px] text-dark-green placeholder:text-grey focus:outline-none"
                         />
-                        <div className="flex shrink-0 items-center gap-1 text-[#6B7280]">
+                        <div className="flex shrink-0 items-center gap-1 text-grey">
                             <Link
                                 href="/admin/programs"
-                                className="rounded-full p-1 transition-colors hover:bg-[#F3F4F6] hover:text-[#1A1A1A]"
+                                className="rounded-full p-1 transition-colors hover:bg-ivory hover:text-dark-green"
                                 title={locale === 'id' ? 'Tambah program' : 'New program'}
                             >
                                 <Plus className="h-3.5 w-3.5" />
@@ -875,7 +875,7 @@ export default function Overview({ stats, campaigns = [], recentLogs, recentMess
                             <button
                                 type="button"
                                 onClick={() => setAssistantFocused((v) => !v)}
-                                className="cursor-pointer rounded-full p-1 transition-colors hover:bg-[#F3F4F6] hover:text-[#1A1A1A]"
+                                className="cursor-pointer rounded-full p-1 transition-colors hover:bg-ivory hover:text-dark-green"
                                 aria-label="Voice shortcut"
                             >
                                 <Mic className="h-3.5 w-3.5" />
@@ -883,15 +883,15 @@ export default function Overview({ stats, campaigns = [], recentLogs, recentMess
                             <button
                                 type="button"
                                 onClick={() => setAssistantFocused((v) => !v)}
-                                className="cursor-pointer rounded-full p-1 transition-colors hover:bg-[#F3F4F6] hover:text-[#1A1A1A]"
+                                className="cursor-pointer rounded-full p-1 transition-colors hover:bg-ivory hover:text-dark-green"
                                 aria-label="Live activity"
                             >
                                 <AudioLines className="h-3.5 w-3.5" />
                             </button>
-                            <span className="mx-0.5 h-3.5 w-px bg-[#E5E7EB]" />
+                            <span className="mx-0.5 h-3.5 w-px bg-grey-border" />
                             <Link
                                 href="/admin/reports"
-                                className="rounded-full p-1 transition-colors hover:bg-[#F3F4F6] hover:text-[#1A1A1A]"
+                                className="rounded-full p-1 transition-colors hover:bg-ivory hover:text-dark-green"
                                 title={locale === 'id' ? 'Buka laporan' : 'Open reports'}
                             >
                                 <PanelRight className="h-3.5 w-3.5" />

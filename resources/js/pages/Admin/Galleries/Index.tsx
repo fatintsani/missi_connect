@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useFeedback } from '@/components/ui/Feedback';
-import { Input, Select, Textarea } from '@/components/ui/FormControls';
+import { FileUpload, Input, Select, Textarea } from '@/components/ui/FormControls';
 import { Modal } from '@/components/ui/Modal';
 import { useI18n } from '@/i18n';
 import type { GalleryItem } from '@/types';
@@ -119,6 +119,8 @@ export default function GalleriesAdmin({
                     <div className="grid gap-4 sm:grid-cols-2">
                         <Select
                             label="Kategori"
+                            creatable
+                            createLabel="Tambah kategori"
                             value={form.data.category}
                             onChange={(e) => form.setData('category', e.target.value)}
                         >
@@ -137,17 +139,13 @@ export default function GalleriesAdmin({
                             <option value="video">Video</option>
                         </Select>
                     </div>
-                    <div>
-                        <label className="block text-sm font-medium text-dark-green mb-1">
-                            Upload Gambar (JPG/PNG/WebP, maks 3MB)
-                        </label>
-                        <input
-                            type="file"
-                            accept="image/jpeg,image/png,image/webp"
-                            onChange={(e) => form.setData('image_file', e.target.files?.[0] || null)}
-                            className="text-xs text-grey"
-                        />
-                    </div>
+                    <FileUpload
+                        label="Upload Gambar (JPG/PNG/WebP, maks 3MB)"
+                        accept="image/jpeg,image/png,image/webp"
+                        file={form.data.image_file}
+                        onChange={(file) => form.setData('image_file', file)}
+                        placeholder="Pilih gambar galeri"
+                    />
                     <Input
                         label="Atau URL Media"
                         value={form.data.media_url}

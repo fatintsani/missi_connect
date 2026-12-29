@@ -177,20 +177,20 @@ export default function FinanceAdmin({
                                 />
                             </form>
 
-                            <select
+                            <Select
                                 value={filters.type}
                                 onChange={(e) => applyFilters({ type: e.target.value })}
-                                className="h-10 rounded-xl border border-grey-border bg-white px-3 text-sm text-dark-green"
+                                className="min-w-[160px]"
                             >
                                 <option value="">Semua Tipe</option>
                                 <option value="income">Pemasukan (Income)</option>
                                 <option value="expense">Pengeluaran (Expense)</option>
-                            </select>
+                            </Select>
 
-                            <select
+                            <Select
                                 value={filters.category}
                                 onChange={(e) => applyFilters({ category: e.target.value })}
-                                className="h-10 rounded-xl border border-grey-border bg-white px-3 text-sm text-dark-green"
+                                className="min-w-[170px]"
                             >
                                 <option value="">Semua Kategori</option>
                                 {categories.map((cat) => (
@@ -198,7 +198,7 @@ export default function FinanceAdmin({
                                         {cat}
                                     </option>
                                 ))}
-                            </select>
+                            </Select>
                         </div>
 
                         <a
@@ -300,6 +300,8 @@ export default function FinanceAdmin({
                         </Select>
                         <Select
                             label="Kategori"
+                            creatable
+                            createLabel="Tambah kategori"
                             value={form.data.category}
                             onChange={(e) => form.setData('category', e.target.value)}
                         >

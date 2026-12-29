@@ -159,16 +159,16 @@ export default function FacilitiesAdmin({
                                 className="h-10 w-full rounded-xl border border-grey-border bg-white pl-9 pr-3 text-sm text-dark-green"
                             />
                         </form>
-                        <select
+                        <Select
                             value={filters.condition}
                             onChange={(e) => applyFilter({ condition: e.target.value })}
-                            className="h-10 rounded-xl border border-grey-border bg-white px-3 text-sm text-dark-green"
+                            className="min-w-[170px]"
                         >
                             <option value="">Semua Kondisi</option>
                             <option value="good">Baik (Good)</option>
                             <option value="needs_maintenance">Perlu Perawatan</option>
                             <option value="under_repair">Dalam Perbaikan</option>
-                        </select>
+                        </Select>
                     </div>
                 </Card>
 
@@ -249,6 +249,8 @@ export default function FacilitiesAdmin({
                         />
                         <Select
                             label="Kategori"
+                            creatable
+                            createLabel="Tambah kategori"
                             value={form.data.category}
                             onChange={(e) => form.setData('category', e.target.value)}
                         >

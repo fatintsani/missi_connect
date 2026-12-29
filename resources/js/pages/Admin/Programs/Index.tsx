@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useFeedback } from '@/components/ui/Feedback';
-import { Input, Select, Textarea } from '@/components/ui/FormControls';
+import { Checkbox, FileUpload, Input, Select, Textarea } from '@/components/ui/FormControls';
 import { Modal } from '@/components/ui/Modal';
 import { useI18n } from '@/i18n';
 import type { FormField, FormFieldType, Program } from '@/types';
@@ -296,6 +296,8 @@ export default function ProgramsAdmin({ programs, categories }: ProgramsAdminPro
                         <Select
                             id="prog-cat"
                             label="Kategori"
+                            creatable
+                            createLabel="Tambah kategori"
                             value={form.data.category}
                             onChange={(e) => form.setData('category', e.target.value)}
                         >
@@ -356,14 +358,13 @@ export default function ProgramsAdmin({ programs, categories }: ProgramsAdminPro
                             <option value="draft">Draft</option>
                             <option value="published">Published</option>
                         </Select>
-                        <label className="flex items-center gap-2 pt-6 text-sm font-medium text-dark-green cursor-pointer">
-                            <input
-                                type="checkbox"
+                        <div className="pt-6">
+                            <Checkbox
+                                label="Program Unggulan"
                                 checked={form.data.is_featured}
-                                onChange={(e) => form.setData('is_featured', e.target.checked)}
+                                onChange={(checked) => form.setData('is_featured', checked)}
                             />
-                            <span>Program Unggulan</span>
-                        </label>
+                        </div>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
                         <Input
@@ -385,17 +386,13 @@ export default function ProgramsAdmin({ programs, categories }: ProgramsAdminPro
                             error={form.errors.registration_deadline}
                         />
                     </div>
-                    <div>
-                        <label className="block text-sm font-medium text-dark-green mb-1">
-                            Gambar Sampul (Opsional, maks 2MB)
-                        </label>
-                        <input
-                            type="file"
-                            accept="image/jpeg,image/png,image/webp"
-                            onChange={(e) => form.setData('cover_file', e.target.files?.[0] || null)}
-                            className="text-xs text-grey"
-                        />
-                    </div>
+                    <FileUpload
+                        label="Gambar Sampul (Opsional, maks 2MB)"
+                        accept="image/jpeg,image/png,image/webp"
+                        file={form.data.cover_file}
+                        onChange={(file) => form.setData('cover_file', file)}
+                        placeholder="Pilih gambar sampul"
+                    />
                     <div className="flex justify-end gap-2 pt-2">
                         <Button type="button" variant="outline" onClick={() => setModalOpen(false)}>
                             Batal
@@ -543,26 +540,20 @@ export default function ProgramsAdmin({ programs, categories }: ProgramsAdminPro
                                 />
                             </div>
                             <div className="flex flex-wrap items-center gap-6">
-                                <label className="flex items-center gap-2 text-sm text-dark-green cursor-pointer">
-                                    <input
-                                        type="checkbox"
-                                        checked={fieldForm.data.is_required}
-                                        onChange={(e) =>
-                                            fieldForm.setData('is_required', e.target.checked)
-                                        }
-                                    />
-                                    <span>Wajib diisi</span>
-                                </label>
-                                <label className="flex items-center gap-2 text-sm text-dark-green cursor-pointer">
-                                    <input
-                                        type="checkbox"
-                                        checked={fieldForm.data.is_active}
-                                        onChange={(e) =>
-                                            fieldForm.setData('is_active', e.target.checked)
-                                        }
-                                    />
-                                    <span>Aktif ditampilkan</span>
-                                </label>
+                                <Checkbox
+                                    label="Wajib diisi"
+                                    checked={fieldForm.data.is_required}
+                                    onChange={(checked) =>
+                                        fieldForm.setData('is_required', checked)
+                                    }
+                                />
+                                <Checkbox
+                                    label="Aktif ditampilkan"
+                                    checked={fieldForm.data.is_active}
+                                    onChange={(checked) =>
+                                        fieldForm.setData('is_active', checked)
+                                    }
+                                />
                             </div>
                             <div className="flex justify-end gap-2">
                                 {editingField && (
