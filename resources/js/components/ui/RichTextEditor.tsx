@@ -11,6 +11,7 @@ import {
     Underline,
     Undo2,
 } from 'lucide-react';
+import { useFeedback } from '@/components/ui/Feedback';
 import { cn } from '@/lib/utils';
 
 export interface RichTextEditorProps {
@@ -74,6 +75,7 @@ export function RichTextEditor({
     hasError,
 }: RichTextEditorProps) {
     const editorRef = useRef<HTMLDivElement>(null);
+    const { promptDialog } = useFeedback();
     const lastEmittedRef = useRef<string>(normalizeValue(value ?? defaultValue));
     const [isEmpty, setIsEmpty] = useState<boolean>(
         () => !stripHtmlToPlain(normalizeValue(value ?? defaultValue)),
@@ -145,9 +147,16 @@ export function RichTextEditor({
         emitChange();
     };
 
-    const handleLink = () => {
+    const handleLink = async () => {
         if (disabled) return;
-        const url = window.prompt('Masukkan URL tautan (https://...):', 'https://');
+        const url = await promptDialog({
+            title: 'Sisipkan Tautan',
+            message: 'Masukkan alamat URL tujuan (diawali https://).',
+            defaultValue: 'https://',
+            placeholder: 'https://contoh.com',
+            confirmLabel: 'Sisipkan',
+            cancelLabel: 'Batal',
+        });
         if (url && url.trim() && url.trim() !== 'https://') {
             runCommand('createLink', url.trim());
         }

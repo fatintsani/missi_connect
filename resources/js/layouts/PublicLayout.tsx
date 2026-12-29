@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { AccessibilityWidget } from '@/components/ui/AccessibilityWidget';
 import { Button } from '@/components/ui/Button';
+import { AlertBanner } from '@/components/ui/Feedback';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { DesktopNavigationMenu } from '@/components/ui/NavigationMenu';
 import { useI18n } from '@/i18n';
@@ -31,7 +32,7 @@ export function PublicLayout({
 }) {
     const { url, props } = usePage<SharedProps>();
     const { auth, flash, site } = props;
-    const { t } = useI18n();
+    const { locale, t } = useI18n();
     const [mobileOpen, setMobileOpen] = useState(false);
     const [mobileGroup, setMobileGroup] = useState<'home' | 'programs' | 'services' | null>(null);
     const [scrolled, setScrolled] = useState(false);
@@ -352,42 +353,28 @@ export function PublicLayout({
                         className={cn(
                             'w-full px-4 sm:px-6 lg:px-8',
                             transparentHeader
-                                ? 'pointer-events-none fixed top-20 left-0 right-0 z-30'
+                                ? 'pointer-events-none fixed top-20 right-4 z-[85] max-w-sm px-0 sm:px-0 lg:px-0'
                                 : 'mx-auto mt-4 max-w-7xl',
                         )}
                     >
-                        <div className={cn(transparentHeader && 'mx-auto max-w-7xl')}>
+                        <div className="space-y-2">
                             {flash.success && (
-                                <div className="pointer-events-auto flex items-center justify-between gap-3 rounded-xl border border-soft-green bg-white px-4 py-3 text-sm font-medium text-dark-green">
-                                    <div className="flex items-center gap-2.5">
-                                        <CheckCircle2 className="h-4 w-4 shrink-0 text-dark-green" />
-                                        <span>{flash.success}</span>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        onClick={() => setFlashDismissed(true)}
-                                        aria-label="Close notification"
-                                        className="cursor-pointer rounded-md p-1 text-grey hover:text-dark-green"
-                                    >
-                                        <X className="h-4 w-4" />
-                                    </button>
-                                </div>
+                                <AlertBanner
+                                    type="success"
+                                    title={locale === 'id' ? 'Berhasil' : 'Success'}
+                                    message={flash.success}
+                                    onClose={() => setFlashDismissed(true)}
+                                    className="pointer-events-auto"
+                                />
                             )}
                             {flash.error && (
-                                <div className="pointer-events-auto flex items-center justify-between gap-3 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
-                                    <div className="flex items-center gap-2.5">
-                                        <AlertCircle className="h-4 w-4 shrink-0 text-red-700" />
-                                        <span>{flash.error}</span>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        onClick={() => setFlashDismissed(true)}
-                                        aria-label="Close notification"
-                                        className="cursor-pointer rounded-md p-1 text-red-700 hover:text-red-900"
-                                    >
-                                        <X className="h-4 w-4" />
-                                    </button>
-                                </div>
+                                <AlertBanner
+                                    type="error"
+                                    title={locale === 'id' ? 'Terjadi Kesalahan' : 'Error'}
+                                    message={flash.error}
+                                    onClose={() => setFlashDismissed(true)}
+                                    className="pointer-events-auto"
+                                />
                             )}
                         </div>
                     </div>

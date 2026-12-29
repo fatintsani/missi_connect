@@ -5,6 +5,7 @@ import { AdminLayout } from '@/layouts/AdminLayout';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { useFeedback } from '@/components/ui/Feedback';
 import { Input, Select, Textarea } from '@/components/ui/FormControls';
 import { Modal } from '@/components/ui/Modal';
 import { useI18n } from '@/i18n';
@@ -17,7 +18,8 @@ export default function GalleriesAdmin({
     items: GalleryItem[];
     categories: string[];
 }) {
-    const { t } = useI18n();
+    const { locale, t } = useI18n();
+    const { confirmDialog } = useFeedback();
     const [open, setOpen] = useState(false);
 
     const form = useForm<{
@@ -52,8 +54,18 @@ export default function GalleriesAdmin({
         });
     };
 
-    const destroy = (item: GalleryItem) => {
-        if (!window.confirm(`Hapus item galeri "${item.title}"?`)) return;
+    const destroy = async (item: GalleryItem) => {
+        const confirmed = await confirmDialog({
+            title: locale === 'id' ? 'Hapus Item Galeri?' : 'Delete Gallery Item?',
+            message:
+                locale === 'id'
+                    ? `Item "${item.title}" akan dihapus dari galeri.`
+                    : `Gallery item "${item.title}" will be removed.`,
+            confirmLabel: locale === 'id' ? 'Hapus' : 'Delete',
+            cancelLabel: locale === 'id' ? 'Batal' : 'Cancel',
+            destructive: true,
+        });
+        if (!confirmed) return;
         router.delete(`/admin/galleries/${item.id}`, { preserveScroll: true });
     };
 

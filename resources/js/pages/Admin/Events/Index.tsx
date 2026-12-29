@@ -5,6 +5,7 @@ import { AdminLayout } from '@/layouts/AdminLayout';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { useFeedback } from '@/components/ui/Feedback';
 import { Input, Select, Textarea } from '@/components/ui/FormControls';
 import { Modal } from '@/components/ui/Modal';
 import { useI18n } from '@/i18n';
@@ -18,6 +19,7 @@ interface EventsAdminProps {
 
 export default function EventsAdmin({ events, programs }: EventsAdminProps) {
     const { locale, t } = useI18n();
+    const { confirmDialog } = useFeedback();
     const [modalOpen, setModalOpen] = useState(false);
     const [editing, setEditing] = useState<MosqueEvent | null>(null);
 
@@ -72,8 +74,18 @@ export default function EventsAdmin({ events, programs }: EventsAdminProps) {
         }
     };
 
-    const destroy = (ev: MosqueEvent) => {
-        if (!window.confirm(`Hapus agenda "${ev.title}"?`)) return;
+    const destroy = async (ev: MosqueEvent) => {
+        const confirmed = await confirmDialog({
+            title: locale === 'id' ? 'Hapus Agenda?' : 'Delete Event?',
+            message:
+                locale === 'id'
+                    ? `Agenda "${ev.title}" akan dihapus secara permanen.`
+                    : `Event "${ev.title}" will be permanently removed.`,
+            confirmLabel: locale === 'id' ? 'Hapus' : 'Delete',
+            cancelLabel: locale === 'id' ? 'Batal' : 'Cancel',
+            destructive: true,
+        });
+        if (!confirmed) return;
         router.delete(`/admin/events/${ev.id}`, { preserveScroll: true });
     };
 

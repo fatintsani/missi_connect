@@ -25,6 +25,7 @@ import {
     X,
 } from 'lucide-react';
 import { AccessibilityWidget } from '@/components/ui/AccessibilityWidget';
+import { AlertBanner } from '@/components/ui/Feedback';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -222,16 +223,18 @@ export function AdminLayout({ title, children }: { title: string; children: Reac
                         {(flash.success || flash.error) && (
                             <div className="mb-5 space-y-2">
                                 {flash.success && (
-                                    <div className="flex items-center gap-2.5 rounded-xl border border-soft-green bg-soft-green-tint px-4 py-3 text-sm font-medium text-dark-green">
-                                        <CheckCircle2 className="h-4 w-4 shrink-0" />
-                                        <span>{flash.success}</span>
-                                    </div>
+                                    <AlertBanner
+                                        type="success"
+                                        title={locale === 'id' ? 'Berhasil' : 'Success'}
+                                        message={flash.success}
+                                    />
                                 )}
                                 {flash.error && (
-                                    <div className="flex items-center gap-2.5 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
-                                        <AlertCircle className="h-4 w-4 shrink-0" />
-                                        <span>{flash.error}</span>
-                                    </div>
+                                    <AlertBanner
+                                        type="error"
+                                        title={locale === 'id' ? 'Terjadi Kesalahan' : 'Error'}
+                                        message={flash.error}
+                                    />
                                 )}
                             </div>
                         )}
