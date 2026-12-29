@@ -38,6 +38,13 @@ return [
     'form_field_created' => 'Kolom formulir ":label" ditambahkan.',
     'form_field_updated' => 'Kolom formulir ":label" diperbarui.',
     'form_field_deleted' => 'Kolom formulir ":label" dihapus.',
+    'donation_submitted' => 'Konfirmasi donasi berhasil dikirim! Kode donasi Anda: :code.',
+    'donation_verified' => 'Status donasi :code berhasil diperbarui.',
+    'campaign_created' => 'Kampanye ":title" ditambahkan.',
+    'campaign_updated' => 'Kampanye ":title" diperbarui.',
+    'campaign_deleted' => 'Kampanye ":title" dihapus.',
+    'campaign_update_created' => 'Kabar kampanye berhasil dipublikasikan.',
+    'campaign_update_deleted' => 'Kabar kampanye dihapus.',
     'validation' => [
         'name_required' => 'Nama lengkap belum diisi.',
         'email_required' => 'Alamat email belum diisi.',

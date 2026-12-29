@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Head } from '@inertiajs/react';
-import { HeartHandshake, Info, Landmark, QrCode } from 'lucide-react';
+import { Head, Link, router } from '@inertiajs/react';
+import { HeartHandshake, Info, Landmark, QrCode, Search } from 'lucide-react';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { Button } from '@/components/ui/Button';
 import { CampaignCard } from '@/components/ui/CampaignCard';
@@ -12,11 +12,25 @@ import type { Campaign } from '@/types';
 
 interface ContributeProps {
     campaigns: Campaign[];
+    filters?: { category: string };
+    categories?: string[];
 }
 
-export default function Contribute({ campaigns }: ContributeProps) {
-    const { t } = useI18n();
+export default function Contribute({
+    campaigns,
+    filters = { category: '' },
+    categories = [],
+}: ContributeProps) {
+    const { locale, t } = useI18n();
     const [selectedCampaign, setSelectedCampaign] = useState<Campaign | null>(null);
+
+    const applyCategory = (category: string) => {
+        router.get(
+            '/contribute',
+            category ? { category } : {},
+            { preserveState: true, preserveScroll: true },
+        );
+    };
 
     return (
         <PublicLayout>
@@ -24,11 +38,52 @@ export default function Contribute({ campaigns }: ContributeProps) {
 
             <section className="pt-8 pb-6 lg:pt-10 lg:pb-8">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <SectionHeader
-                        eyebrow={t.contribute.eyebrow}
-                        title={t.contribute.title}
-                        subtitle={t.contribute.subtitle}
-                    />
+                    <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                        <SectionHeader
+                            eyebrow={t.contribute.eyebrow}
+                            title={t.contribute.title}
+                            subtitle={t.contribute.subtitle}
+                        />
+                        <Link
+                            href="/donations/track"
+                            className="inline-flex items-center gap-2 self-start rounded-full border border-grey-border bg-white px-4 py-2 text-xs font-semibold text-dark-green transition-colors hover:bg-ivory"
+                        >
+                            <Search className="h-3.5 w-3.5 text-terracotta" />
+                            <span>
+                                {locale === 'id' ? 'Lacak Status Donasi' : 'Track Donation'}
+                            </span>
+                        </Link>
+                    </div>
+
+                    {categories.length > 0 && (
+                        <div className="mt-6 flex flex-wrap gap-2">
+                            <button
+                                type="button"
+                                onClick={() => applyCategory('')}
+                                className={`rounded-full border px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                                    !filters.category
+                                        ? 'border-dark-green bg-dark-green text-white'
+                                        : 'border-grey-border bg-ivory/60 text-dark-green hover:bg-ivory'
+                                }`}
+                            >
+                                {locale === 'id' ? 'Semua Kategori' : 'All Categories'}
+                            </button>
+                            {categories.map((cat) => (
+                                <button
+                                    key={cat}
+                                    type="button"
+                                    onClick={() => applyCategory(cat)}
+                                    className={`rounded-full border px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                                        filters.category === cat
+                                            ? 'border-dark-green bg-dark-green text-white'
+                                            : 'border-grey-border bg-ivory/60 text-dark-green hover:bg-ivory'
+                                    }`}
+                                >
+                                    {cat}
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </div>
             </section>
 
@@ -106,10 +161,10 @@ export default function Contribute({ campaigns }: ContributeProps) {
                                 {t.contribute.close}
                             </Button>
                             <Button
-                                href={`/contact?subject=${encodeURIComponent(`Donation Confirmation: ${selectedCampaign.title}`)}`}
+                                href={`/contribute/${selectedCampaign.slug}`}
                                 variant="primary"
                             >
-                                {t.contribute.confirmViaTeam}
+                                {locale === 'id' ? 'Konfirmasi & Detail Donasi' : 'Confirm & Donate'}
                             </Button>
                         </div>
                     </div>

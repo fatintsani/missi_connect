@@ -37,7 +37,7 @@ const sidebarItems = [
     { label: 'Programs', href: '/admin/programs', icon: Compass, phase: null },
     { label: 'Events', href: '/admin/events', icon: CalendarDays, phase: null },
     { label: 'Registrations', href: '/admin/registrations', icon: ClipboardList, phase: null },
-    { label: 'Donations', href: '/admin/roadmap/donations', icon: HeartHandshake, phase: 'P3' },
+    { label: 'Donations', href: '/admin/donations', icon: HeartHandshake, phase: null },
     { label: 'Community', href: '/admin/roadmap/community', icon: Users, phase: 'P4' },
     { label: 'TPQ', href: '/admin/roadmap/tpq', icon: GraduationCap, phase: 'P4' },
     { label: 'Finance', href: '/admin/roadmap/finance', icon: Wallet, phase: 'P5' },

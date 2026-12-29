@@ -204,6 +204,49 @@ export interface Paginated<T> {
     links: { url: string | null; label: string; active: boolean }[];
 }
 
+export type DonationStatus = 'pending' | 'review' | 'verified' | 'rejected';
+
+export interface DonationVerification {
+    id: number;
+    donation_id: number;
+    reviewer_id: number | null;
+    from_status: string;
+    to_status: string;
+    notes: string | null;
+    created_at: string;
+    reviewer?: { id: number; name: string } | null;
+}
+
+export interface Donation {
+    id: number;
+    donation_code: string;
+    campaign_id: number;
+    donor_name: string;
+    donor_email: string | null;
+    donor_phone: string | null;
+    is_anonymous: boolean;
+    amount: number;
+    payment_method: 'qris' | 'bank_transfer' | 'cash';
+    payment_reference: string | null;
+    evidence_path: string | null;
+    notes: string | null;
+    status: DonationStatus;
+    verified_at: string | null;
+    rejection_reason: string | null;
+    created_at: string;
+    campaign?: { id: number; title: string; slug: string } | null;
+    verifier?: { id: number; name: string } | null;
+    verifications?: DonationVerification[];
+}
+
+export interface CampaignUpdate {
+    id: number;
+    campaign_id: number;
+    title: string;
+    content: string;
+    published_at: string | null;
+}
+
 export interface SharedProps {
     [key: string]: unknown;
     locale: 'en' | 'id';

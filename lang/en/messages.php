@@ -38,6 +38,13 @@ return [
     'form_field_created' => 'Added form field ":label".',
     'form_field_updated' => 'Updated form field ":label".',
     'form_field_deleted' => 'Removed form field ":label".',
+    'donation_submitted' => 'Donation confirmation submitted! Your donation code is :code.',
+    'donation_verified' => 'Updated donation :code.',
+    'campaign_created' => 'Created campaign ":title".',
+    'campaign_updated' => 'Updated campaign ":title".',
+    'campaign_deleted' => 'Removed campaign ":title".',
+    'campaign_update_created' => 'Campaign update published.',
+    'campaign_update_deleted' => 'Campaign update removed.',
     'validation' => [
         'name_required' => 'Please enter your full name.',
         'email_required' => 'Please enter your email address.',

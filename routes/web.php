@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\CampaignAdminController;
 use App\Http\Controllers\Admin\CmsController;
+use App\Http\Controllers\Admin\DonationAdminController;
 use App\Http\Controllers\Admin\EventAdminController;
 use App\Http\Controllers\Admin\FormFieldAdminController;
 use App\Http\Controllers\Admin\GalleryAdminController;
@@ -9,6 +11,7 @@ use App\Http\Controllers\Admin\ProgramAdminController;
 use App\Http\Controllers\Admin\RegistrationAdminController;
 use App\Http\Controllers\Admin\SettingsAdminController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DonationController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PasskeyController;
@@ -30,6 +33,12 @@ Route::post('/programs/{slug}/register', [ProgramRegistrationController::class, 
     ->name('programs.register.store');
 Route::get('/registrations/{code}', [ProgramRegistrationController::class, 'confirmation'])->name('registrations.show');
 Route::get('/contribute', [PublicController::class, 'contribute'])->name('contribute');
+Route::get('/contribute/{slug}', [DonationController::class, 'show'])->name('contribute.show');
+Route::post('/contribute/{slug}/donate', [DonationController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('contribute.donate');
+Route::get('/donations/track', [DonationController::class, 'track'])->name('donations.track');
+Route::get('/donations/track/{code}', [DonationController::class, 'confirmation'])->name('donations.show');
 Route::get('/community', [PublicController::class, 'community'])->name('community');
 Route::get('/tpq', [PublicController::class, 'tpq'])->name('tpq');
 Route::get('/gallery', [PublicController::class, 'gallery'])->name('gallery');
@@ -91,6 +100,19 @@ Route::prefix('admin')
         Route::get('/registrations/export', [RegistrationAdminController::class, 'export'])->name('registrations.export');
         Route::put('/registrations/{registration}', [RegistrationAdminController::class, 'update'])->name('registrations.update');
         Route::delete('/registrations/{registration}', [RegistrationAdminController::class, 'destroy'])->name('registrations.destroy');
+
+        // Campaigns & Donations Management
+        Route::get('/campaigns', [CampaignAdminController::class, 'index'])->name('campaigns.index');
+        Route::post('/campaigns', [CampaignAdminController::class, 'store'])->name('campaigns.store');
+        Route::put('/campaigns/{campaign}', [CampaignAdminController::class, 'update'])->name('campaigns.update');
+        Route::delete('/campaigns/{campaign}', [CampaignAdminController::class, 'destroy'])->name('campaigns.destroy');
+        Route::post('/campaigns/{campaign}/updates', [CampaignAdminController::class, 'storeUpdate'])->name('campaigns.updates.store');
+        Route::delete('/campaign-updates/{campaignUpdate}', [CampaignAdminController::class, 'destroyUpdate'])->name('campaign-updates.destroy');
+
+        Route::get('/donations', [DonationAdminController::class, 'index'])->name('donations.index');
+        Route::get('/donations/export', [DonationAdminController::class, 'export'])->name('donations.export');
+        Route::put('/donations/{donation}/verify', [DonationAdminController::class, 'verify'])->name('donations.verify');
+        Route::get('/donations/{donation}/evidence', [DonationAdminController::class, 'evidence'])->name('donations.evidence');
 
         // Events
         Route::get('/events', [EventAdminController::class, 'index'])->name('events.index');

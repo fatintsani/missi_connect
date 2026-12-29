@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Campaign;
 use App\Models\ContactMessage;
+use App\Models\Donation;
 use App\Models\Event;
 use App\Models\Gallery;
 use App\Models\HomepageSection;
@@ -33,6 +34,7 @@ class AdminDashboardController extends Controller
                 'unreadMessages' => ContactMessage::query()->where('status', 'new')->count(),
                 'totalRegistrations' => Registration::query()->count(),
                 'pendingRegistrations' => Registration::query()->where('status', 'pending')->count(),
+                'pendingDonations' => Donation::query()->whereIn('status', ['pending', 'review'])->count(),
             ],
             'campaigns' => Campaign::query()
                 ->select(['id', 'title', 'category', 'verified_amount', 'target_amount', 'status'])
@@ -48,6 +50,9 @@ class AdminDashboardController extends Controller
     {
         if ($module === 'registrations') {
             return redirect()->route('admin.registrations.index');
+        }
+        if ($module === 'donations') {
+            return redirect()->route('admin.donations.index');
         }
 
         $modules = [

@@ -136,6 +136,10 @@ class PublicController extends Controller
 
         $campaigns = Campaign::query()
             ->active()
+            ->withCount([
+                'updates',
+                'donations as verified_donations_count' => fn ($q) => $q->where('status', 'verified'),
+            ])
             ->when($category !== '', fn ($q) => $q->where('category', $category))
             ->orderByDesc('is_featured')
             ->latest()
