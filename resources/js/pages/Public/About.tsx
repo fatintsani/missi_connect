@@ -1,124 +1,228 @@
 import React from 'react';
 import { Head } from '@inertiajs/react';
-import { BookOpen, Building2, HeartHandshake, MoonStar, Sprout, Target, Users } from 'lucide-react';
+import { Building2, Sprout, Target, Users } from 'lucide-react';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { Reveal } from '@/components/motion/Reveal';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import { useImagePreview } from '@/components/ui/ImagePreview';
+import { PillarsGrid } from '@/components/ui/PillarsGrid';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useI18n } from '@/i18n';
 import type { CmsPage } from '@/types';
 
-const pillarIcons = [MoonStar, BookOpen, HeartHandshake, Users, Sprout];
-
 export default function About({ profilePage }: { profilePage: CmsPage | null }) {
     const { locale, t } = useI18n();
+    const { openPreview } = useImagePreview();
 
     return (
         <PublicLayout>
             <Head title={t.about.headTitle} />
 
-            <section className="border-b border-grey-border bg-white py-14 lg:py-20">
-                <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-                    <div className="lg:col-span-7 space-y-4">
-                        <Badge variant="soft-green">{t.about.badge}</Badge>
+            <section className="pt-10 pb-8 lg:pt-14 lg:pb-10">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                    <div className="mx-auto max-w-2xl text-center space-y-3">
                         <h1 className="text-3xl font-bold tracking-tight text-dark-green sm:text-4xl">
                             {t.about.title}
                         </h1>
-                        <p className="text-base leading-relaxed text-grey">
+                        <p className="text-sm leading-relaxed text-grey sm:text-base">
                             {locale === 'id' && profilePage?.content
                                 ? profilePage.content
                                 : t.about.defaultContent}
                         </p>
-                        <div className="flex flex-wrap gap-3 pt-2">
-                            <Button href="/programs" variant="primary">
-                                {t.about.viewPrograms}
-                            </Button>
-                            <Button href="/contribute" variant="terracotta">
-                                {t.nav.supportMissi}
-                            </Button>
+                    </div>
+
+                    <div className="mt-12 grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+                        <div className="lg:col-span-6">
+                            <button
+                                type="button"
+                                onClick={() => openPreview('/images/main.jpeg', t.about.title)}
+                                className="block w-full cursor-zoom-in overflow-hidden rounded-2xl"
+                            >
+                                <img
+                                    src="/images/main.jpeg"
+                                    alt={t.about.title}
+                                    className="aspect-[4/3] w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
+                                />
+                            </button>
+                        </div>
+
+                        <div className="lg:col-span-6 space-y-6">
+                            <div className="space-y-2">
+                                <h2 className="text-2xl font-bold tracking-tight text-dark-green">
+                                    {t.about.pillarsTitle}
+                                </h2>
+                                <p className="text-sm leading-relaxed text-grey">
+                                    {t.about.pillarsSubtitle}
+                                </p>
+                            </div>
+
+                            <div className="space-y-4">
+                                {[
+                                    { icon: Users, title: t.about.managementTitle, desc: t.about.managementDesc },
+                                    { icon: Building2, title: t.about.facilitiesTitle, desc: t.about.facilitiesDesc },
+                                    { icon: Sprout, title: t.about.futureTitle, desc: t.about.futureDesc },
+                                ].map((item) => {
+                                    const HighlightIcon = item.icon;
+                                    return (
+                                        <div key={item.title} className="flex items-start gap-3.5">
+                                            <HighlightIcon
+                                                className="mt-0.5 h-5 w-5 shrink-0 text-terracotta"
+                                                aria-hidden="true"
+                                            />
+                                            <div>
+                                                <h3 className="text-sm font-bold text-dark-green">{item.title}</h3>
+                                                <p className="mt-0.5 text-xs leading-relaxed text-grey sm:text-sm">
+                                                    {item.desc}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+
+                            <div className="flex flex-wrap gap-3 pt-2">
+                                <Button href="/programs" variant="primary">
+                                    {t.about.viewPrograms}
+                                </Button>
+                                <Button href="/contribute" variant="terracotta">
+                                    {t.nav.supportMissi}
+                                </Button>
+                            </div>
                         </div>
                     </div>
-                    <div className="lg:col-span-5">
-                        <div className="overflow-hidden rounded-2xl border border-grey-border bg-ivory p-2">
-                            <img
-                                src="/images/main.jpeg"
-                                alt={t.about.title}
-                                className="aspect-[4/3] w-full rounded-xl object-cover"
+                </div>
+            </section>
+
+            <section className="py-8 lg:py-10">
+                <div className="mx-auto grid max-w-7xl gap-4 px-4 sm:px-6 md:grid-cols-2 lg:px-8">
+                    <Reveal>
+                        <div className="relative flex h-full min-h-[235px] flex-col justify-between overflow-hidden rounded-2xl bg-[#173F35] p-7">
+                            <div className="relative z-10 max-w-[90%] space-y-3">
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white">
+                                    <span className="h-1.5 w-1.5 rounded-full bg-[#A8C5AE]" />
+                                    <span>{locale === 'id' ? 'Arah & Tujuan' : 'Direction'}</span>
+                                </span>
+                                <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+                                    {t.about.visionTitle}
+                                </h2>
+                                <p className="text-sm leading-relaxed text-white/85">
+                                    {t.about.visionDesc}
+                                </p>
+                            </div>
+                            <Target
+                                className="pointer-events-none absolute -right-3 -bottom-3 h-28 w-28 text-white opacity-15"
+                                strokeWidth={1.5}
+                                aria-hidden="true"
                             />
                         </div>
-                    </div>
-                </div>
-            </section>
-
-            <section className="border-b border-grey-border bg-ivory py-16">
-                <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 md:grid-cols-2 lg:px-8">
-                    <Reveal>
-                        <Card className="h-full p-7">
-                            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-soft-green-tint text-dark-green">
-                                <Target className="h-5 w-5" />
-                            </div>
-                            <h2 className="text-xl font-bold text-dark-green">{t.about.visionTitle}</h2>
-                            <p className="mt-2 text-sm leading-relaxed text-grey">
-                                {t.about.visionDesc}
-                            </p>
-                        </Card>
                     </Reveal>
                     <Reveal delay={0.06}>
-                        <Card className="h-full p-7">
-                            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-terracotta-tint text-terracotta">
-                                <Building2 className="h-5 w-5" />
+                        <div className="relative flex h-full min-h-[235px] flex-col justify-between overflow-hidden rounded-2xl bg-[#A8C5AE] p-7">
+                            <div className="relative z-10 max-w-[90%] space-y-3">
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-[#173F35]">
+                                    <span className="h-1.5 w-1.5 rounded-full bg-[#173F35]" />
+                                    <span>{locale === 'id' ? 'Langkah Nyata' : 'Action Plan'}</span>
+                                </span>
+                                <h2 className="text-xl font-bold tracking-tight text-[#173F35] sm:text-2xl">
+                                    {t.about.missionTitle}
+                                </h2>
+                                <ul className="list-disc space-y-2 pl-4 text-sm leading-relaxed text-[#173F35]/90">
+                                    {t.about.missionItems.map((item) => (
+                                        <li key={item}>{item}</li>
+                                    ))}
+                                </ul>
                             </div>
-                            <h2 className="text-xl font-bold text-dark-green">{t.about.missionTitle}</h2>
-                            <ul className="mt-2 space-y-2 text-sm leading-relaxed text-grey list-disc pl-4">
-                                {t.about.missionItems.map((item) => (
-                                    <li key={item}>{item}</li>
-                                ))}
-                            </ul>
-                        </Card>
+                            <Building2
+                                className="pointer-events-none absolute -right-3 -bottom-3 h-28 w-28 text-[#173F35] opacity-15"
+                                strokeWidth={1.5}
+                                aria-hidden="true"
+                            />
+                        </div>
                     </Reveal>
                 </div>
             </section>
 
-            <section className="border-b border-grey-border bg-white py-16">
+            <section className="py-8 lg:py-10">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <SectionHeader
-                        eyebrow={t.about.pillarsEyebrow}
-                        title={t.about.pillarsTitle}
-                        subtitle={t.about.pillarsSubtitle}
-                    />
-                    <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                        {t.home.pillars.map((pillar, idx) => {
-                            const Icon = pillarIcons[idx % pillarIcons.length];
-                            return (
-                                <Card key={pillar.name} className="p-6">
-                                    <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-dark-green text-white">
-                                        <Icon className="h-5 w-5" />
-                                    </div>
-                                    <h3 className="text-lg font-bold text-dark-green">{pillar.name}</h3>
-                                    <p className="mt-2 text-sm leading-relaxed text-grey">{pillar.desc}</p>
-                                </Card>
-                            );
-                        })}
-                    </div>
+                    <Reveal>
+                        <SectionHeader
+                            eyebrow={t.about.pillarsEyebrow}
+                            title={t.about.pillarsTitle}
+                            subtitle={t.about.pillarsSubtitle}
+                        />
+                        <PillarsGrid />
+                    </Reveal>
                 </div>
             </section>
 
-            <section className="bg-ivory py-16">
-                <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 md:grid-cols-3 lg:px-8">
-                    <Card className="p-6">
-                        <h3 className="text-base font-bold text-dark-green">{t.about.managementTitle}</h3>
-                        <p className="mt-2 text-sm text-grey">{t.about.managementDesc}</p>
-                    </Card>
-                    <Card className="p-6">
-                        <h3 className="text-base font-bold text-dark-green">{t.about.facilitiesTitle}</h3>
-                        <p className="mt-2 text-sm text-grey">{t.about.facilitiesDesc}</p>
-                    </Card>
-                    <Card className="p-6">
-                        <h3 className="text-base font-bold text-dark-green">{t.about.futureTitle}</h3>
-                        <p className="mt-2 text-sm text-grey">{t.about.futureDesc}</p>
-                    </Card>
+            <section className="py-8 lg:py-10">
+                <div className="mx-auto grid max-w-7xl gap-4 px-4 sm:px-6 md:grid-cols-3 lg:px-8">
+                    <Reveal>
+                        <div className="relative flex h-full min-h-[225px] flex-col justify-between overflow-hidden rounded-2xl bg-[#215447] p-6">
+                            <div className="relative z-10 max-w-[90%] space-y-3">
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white">
+                                    <span className="h-1.5 w-1.5 rounded-full bg-[#A8C5AE]" />
+                                    <span>{locale === 'id' ? 'Kepengurusan' : 'Management'}</span>
+                                </span>
+                                <h3 className="text-xl font-bold tracking-tight text-white">
+                                    {t.about.managementTitle}
+                                </h3>
+                                <p className="text-sm leading-relaxed text-white/80">
+                                    {t.about.managementDesc}
+                                </p>
+                            </div>
+                            <Users
+                                className="pointer-events-none absolute -right-3 -bottom-3 h-28 w-28 text-white opacity-15"
+                                strokeWidth={1.5}
+                                aria-hidden="true"
+                            />
+                        </div>
+                    </Reveal>
+
+                    <Reveal delay={0.05}>
+                        <div className="relative flex h-full min-h-[225px] flex-col justify-between overflow-hidden rounded-2xl border border-[#CFC5AE] bg-[#EAE3D3] p-6">
+                            <div className="relative z-10 max-w-[90%] space-y-3">
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1 text-xs font-semibold text-[#173F35]">
+                                    <span className="h-1.5 w-1.5 rounded-full bg-[#C96F4A]" />
+                                    <span>{locale === 'id' ? 'Sarana & Ruang' : 'Facilities'}</span>
+                                </span>
+                                <h3 className="text-xl font-bold tracking-tight text-[#173F35]">
+                                    {t.about.facilitiesTitle}
+                                </h3>
+                                <p className="text-sm leading-relaxed text-[#173F35]/80">
+                                    {t.about.facilitiesDesc}
+                                </p>
+                            </div>
+                            <Building2
+                                className="pointer-events-none absolute -right-3 -bottom-3 h-28 w-28 text-[#173F35] opacity-15"
+                                strokeWidth={1.5}
+                                aria-hidden="true"
+                            />
+                        </div>
+                    </Reveal>
+
+                    <Reveal delay={0.1}>
+                        <div className="relative flex h-full min-h-[225px] flex-col justify-between overflow-hidden rounded-2xl bg-[#C96F4A] p-6">
+                            <div className="relative z-10 max-w-[90%] space-y-3">
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/18 px-3 py-1 text-xs font-semibold text-white">
+                                    <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                                    <span>{locale === 'id' ? 'Pengembangan' : 'Roadmap'}</span>
+                                </span>
+                                <h3 className="text-xl font-bold tracking-tight text-white">
+                                    {t.about.futureTitle}
+                                </h3>
+                                <p className="text-sm leading-relaxed text-white/85">
+                                    {t.about.futureDesc}
+                                </p>
+                            </div>
+                            <Sprout
+                                className="pointer-events-none absolute -right-3 -bottom-3 h-28 w-28 text-white opacity-15"
+                                strokeWidth={1.5}
+                                aria-hidden="true"
+                            />
+                        </div>
+                    </Reveal>
                 </div>
             </section>
         </PublicLayout>

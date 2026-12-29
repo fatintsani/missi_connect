@@ -1,15 +1,16 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Head, router } from '@inertiajs/react';
 import { Image as ImageIcon, Video } from 'lucide-react';
 import { PublicLayout } from '@/layouts/PublicLayout';
-import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { Modal } from '@/components/ui/Modal';
+import {
+    InteractiveImageBentoGallery,
+    type BentoGalleryItem,
+} from '@/components/ui/InteractiveImageBentoGallery';
 import { SectionHeader } from '@/components/ui/SectionHeader';
-import { ShowcaseCard } from '@/components/ui/ShowcaseCard';
 import { useI18n } from '@/i18n';
-import { cn, formatDate } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import type { GalleryItem } from '@/types';
 
 interface GalleryProps {
@@ -19,8 +20,27 @@ interface GalleryProps {
 }
 
 export default function Gallery({ items, filters, categories }: GalleryProps) {
-    const { locale, t } = useI18n();
-    const [activeItem, setActiveItem] = useState<GalleryItem | null>(null);
+    const { t } = useI18n();
+
+    const bentoSpans = [
+        'row-span-2 min-h-[29rem]',
+        'col-span-1',
+        'col-span-2',
+        'col-span-1',
+        'row-span-2 min-h-[29rem]',
+        'col-span-2',
+    ];
+
+    const bentoItems: BentoGalleryItem[] = items.map((item, idx) => ({
+        id: item.id,
+        title: item.title,
+        desc: item.caption || '',
+        url: item.media_url || item.thumbnail_url || '/images/main.jpeg',
+        category: item.category,
+        takenAt: item.taken_at,
+        mediaType: item.media_type,
+        span: bentoSpans[idx % bentoSpans.length],
+    }));
 
     const applyFilter = (category: string, type = filters.type) => {
         router.get(
@@ -37,7 +57,7 @@ export default function Gallery({ items, filters, categories }: GalleryProps) {
         <PublicLayout>
             <Head title={t.gallery.headTitle} />
 
-            <section className="border-b border-grey-border bg-white py-12">
+            <section className="pt-8 pb-6 lg:pt-10 lg:pb-8">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <SectionHeader
                         eyebrow={t.gallery.eyebrow}
@@ -105,9 +125,9 @@ export default function Gallery({ items, filters, categories }: GalleryProps) {
                 </div>
             </section>
 
-            <section className="bg-ivory py-14">
-                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    {items.length === 0 ? (
+            <section className="py-8 lg:py-10">
+                {items.length === 0 ? (
+                    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                         <EmptyState
                             icon={ImageIcon}
                             title={t.gallery.emptyTitle}
@@ -118,48 +138,13 @@ export default function Gallery({ items, filters, categories }: GalleryProps) {
                                 </Button>
                             }
                         />
-                    ) : (
-                        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-                            {items.map((item, idx) => (
-                                <ShowcaseCard
-                                    key={item.id}
-                                    onClick={() => setActiveItem(item)}
-                                    image={item.thumbnail_url || item.media_url}
-                                    imageAlt={item.title}
-                                    topPill={item.taken_at ? item.taken_at.slice(0, 4) : item.category}
-                                    title={item.title}
-                                    description={item.caption}
-                                    tags={[item.category, item.media_type]}
-                                    featured={idx % 3 === 1}
-                                    surfaceBg="ivory"
-                                />
-                            ))}
-                        </div>
-                    )}
-                </div>
-            </section>
-
-            <Modal
-                open={Boolean(activeItem)}
-                onClose={() => setActiveItem(null)}
-                title={activeItem?.title || t.gallery.title}
-                maxWidth="2xl"
-            >
-                {activeItem && (
-                    <div className="space-y-4">
-                        <img
-                            src={activeItem.media_url}
-                            alt={activeItem.title}
-                            className="max-h-[60vh] w-full rounded-xl object-cover"
-                        />
-                        <div className="flex items-center gap-2">
-                            <Badge variant="soft-green">{activeItem.category}</Badge>
-                            <span className="text-xs text-grey">{formatDate(activeItem.taken_at, locale)}</span>
-                        </div>
-                        {activeItem.caption && <p className="text-sm text-grey">{activeItem.caption}</p>}
+                    </div>
+                ) : (
+                    <div className="mx-auto max-w-7xl">
+                        <InteractiveImageBentoGallery imageItems={bentoItems} />
                     </div>
                 )}
-            </Modal>
+            </section>
         </PublicLayout>
     );
 }

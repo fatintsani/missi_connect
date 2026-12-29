@@ -36,6 +36,78 @@
         overflow-x: clip;
     }
 
+    html[data-font-size='lg'] {
+        font-size: 18px;
+    }
+
+    html[data-font-size='xl'] {
+        font-size: 20px;
+    }
+
+    html[data-theme='dark'] {
+        --color-ivory: #0B1915;
+        --color-ivory-dark: #152D26;
+        --color-dark-green: #F2EFE9;
+        --color-dark-green-900: #081310;
+        --color-dark-green-800: #122822;
+        --color-dark-green-700: #A8C5AE;
+        --color-grey: #B4C3BD;
+        --color-grey-border: #24463C;
+        --color-soft-green-tint: #17332B;
+        --color-soft-green-light: #204439;
+        --color-terracotta-tint: #2D1D17;
+    }
+
+    .footer-watermark {
+        -webkit-text-stroke: 1px rgba(23, 63, 53, 0.14);
+    }
+
+    html[data-theme='dark'] .footer-watermark {
+        -webkit-text-stroke: 1px rgba(255, 255, 255, 0.14);
+    }
+
+    .missi-ambient-canvas {
+        background-color: #F5F1E8;
+        background-image:
+            radial-gradient(ellipse 65% 42% at 12% 14%, rgba(168, 197, 174, 0.28), transparent 70%),
+            radial-gradient(ellipse 55% 38% at 88% 34%, rgba(201, 111, 74, 0.10), transparent 72%),
+            radial-gradient(ellipse 60% 40% at 18% 62%, rgba(168, 197, 174, 0.22), transparent 70%),
+            radial-gradient(ellipse 55% 36% at 82% 86%, rgba(201, 111, 74, 0.09), transparent 72%);
+    }
+
+    html[data-theme='dark'] .missi-ambient-canvas {
+        background-color: #0B1915;
+        background-image:
+            radial-gradient(ellipse 65% 42% at 12% 14%, rgba(33, 84, 71, 0.38), transparent 70%),
+            radial-gradient(ellipse 55% 38% at 88% 34%, rgba(201, 111, 74, 0.12), transparent 72%),
+            radial-gradient(ellipse 60% 40% at 18% 62%, rgba(23, 63, 53, 0.34), transparent 70%),
+            radial-gradient(ellipse 55% 36% at 82% 86%, rgba(201, 111, 74, 0.10), transparent 72%);
+    }
+
+    html[data-contrast='high'] {
+        --color-grey: #3D4542;
+        --color-grey-border: #173F35;
+    }
+
+    html[data-theme='dark'][data-contrast='high'] {
+        --color-grey: #E2EAE7;
+        --color-grey-border: #A8C5AE;
+    }
+
+    html[data-links='underline'] a {
+        text-decoration: underline !important;
+        text-underline-offset: 3px;
+    }
+
+    html[data-motion='reduced'] *,
+    html[data-motion='reduced'] *::before,
+    html[data-motion='reduced'] *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
     body {
         background-color: var(--color-ivory);
         color: var(--color-dark-green);
@@ -70,4 +142,91 @@
     ::-webkit-scrollbar-thumb:hover {
         background: #FF541F;
     }
+
+    body * {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    body *::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+html[data-theme='dark'] .bg-white {
+    background-color: #122822;
+}
+
+html[data-theme='dark'] .bg-white\/95 {
+    background-color: rgba(18, 40, 34, 0.95);
+}
+
+html[data-theme='dark'] .bg-white\/90 {
+    background-color: rgba(18, 40, 34, 0.9);
+}
+
+html[data-theme='dark'] .bg-white\/85 {
+    background-color: rgba(18, 40, 34, 0.85);
+}
+
+html[data-theme='dark'] .bg-white\/70 {
+    background-color: rgba(18, 40, 34, 0.7);
+}
+
+html[data-theme='dark'] .hover\:bg-white:hover {
+    background-color: #17332B;
+}
+
+html[data-theme='dark'] .bg-dark-green {
+    background-color: #173F35;
+}
+
+html[data-theme='dark'] .bg-dark-green\/85 {
+    background-color: rgba(23, 63, 53, 0.85);
+}
+
+html[data-theme='dark'] .bg-dark-green\/95 {
+    background-color: rgba(23, 63, 53, 0.95);
+}
+
+html[data-theme='dark'] .border-dark-green {
+    border-color: #2A5C4E;
+}
+
+html[data-theme='dark'] .bg-dark-green .text-ivory {
+    color: #F5F1E8;
+}
+
+html[data-theme='dark'] .bg-dark-green .text-ivory\/80 {
+    color: rgba(245, 241, 232, 0.8);
+}
+
+html[data-theme='dark'] .bg-dark-green .text-ivory\/75 {
+    color: rgba(245, 241, 232, 0.75);
+}
+
+.missi-rich-editor ul {
+    list-style-type: disc;
+    padding-left: 1.25rem;
+    margin: 0.35rem 0;
+}
+
+.missi-rich-editor ol {
+    list-style-type: decimal;
+    padding-left: 1.25rem;
+    margin: 0.35rem 0;
+}
+
+.missi-rich-editor blockquote {
+    border-left: 3px solid var(--color-terracotta);
+    padding-left: 0.75rem;
+    margin: 0.5rem 0;
+    color: var(--color-grey);
+    font-style: italic;
+}
+
+.missi-rich-editor a {
+    color: var(--color-terracotta);
+    text-decoration: underline;
+    text-underline-offset: 2px;
 }

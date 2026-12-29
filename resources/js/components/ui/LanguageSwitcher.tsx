@@ -9,7 +9,7 @@ interface LanguageSwitcherProps {
 
 function IndonesiaFlag() {
     return (
-        <svg viewBox="0 0 24 16" className="h-4 w-6 rounded-[3px]" aria-hidden="true">
+        <svg viewBox="0 0 24 16" className="h-4 w-6 rounded-[3px] ring-1 ring-black/15" aria-hidden="true">
             <rect width="24" height="8" fill="#DC2626" />
             <rect y="8" width="24" height="8" fill="#FFFFFF" />
         </svg>
@@ -18,7 +18,7 @@ function IndonesiaFlag() {
 
 function UnitedKingdomFlag() {
     return (
-        <svg viewBox="0 0 24 16" className="h-4 w-6 rounded-[3px]" aria-hidden="true">
+        <svg viewBox="0 0 24 16" className="h-4 w-6 rounded-[3px] ring-1 ring-black/15" aria-hidden="true">
             <rect width="24" height="16" fill="#012169" />
             <path d="M0 0L24 16M24 0L0 16" stroke="#FFFFFF" strokeWidth="3" />
             <path d="M0 0L24 16M24 0L0 16" stroke="#C8102E" strokeWidth="1.5" />

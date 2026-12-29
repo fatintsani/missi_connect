@@ -40,8 +40,10 @@ class HandleInertiaRequests extends Middleware
                 'user' => $user ? [
                     'id' => $user->id,
                     'name' => $user->name,
+                    'username' => $user->username,
                     'email' => $user->email,
                     'roles' => $user->roles()->pluck('slug')->all(),
+                    'passkeys' => $user->passkeys()->select('id', 'name', 'last_used_at')->get(),
                 ] : null,
             ],
             'flash' => [

@@ -1,20 +1,24 @@
-import React from 'react';
-import { Head, Link } from '@inertiajs/react';
+import React, { useState } from 'react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     CalendarDays,
     Compass,
     FileEdit,
     HeartHandshake,
     Image as ImageIcon,
+    KeyRound,
     Mail,
     Settings,
+    Trash2,
 } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useI18n } from '@/i18n';
+import { isPasskeySupported, registerPasskey } from '@/lib/passkey';
 import { formatCurrencyIDR, formatDate } from '@/lib/utils';
+import type { SharedProps } from '@/types';
 
 interface OverviewProps {
     stats: {
@@ -46,6 +50,33 @@ interface OverviewProps {
 
 export default function Overview({ stats, recentLogs, recentMessages }: OverviewProps) {
     const { locale, t } = useI18n();
+    const { auth } = usePage<SharedProps>().props;
+    const [passkeyBusy, setPasskeyBusy] = useState(false);
+    const [passkeyNotice, setPasskeyNotice] = useState<string | null>(null);
+
+    const handleRegisterPasskey = async () => {
+        setPasskeyNotice(null);
+        setPasskeyBusy(true);
+        try {
+            await registerPasskey();
+            setPasskeyNotice(locale === 'id' ? 'Passkey berhasil ditambahkan.' : 'Passkey added.');
+            router.reload({ only: ['auth'] });
+        } catch (err) {
+            setPasskeyNotice(err instanceof Error ? err.message : 'Failed.');
+        } finally {
+            setPasskeyBusy(false);
+        }
+    };
+
+    const handleDeletePasskey = async (id: number) => {
+        const match = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
+        const token = match ? decodeURIComponent(match[1]) : '';
+        await fetch(`/passkeys/${id}`, {
+            method: 'DELETE',
+            headers: { 'X-XSRF-TOKEN': token, Accept: 'application/json' },
+        });
+        router.reload({ only: ['auth'] });
+    };
 
     const cards = [
         { label: t.admin.statPublishedPrograms, value: `${stats.publishedPrograms} / ${stats.totalPrograms}`, icon: Compass, href: '/admin/programs' },
@@ -147,6 +178,47 @@ export default function Overview({ stats, recentLogs, recentMessages }: Overview
                         </div>
                     </Card>
                 </div>
+
+                {isPasskeySupported() && (
+                    <Card className="p-6 space-y-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 className="text-base font-bold text-dark-green">
+                                    {locale === 'id' ? 'Keamanan Passkey' : 'Passkey Security'}
+                                </h3>
+                                <p className="text-xs text-grey">
+                                    {locale === 'id'
+                                        ? 'Daftarkan perangkat ini untuk masuk tanpa kata sandi.'
+                                        : 'Register this device to sign in without a password.'}
+                                </p>
+                            </div>
+                            <Button variant="outline" size="sm" loading={passkeyBusy} onClick={handleRegisterPasskey}>
+                                <KeyRound className="h-4 w-4 text-terracotta" />
+                                <span>{locale === 'id' ? 'Daftarkan Passkey' : 'Register Passkey'}</span>
+                            </Button>
+                        </div>
+
+                        {passkeyNotice && <p className="text-xs font-medium text-dark-green">{passkeyNotice}</p>}
+
+                        {(auth.user?.passkeys?.length ?? 0) > 0 && (
+                            <div className="divide-y divide-grey-border rounded-lg border border-grey-border">
+                                {auth.user?.passkeys?.map((pk) => (
+                                    <div key={pk.id} className="flex items-center justify-between px-4 py-2.5 text-sm">
+                                        <span className="font-medium text-dark-green">{pk.name}</span>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleDeletePasskey(pk.id)}
+                                            className="text-grey hover:text-red-700 cursor-pointer"
+                                            aria-label="Remove passkey"
+                                        >
+                                            <Trash2 className="h-4 w-4" />
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </Card>
+                )}
             </div>
         </AdminLayout>
     );

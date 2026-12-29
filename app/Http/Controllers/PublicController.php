@@ -12,6 +12,7 @@ use App\Models\Page;
 use App\Models\PrayerSchedule;
 use App\Models\Program;
 use App\Models\Setting;
+use App\Services\PrayerScheduleService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -19,7 +20,7 @@ use Inertia\Response;
 
 class PublicController extends Controller
 {
-    public function home(): Response
+    public function home(PrayerScheduleService $prayerService): Response
     {
         $sections = HomepageSection::query()
             ->where('is_enabled', true)
@@ -33,10 +34,13 @@ class PublicController extends Controller
             ->pluck('key')
             ->all();
 
+        $prayerData = $prayerService->getTodaySchedule();
+
         return Inertia::render('Public/Home', [
             'sections' => $sections,
             'orderedSectionKeys' => $orderedKeys,
-            'prayers' => PrayerSchedule::query()->where('is_active', true)->orderBy('sort_order')->get(),
+            'prayers' => $prayerData['prayers'],
+            'prayerMeta' => $prayerData['meta'],
             'featuredPrograms' => Program::query()->published()->where('is_featured', true)->latest('published_at')->take(4)->get(),
             'upcomingEvents' => Event::query()->published()->where('starts_at', '>=', now()->subDay())->orderBy('starts_at')->take(3)->get(),
             'featuredCampaigns' => Campaign::query()->active()->where('is_featured', true)->latest()->take(3)->get(),

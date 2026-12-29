@@ -1,8 +1,14 @@
 export interface User {
     id: number;
     name: string;
+    username: string | null;
     email: string;
     roles: string[];
+    passkeys?: {
+        id: number;
+        name: string;
+        last_used_at: string | null;
+    }[];
 }
 
 export interface SiteSettings {

@@ -1,15 +1,14 @@
 import React, { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
-import { CalendarDays, Compass, MapPin, Search } from 'lucide-react';
+import { Compass, Search } from 'lucide-react';
 import { PublicLayout } from '@/layouts/PublicLayout';
-import { Badge } from '@/components/ui/Badge';
+import { AgendaList } from '@/components/ui/AgendaList';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { ShowcaseCard } from '@/components/ui/ShowcaseCard';
 import { useI18n } from '@/i18n';
-import { cn, formatDate } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import type { MosqueEvent, Program } from '@/types';
 
 interface ProgramsProps {
@@ -20,7 +19,7 @@ interface ProgramsProps {
 }
 
 export default function Programs({ programs, events, filters, categories }: ProgramsProps) {
-    const { locale, t } = useI18n();
+    const { t } = useI18n();
     const [search, setSearch] = useState(filters.search || '');
 
     const applyFilter = (category: string, searchQuery = search) => {
@@ -43,7 +42,7 @@ export default function Programs({ programs, events, filters, categories }: Prog
         <PublicLayout>
             <Head title={t.programs.headTitle} />
 
-            <section className="border-b border-grey-border bg-white py-12">
+            <section className="pt-8 pb-6 lg:pt-10 lg:pb-8">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <SectionHeader
                         eyebrow={t.programs.eyebrow}
@@ -84,16 +83,16 @@ export default function Programs({ programs, events, filters, categories }: Prog
 
                         <form onSubmit={handleSearchSubmit} className="flex w-full gap-2 lg:w-auto">
                             <div className="relative flex-1 lg:w-64">
-                                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-grey" />
+                                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-grey" />
                                 <input
                                     type="search"
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     placeholder={t.programs.searchPlaceholder}
-                                    className="h-10 w-full rounded-lg border border-grey-border bg-white pl-9 pr-3 text-sm text-dark-green focus:border-dark-green focus:outline-none"
+                                    className="h-10 w-full rounded-full border border-grey-border bg-white pl-10 pr-4 text-sm text-dark-green focus:border-dark-green focus:outline-none"
                                 />
                             </div>
-                            <Button type="submit" variant="outline" size="md" className="shrink-0">
+                            <Button type="submit" variant="outline" size="md" className="shrink-0 rounded-full px-5">
                                 {t.programs.searchBtn}
                             </Button>
                         </form>
@@ -101,7 +100,7 @@ export default function Programs({ programs, events, filters, categories }: Prog
                 </div>
             </section>
 
-            <section className="border-b border-grey-border bg-ivory py-14">
+            <section className="py-8 lg:py-10">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     {programs.length === 0 ? (
                         <EmptyState
@@ -138,35 +137,15 @@ export default function Programs({ programs, events, filters, categories }: Prog
                 </div>
             </section>
 
-            <section className="bg-white py-14">
+            <section className="py-8 lg:py-10">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <SectionHeader
                         eyebrow={t.programs.eventsEyebrow}
                         title={t.programs.eventsTitle}
                         subtitle={t.programs.eventsSubtitle}
                     />
-                    <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                        {events.map((ev) => (
-                            <Card key={ev.id} className="p-5">
-                                <Badge variant="terracotta" className="capitalize">
-                                    {ev.category}
-                                </Badge>
-                                <h3 className="mt-3 text-base font-bold text-dark-green">{ev.title}</h3>
-                                {ev.description && <p className="mt-1.5 text-xs text-grey">{ev.description}</p>}
-                                <div className="mt-4 space-y-1.5 border-t border-grey-border pt-3 text-xs text-grey">
-                                    <p className="flex items-center gap-1.5">
-                                        <CalendarDays className="h-3.5 w-3.5 text-dark-green" />
-                                        <span>{formatDate(ev.starts_at, locale)}</span>
-                                    </p>
-                                    {ev.location && (
-                                        <p className="flex items-center gap-1.5">
-                                            <MapPin className="h-3.5 w-3.5 text-dark-green" />
-                                            <span>{ev.location}</span>
-                                        </p>
-                                    )}
-                                </div>
-                            </Card>
-                        ))}
+                    <div className="mt-8">
+                        <AgendaList events={events} />
                     </div>
                 </div>
             </section>

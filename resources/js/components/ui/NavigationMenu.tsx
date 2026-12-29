@@ -180,27 +180,27 @@ export function DesktopNavigationMenu({ currentUrl }: { currentUrl: string }) {
                                 {
                                     title: t.nav.catWorship,
                                     desc: t.nav.catWorshipDesc,
-                                    href: '/programs?category=Worship+and+Islamic+Activities',
+                                    href: '/programs/kajian-rutin-majelis-ilmu',
                                 },
                                 {
                                     title: t.nav.catEducation,
                                     desc: t.nav.catEducationDesc,
-                                    href: '/programs?category=Education',
+                                    href: '/programs/tpq-missi-islam-generasi-qurani',
                                 },
                                 {
                                     title: t.nav.catSocial,
                                     desc: t.nav.catSocialDesc,
-                                    href: '/programs?category=Social+and+Humanity',
+                                    href: '/programs/jumat-berbagi-dapur-peduli',
                                 },
                                 {
                                     title: t.nav.catYouth,
                                     desc: t.nav.catYouthDesc,
-                                    href: '/programs?category=Youth+and+Community',
+                                    href: '/programs/missi-youth-circle',
                                 },
                                 {
                                     title: t.nav.catEmpowerment,
                                     desc: t.nav.catEmpowermentDesc,
-                                    href: '/programs?category=Empowerment',
+                                    href: '/programs/klinik-usaha-pemberdayaan-jamaah',
                                 },
                                 {
                                     title: t.nav.allPrograms,

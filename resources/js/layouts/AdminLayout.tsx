@@ -23,6 +23,7 @@ import {
     Wallet,
     X,
 } from 'lucide-react';
+import { AccessibilityWidget } from '@/components/ui/AccessibilityWidget';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -61,7 +62,7 @@ export function AdminLayout({ title, children }: { title: string; children: Reac
     };
 
     const SidebarContent = () => (
-        <div className="flex h-full flex-col bg-dark-green text-ivory">
+        <div className="flex h-full flex-col bg-[#173F35] text-white">
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
                 <Link href="/admin" className="flex items-center gap-2.5">
                     <img
@@ -199,6 +200,7 @@ export function AdminLayout({ title, children }: { title: string; children: Reac
                         {children}
                     </main>
                 </div>
+                <AccessibilityWidget />
             </div>
         </MotionConfig>
     );

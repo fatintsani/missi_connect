@@ -8,6 +8,8 @@ use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class MissiConnectPhaseOneTest extends TestCase
@@ -84,7 +86,14 @@ class MissiConnectPhaseOneTest extends TestCase
         $admin = User::query()->where('email', 'admin@missiconnect.id')->firstOrFail();
 
         $this->post('/login', [
-            'email' => 'admin@missiconnect.id',
+            'login' => 'admin@missiconnect.id',
+            'password' => 'MissiConnect2026!',
+        ])->assertRedirect('/admin');
+
+        $this->post('/logout');
+
+        $this->post('/login', [
+            'login' => 'admin',
             'password' => 'MissiConnect2026!',
         ])->assertRedirect('/admin');
 
@@ -161,5 +170,131 @@ class MissiConnectPhaseOneTest extends TestCase
         ])->assertSessionHasErrors([
             'name' => 'Nama lengkap belum diisi.',
         ]);
+    }
+
+    public function test_homepage_uses_live_majalengka_prayer_api_and_falls_back_cleanly(): void
+    {
+        Cache::flush();
+
+        Http::fake([
+            'https://api.myquran.com/v2/sholat/jadwal/1212/*' => Http::response([
+                'status' => true,
+                'data' => [
+                    'id' => '1212',
+                    'lokasi' => 'KAB. MAJALENGKA',
+                    'jadwal' => [
+                        'tanggal' => 'Selasa, 29/12/2026',
+                        'subuh' => '04:11',
+                        'dzuhur' => '11:52',
+                        'ashar' => '15:19',
+                        'maghrib' => '18:07',
+                        'isya' => '19:23',
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('04:11', false)
+            ->assertSee('04:21', false)
+            ->assertSee('18:15', false);
+    }
+
+    public function test_user_can_register_with_username_and_authenticate_with_passkey(): void
+    {
+        $this->get('/register')->assertStatus(200);
+
+        $this->post('/register', [
+            'name' => 'Ahmad Santri',
+            'username' => 'ahmad_santri',
+            'email' => 'ahmad.santri@example.com',
+            'password' => 'SecretPass123!',
+            'password_confirmation' => 'SecretPass123!',
+        ])->assertRedirect('/');
+
+        $user = User::query()->where('username', 'ahmad_santri')->firstOrFail();
+
+        // Generate an ECDSA P-256 keypair to simulate a real WebAuthn authenticator
+        $sslConfig = [
+            'curve_name' => 'prime256v1',
+            'private_key_type' => OPENSSL_KEYTYPE_EC,
+        ];
+        $cnfCandidates = [
+            dirname(PHP_BINARY).'/extras/ssl/openssl.cnf',
+            'C:/laragon/bin/php/php-8.4.12-nts-Win32-vs17-x64/extras/ssl/openssl.cnf',
+        ];
+        foreach ($cnfCandidates as $cnf) {
+            if (is_file($cnf)) {
+                $sslConfig['config'] = $cnf;
+                break;
+            }
+        }
+        $keyPair = openssl_pkey_new($sslConfig);
+        $this->assertNotFalse($keyPair);
+        $details = openssl_pkey_get_details($keyPair);
+        $pem = $details['key'];
+        $der = base64_decode(str_replace(
+            ['-----BEGIN PUBLIC KEY-----', '-----END PUBLIC KEY-----', "\r", "\n"],
+            '',
+            $pem
+        ));
+
+        $b64u = fn (string $raw) => rtrim(strtr(base64_encode($raw), '+/', '-_'), '=');
+
+        $regOptions = $this->actingAs($user)
+            ->postJson('/passkeys/register/options')
+            ->assertStatus(200)
+            ->json();
+
+        $createClientData = $b64u(json_encode([
+            'type' => 'webauthn.create',
+            'challenge' => $regOptions['challenge'],
+            'origin' => 'http://localhost',
+        ]));
+
+        $this->actingAs($user)
+            ->postJson('/passkeys/register', [
+                'id' => 'cred-test-001',
+                'name' => 'Test Device',
+                'clientDataJSON' => $createClientData,
+                'publicKey' => $b64u($der),
+            ])
+            ->assertStatus(200);
+
+        $this->post('/logout');
+
+        $loginOptions = $this->postJson('/passkeys/login/options', ['login' => 'ahmad_santri'])
+            ->assertStatus(200)
+            ->json();
+
+        $getClientDataRaw = json_encode([
+            'type' => 'webauthn.get',
+            'challenge' => $loginOptions['challenge'],
+            'origin' => 'http://localhost',
+        ]);
+        $authDataRaw = random_bytes(37);
+        $signedPayload = $authDataRaw.hash('sha256', $getClientDataRaw, true);
+        openssl_sign($signedPayload, $signatureRaw, $keyPair, OPENSSL_ALGO_SHA256);
+
+        $this->postJson('/passkeys/login', [
+            'id' => 'cred-test-001',
+            'clientDataJSON' => $b64u($getClientDataRaw),
+            'authenticatorData' => $b64u($authDataRaw),
+            'signature' => $b64u($signatureRaw),
+        ])->assertStatus(200)->assertJson(['redirect' => '/']);
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_forgot_password_and_google_oauth_routes_work(): void
+    {
+        $this->get('/forgot-password')->assertStatus(200);
+
+        $this->post('/forgot-password', [
+            'email' => 'admin@missiconnect.id',
+        ])->assertRedirect();
+
+        $this->get('/auth/google')->assertRedirect('/login');
     }
 }

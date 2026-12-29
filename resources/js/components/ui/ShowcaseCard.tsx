@@ -48,7 +48,7 @@ export function ShowcaseCard({
                 </div>
 
                 {topPill && (
-                    <span className="absolute top-3 left-1/2 -translate-x-1/2 rounded-full bg-dark-green/85 px-3 py-1 text-[11px] font-semibold tracking-wide text-white backdrop-blur-xs">
+                    <span className="absolute top-3 left-1/2 -translate-x-1/2 rounded-full bg-[#173F35]/90 px-3 py-1 text-[11px] font-semibold tracking-wide text-white backdrop-blur-xs">
                         {topPill}
                     </span>
                 )}
@@ -65,7 +65,7 @@ export function ShowcaseCard({
                             'flex h-11 w-11 items-center justify-center rounded-full transition-all duration-200 group-hover:scale-105',
                             featured
                                 ? 'bg-terracotta text-white'
-                                : 'bg-dark-green text-white group-hover:bg-terracotta',
+                                : 'bg-[#173F35] text-white group-hover:bg-terracotta',
                         )}
                     >
                         <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

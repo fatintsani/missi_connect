@@ -3,25 +3,28 @@ import { Head, Link } from '@inertiajs/react';
 import {
     ArrowRight,
     BookOpen,
-    CalendarDays,
-    Clock,
     Compass,
     HeartHandshake,
     Info,
     MapPin,
     MoonStar,
-    Sprout,
-    Users,
 } from 'lucide-react';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { Reveal } from '@/components/motion/Reveal';
 import { Badge } from '@/components/ui/Badge';
+import { AgendaList } from '@/components/ui/AgendaList';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import { CampaignCard } from '@/components/ui/CampaignCard';
+import { FaqSection } from '@/components/ui/FaqSection';
+import { useImagePreview } from '@/components/ui/ImagePreview';
+import {
+    InteractiveImageBentoGallery,
+    type BentoGalleryItem,
+} from '@/components/ui/InteractiveImageBentoGallery';
+import { PillarsGrid } from '@/components/ui/PillarsGrid';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { ShowcaseCard } from '@/components/ui/ShowcaseCard';
 import { useI18n } from '@/i18n';
-import { formatCurrencyIDR, formatDate } from '@/lib/utils';
 import type {
     Campaign,
     GalleryItem,
@@ -35,6 +38,11 @@ interface HomeProps {
     sections: Record<string, HomepageSection>;
     orderedSectionKeys: string[];
     prayers: PrayerSchedule[];
+    prayerMeta?: {
+        source: 'api' | 'fallback';
+        location: string;
+        date_label: string;
+    };
     featuredPrograms: Program[];
     upcomingEvents: MosqueEvent[];
     featuredCampaigns: Campaign[];
@@ -42,19 +50,18 @@ interface HomeProps {
     demoNotice?: string | null;
 }
 
-const pillarIcons = [MoonStar, BookOpen, HeartHandshake, Users, Sprout];
-
 export default function Home({
     sections,
     orderedSectionKeys,
     prayers,
+    prayerMeta,
     featuredPrograms,
     upcomingEvents,
     featuredCampaigns,
     latestGalleries,
-    demoNotice,
 }: HomeProps) {
     const { locale, t } = useI18n();
+    const { openPreview } = useImagePreview();
     const renderSection = (key: string) => {
         const sec = sections[key];
         if (!sec) return null;
@@ -71,7 +78,7 @@ export default function Home({
                 return (
                     <section
                         key={key}
-                        className="relative flex min-h-dvh items-center justify-center overflow-hidden rounded-b-3xl bg-dark-green-900 sm:rounded-b-[2.5rem]"
+                        className="relative flex min-h-dvh items-center justify-center overflow-hidden rounded-b-3xl bg-dark-green-900 pt-[76px] sm:rounded-b-[2.5rem]"
                     >
                         {/* Full-bleed atmospheric background photograph */}
                         <img
@@ -82,7 +89,7 @@ export default function Home({
                         {/* Dark editorial vignette for crisp text legibility */}
                         <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/55 to-black/80" />
 
-                        <div className="relative z-10 mx-auto w-full max-w-4xl px-4 py-24 text-center sm:px-6 sm:py-28 lg:px-8">
+                        <div className="relative z-10 mx-auto w-full max-w-4xl px-4 py-12 text-center sm:px-6 lg:px-8">
                             <div className="mx-auto space-y-5">
                                 <h1 className="text-3xl font-bold tracking-tight text-white sm:text-5xl md:text-6xl lg:text-[4.25rem] lg:leading-[1.06]">
                                     {t.home.heroHeadline}
@@ -112,114 +119,196 @@ export default function Home({
                 );
             }
 
-            case 'prayer_info':
+            case 'prayer_info': {
+                const prayerStyles = [
+                    { bg: 'bg-[#173F35]', title: 'text-white', sub: 'text-white/75' },
+                    { bg: 'bg-[#A8C5AE]', title: 'text-[#173F35]', sub: 'text-[#173F35]/80' },
+                    { bg: 'bg-[#C96F4A]', title: 'text-white', sub: 'text-white/80' },
+                    { bg: 'bg-[#215447]', title: 'text-white', sub: 'text-white/75' },
+                    { bg: 'bg-[#EAE3D3] border border-[#CFC5AE]', title: 'text-[#173F35]', sub: 'text-[#173F35]/75' },
+                ];
+
                 return (
-                    <section key={key} className="border-b border-grey-border bg-white py-14">
+                    <section key={key} className="py-8 lg:py-10">
                         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                             <Reveal>
                                 <SectionHeader
                                     eyebrow={t.home.prayerEyebrow}
                                     title={locale === 'en' ? t.home.prayerTitle : sec.title}
-                                    subtitle={locale === 'en' ? t.home.prayerSubtitle : sec.subtitle}
-                                    action={
-                                        sec.cta_href && (
-                                            <Button href={sec.cta_href} variant="outline" size="sm">
-                                                <span>{t.home.viewAllEvents}</span>
-                                                <ArrowRight className="h-3.5 w-3.5" />
-                                            </Button>
-                                        )
+                                    subtitle={
+                                        prayerMeta
+                                            ? `${prayerMeta.location} · ${prayerMeta.date_label}`
+                                            : (locale === 'en' ? t.home.prayerSubtitle : sec.subtitle)
                                     }
                                 />
 
-                                <div className="mt-8 grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-                                    {prayers.map((prayer) => (
-                                        <div
-                                            key={prayer.id}
-                                            className="rounded-xl border border-grey-border bg-ivory/60 p-4 transition-colors hover:border-dark-green/40"
-                                        >
-                                            <div className="flex items-center justify-between">
-                                                <span className="text-sm font-semibold text-dark-green">{prayer.prayer_name}</span>
-                                                <Clock className="h-4 w-4 text-terracotta" aria-hidden="true" />
-                                            </div>
-                                            <p className="mt-2 text-2xl font-bold tracking-tight text-dark-green">
-                                                {prayer.adhan_time}
-                                            </p>
-                                            <p className="mt-1 text-xs text-grey">
-                                                {t.home.iqamah} {prayer.iqamah_time || '-'}
-                                            </p>
-                                            {prayer.notes && (
-                                                <p className="mt-2 border-t border-grey-border/60 pt-2 text-[11px] text-grey">
-                                                    {prayer.notes}
+                                <div className="mt-8 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+                                    {prayers.map((prayer, idx) => {
+                                        const st = prayerStyles[idx % prayerStyles.length];
+                                        return (
+                                            <div
+                                                key={prayer.id}
+                                                className={`flex flex-col justify-between rounded-2xl p-5 transition-transform duration-200 hover:-translate-y-0.5 ${st.bg}`}
+                                            >
+                                                <p className={`text-sm font-semibold ${st.title}`}>
+                                                    {prayer.prayer_name}
                                                 </p>
-                                            )}
-                                        </div>
-                                    ))}
+
+                                                <div className="mt-4">
+                                                    <p className={`text-3xl font-bold tracking-tight ${st.title}`}>
+                                                        {prayer.adhan_time}
+                                                    </p>
+                                                    <p className={`mt-1 text-xs font-medium ${st.sub}`}>
+                                                        {t.home.iqamah} {prayer.iqamah_time || '-'}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
                                 </div>
 
-                                {demoNotice && (
-                                    <p className="mt-4 inline-flex items-center gap-1.5 text-xs text-grey">
-                                        <Info className="h-3.5 w-3.5 text-terracotta" />
-                                        <span>{demoNotice}</span>
-                                    </p>
-                                )}
+                                <p className="mt-4 inline-flex items-center gap-1.5 text-xs text-grey">
+                                    <Info className="h-3.5 w-3.5 text-terracotta" />
+                                    <span>
+                                        {prayerMeta?.source === 'api'
+                                            ? t.home.prayerSourceApi
+                                            : t.home.prayerSourceFallback}
+                                    </span>
+                                </p>
                             </Reveal>
                         </div>
                     </section>
                 );
+            }
 
             case 'about_missi': {
                 const content = sec.content as {
                     description?: string;
-                    history_highlight?: string;
                     image?: string;
                 };
+                const highlights =
+                    locale === 'id'
+                        ? [
+                              {
+                                  icon: MoonStar,
+                                  title: 'Ibadah yang Khusyuk & Terbuka',
+                                  desc: 'Ruang shalat utama berarsitektur terbuka yang nyaman bagi keluarga, pelajar, dan musafir.',
+                              },
+                              {
+                                  icon: BookOpen,
+                                  title: 'Pendidikan Al-Qur\'an Terstruktur',
+                                  desc: 'Kelas TPQ sore untuk anak dan pembinaan tahsin rutin bagi jamaah dewasa.',
+                              },
+                              {
+                                  icon: HeartHandshake,
+                                  title: 'Gotong Royong & Aksi Sosial',
+                                  desc: 'Digerakkan oleh kepedulian jamaah melalui program Jum\'at Berbagi dan pemberdayaan.',
+                              },
+                          ]
+                        : [
+                              {
+                                  icon: MoonStar,
+                                  title: 'Welcoming Space for Worship',
+                                  desc: 'An open-air prayer hall designed for families, students, and travelers in Majalengka.',
+                              },
+                              {
+                                  icon: BookOpen,
+                                  title: 'Structured Qur\'an Learning',
+                                  desc: 'Afternoon TPQ classes for children alongside regular adult study circles.',
+                              },
+                              {
+                                  icon: HeartHandshake,
+                                  title: 'Community Care & Mutual Support',
+                                  desc: 'Powered by congregational solidarity through weekly meals and neighborhood outreach.',
+                              },
+                          ];
+
                 return (
-                    <section key={key} className="border-b border-grey-border bg-ivory py-16 lg:py-20">
-                        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-                            <div className="lg:col-span-5">
-                                <Reveal>
-                                    <div className="overflow-hidden rounded-2xl border border-grey-border bg-white p-2">
-                                        <img
-                                            src={content.image || '/images/main.jpeg'}
-                                            alt="Arsitektur Masjid Missi Islam"
-                                            className="aspect-[4/3] w-full rounded-xl object-cover"
-                                        />
-                                    </div>
-                                </Reveal>
-                            </div>
-                            <div className="lg:col-span-7 space-y-5">
-                                <Reveal delay={0.05}>
-                                    <p className="text-xs font-semibold uppercase tracking-widest text-terracotta">
-                                        {t.home.aboutEyebrow}
-                                    </p>
-                                    <h2 className="mt-2 text-2xl font-bold tracking-tight text-dark-green sm:text-3xl">
-                                        {locale === 'en' ? t.about.title : sec.title}
+                    <section key={key} className="py-9 lg:py-12">
+                        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                            <Reveal>
+                                <div className="mx-auto max-w-2xl text-center space-y-3">
+                                    <h2 className="text-3xl font-bold tracking-tight text-dark-green sm:text-4xl">
+                                        {locale === 'en' ? t.about.title : 'Tentang Masjid Missi Islam'}
                                     </h2>
-                                    <p className="mt-3 text-sm leading-relaxed text-grey sm:text-base">
+                                    <p className="text-sm leading-relaxed text-grey sm:text-base">
                                         {locale === 'en' ? t.about.defaultContent : content.description}
                                     </p>
-                                    {locale === 'id' && content.history_highlight && (
-                                        <blockquote className="mt-4 border-l-2 border-terracotta pl-4 text-sm italic text-dark-green/90">
-                                            {content.history_highlight}
-                                        </blockquote>
-                                    )}
-                                    <div className="pt-4">
-                                        <Button href={sec.cta_href || '/about'} variant="outline">
-                                            <span>{t.home.aboutUsCta}</span>
-                                            <ArrowRight className="h-4 w-4" />
-                                        </Button>
+                                </div>
+
+                                <div className="mt-12 grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+                                    <div className="lg:col-span-6">
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                openPreview(
+                                                    content.image || '/images/main.jpeg',
+                                                    locale === 'en' ? t.about.title : 'Masjid Missi Islam Majalengka',
+                                                )
+                                            }
+                                            className="block w-full cursor-zoom-in overflow-hidden rounded-2xl"
+                                        >
+                                            <img
+                                                src={content.image || '/images/main.jpeg'}
+                                                alt="Arsitektur Masjid Missi Islam"
+                                                className="aspect-[4/3] w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
+                                            />
+                                        </button>
                                     </div>
-                                </Reveal>
-                            </div>
+
+                                    <div className="lg:col-span-6 space-y-6">
+                                        <div className="space-y-2">
+                                            <h3 className="text-2xl font-bold tracking-tight text-dark-green">
+                                                {locale === 'en'
+                                                    ? 'A Mosque Built for Worship, Learning, and Growth'
+                                                    : sec.title}
+                                            </h3>
+                                            <p className="text-sm leading-relaxed text-grey">
+                                                {locale === 'en'
+                                                    ? 'Built through community cooperation to serve families, students, and neighbors across Majalengka.'
+                                                    : 'Dibangun atas semangat gotong royong jamaah untuk menciptakan masjid yang inklusif bagi keluarga, pelajar, dan musafir.'}
+                                            </p>
+                                        </div>
+
+                                        <div className="space-y-4">
+                                            {highlights.map((item) => {
+                                                const HighlightIcon = item.icon;
+                                                return (
+                                                    <div key={item.title} className="flex items-start gap-3.5">
+                                                        <HighlightIcon
+                                                            className="mt-0.5 h-5 w-5 shrink-0 text-terracotta"
+                                                            aria-hidden="true"
+                                                        />
+                                                        <div>
+                                                            <h4 className="text-sm font-bold text-dark-green">
+                                                                {item.title}
+                                                            </h4>
+                                                            <p className="mt-0.5 text-xs leading-relaxed text-grey sm:text-sm">
+                                                                {item.desc}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+
+                                        <div className="pt-2">
+                                            <Button href={sec.cta_href || '/about'} variant="outline">
+                                                <span>{t.home.aboutUsCta}</span>
+                                                <ArrowRight className="h-4 w-4" />
+                                            </Button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </Reveal>
                         </div>
                     </section>
                 );
             }
 
             case 'ecosystem': {
-                const pillars = t.home.pillars;
                 return (
-                    <section key={key} className="border-b border-grey-border bg-white py-16 lg:py-20">
+                    <section key={key} className="py-8 lg:py-10">
                         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                             <Reveal>
                                 <SectionHeader
@@ -235,27 +324,7 @@ export default function Home({
                                     }
                                 />
 
-                                <div className="mt-10 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-                                    {pillars.map((pillar, index) => {
-                                        const Icon = pillarIcons[index % pillarIcons.length];
-                                        return (
-                                            <div
-                                                key={pillar.name}
-                                                className="flex flex-col justify-between rounded-xl border border-grey-border bg-ivory/45 p-5"
-                                            >
-                                                <div>
-                                                    <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-dark-green text-white">
-                                                        <Icon className="h-5 w-5" aria-hidden="true" />
-                                                    </div>
-                                                    <h3 className="text-base font-bold text-dark-green">{pillar.name}</h3>
-                                                    <p className="mt-2 text-xs leading-relaxed text-grey">
-                                                        {pillar.desc}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
+                                <PillarsGrid />
                             </Reveal>
                         </div>
                     </section>
@@ -264,7 +333,7 @@ export default function Home({
 
             case 'featured_programs':
                 return (
-                    <section key={key} className="border-b border-grey-border bg-ivory py-16 lg:py-20">
+                    <section key={key} className="py-8 lg:py-10">
                         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                             <Reveal>
                                 <SectionHeader
@@ -305,7 +374,7 @@ export default function Home({
 
             case 'upcoming_events':
                 return (
-                    <section key={key} className="border-b border-grey-border bg-white py-16">
+                    <section key={key} className="py-8 lg:py-10">
                         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                             <Reveal>
                                 <SectionHeader
@@ -319,43 +388,8 @@ export default function Home({
                                     }
                                 />
 
-                                <div className="mt-8 divide-y divide-grey-border rounded-xl border border-grey-border bg-ivory/40">
-                                    {upcomingEvents.map((ev) => (
-                                        <div
-                                            key={ev.id}
-                                            className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"
-                                        >
-                                            <div className="space-y-1.5">
-                                                <div className="flex flex-wrap items-center gap-2">
-                                                    <Badge variant="terracotta" className="capitalize">
-                                                        {ev.category}
-                                                    </Badge>
-                                                    <span className="inline-flex items-center gap-1 text-xs text-grey">
-                                                        <CalendarDays className="h-3.5 w-3.5" />
-                                                        {formatDate(ev.starts_at, locale)}
-                                                    </span>
-                                                    {ev.location && (
-                                                        <span className="inline-flex items-center gap-1 text-xs text-grey">
-                                                            <MapPin className="h-3.5 w-3.5" />
-                                                            {ev.location}
-                                                        </span>
-                                                    )}
-                                                </div>
-                                                <h3 className="text-base font-bold text-dark-green">{ev.title}</h3>
-                                                {ev.speaker && (
-                                                    <p className="text-xs font-medium text-grey">{t.home.speaker}: {ev.speaker}</p>
-                                                )}
-                                            </div>
-                                            <div className="flex items-center gap-3 shrink-0">
-                                                <Badge variant="outline" className="capitalize">
-                                                    {ev.registration_status === 'info_only' ? t.home.openForAll : ev.registration_status}
-                                                </Badge>
-                                                <Button href="/programs" variant="secondary" size="sm">
-                                                    <span>{t.home.eventDetail}</span>
-                                                </Button>
-                                            </div>
-                                        </div>
-                                    ))}
+                                <div className="mt-8">
+                                    <AgendaList events={upcomingEvents} />
                                 </div>
                             </Reveal>
                         </div>
@@ -364,7 +398,7 @@ export default function Home({
 
             case 'contribution':
                 return (
-                    <section key={key} className="border-b border-grey-border bg-ivory py-16 lg:py-20">
+                    <section key={key} className="py-8 lg:py-10">
                         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                             <Reveal>
                                 <SectionHeader
@@ -379,53 +413,37 @@ export default function Home({
                                 />
 
                                 <div className="mt-10 grid gap-6 md:grid-cols-3">
-                                    {featuredCampaigns.map((camp) => {
-                                        const pct =
-                                            camp.target_amount > 0
-                                                ? Math.min(100, Math.round((camp.verified_amount / camp.target_amount) * 100))
-                                                : 0;
-                                        return (
-                                            <Card key={camp.id} className="flex flex-col justify-between p-6">
-                                                <div>
-                                                    <Badge variant="terracotta">{camp.category}</Badge>
-                                                    <h3 className="mt-3 text-lg font-bold text-dark-green">{camp.title}</h3>
-                                                    <p className="mt-2 text-sm text-grey">{camp.summary}</p>
-                                                </div>
-
-                                                <div className="mt-6 space-y-2.5">
-                                                    <div className="h-2 w-full overflow-hidden rounded-full bg-ivory-dark">
-                                                        <div
-                                                            className="h-full rounded-full bg-dark-green transition-all"
-                                                            style={{ width: `${pct}%` }}
-                                                        />
-                                                    </div>
-                                                    <div className="flex items-center justify-between text-xs">
-                                                        <span className="font-semibold text-dark-green">
-                                                            {t.home.collected}: {formatCurrencyIDR(camp.verified_amount)}
-                                                        </span>
-                                                        <span className="text-grey">
-                                                            {t.home.target}: {formatCurrencyIDR(camp.target_amount)}
-                                                        </span>
-                                                    </div>
-                                                    <p className="text-[11px] text-grey">
-                                                        {t.home.verifiedNote}
-                                                    </p>
-                                                    <Button href="/contribute" variant="outline" size="sm" className="w-full mt-2">
-                                                        <span>{t.home.contributeBtn}</span>
-                                                    </Button>
-                                                </div>
-                                            </Card>
-                                        );
-                                    })}
+                                    {featuredCampaigns.map((camp) => (
+                                        <CampaignCard key={camp.id} campaign={camp} href="/contribute" />
+                                    ))}
                                 </div>
                             </Reveal>
                         </div>
                     </section>
                 );
 
-            case 'latest_activities':
+            case 'latest_activities': {
+                const bentoSpans = [
+                    'row-span-2 min-h-[29rem]',
+                    'col-span-2',
+                    'col-span-1',
+                    'row-span-2 min-h-[29rem]',
+                    'col-span-1',
+                    'col-span-2',
+                ];
+                const galleryBentoItems: BentoGalleryItem[] = latestGalleries.map((item, idx) => ({
+                    id: item.id,
+                    title: item.title,
+                    desc: item.caption || '',
+                    url: item.media_url || item.thumbnail_url || '/images/main.jpeg',
+                    category: item.category,
+                    takenAt: item.taken_at,
+                    mediaType: item.media_type,
+                    span: bentoSpans[idx % bentoSpans.length],
+                }));
+
                 return (
-                    <section key={key} className="border-b border-grey-border bg-white py-16">
+                    <section key={key} className="py-8 lg:py-10">
                         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                             <Reveal>
                                 <SectionHeader
@@ -439,38 +457,23 @@ export default function Home({
                                     }
                                 />
 
-                                <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-                                    {latestGalleries.map((item, idx) => (
-                                        <ShowcaseCard
-                                            key={item.id}
-                                            href="/gallery"
-                                            image={item.thumbnail_url || item.media_url}
-                                            imageAlt={item.title}
-                                            topPill={item.taken_at ? item.taken_at.slice(0, 4) : item.category}
-                                            title={item.title}
-                                            description={item.caption}
-                                            tags={[item.category, item.media_type]}
-                                            featured={idx === 1}
-                                            surfaceBg="white"
-                                        />
-                                    ))}
+                                <div className="-mx-4 mt-8 sm:-mx-6 lg:-mx-8">
+                                    <InteractiveImageBentoGallery imageItems={galleryBentoItems} />
                                 </div>
                             </Reveal>
                         </div>
                     </section>
                 );
+            }
 
             case 'join_community': {
                 const content = sec.content as { description?: string };
                 return (
-                    <section key={key} className="bg-ivory py-16">
+                    <section key={key} className="py-8 lg:py-10">
                         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                             <Reveal>
                                 <div className="flex flex-col justify-between gap-6 rounded-2xl border border-dark-green bg-dark-green p-8 text-ivory lg:flex-row lg:items-center lg:p-12">
                                     <div className="max-w-2xl space-y-3">
-                                        <p className="text-xs font-semibold uppercase tracking-widest text-soft-green">
-                                            {t.home.communityEyebrow}
-                                        </p>
                                         <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
                                             {locale === 'en' ? t.home.communityTitle : sec.title}
                                         </h2>
@@ -500,6 +503,7 @@ export default function Home({
         <PublicLayout transparentHeader>
             <Head title={t.home.headTitle} />
             {orderedSectionKeys.map((key) => renderSection(key))}
+            <FaqSection />
         </PublicLayout>
     );
 }

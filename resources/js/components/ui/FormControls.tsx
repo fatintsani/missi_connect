@@ -1,8 +1,10 @@
 import React from 'react';
+import { RichTextEditor } from '@/components/ui/RichTextEditor';
 import { cn } from '@/lib/utils';
 
 interface FieldWrapperProps {
     label?: string;
+    labelClassName?: string;
     htmlFor?: string;
     error?: string;
     hint?: string;
@@ -10,11 +12,22 @@ interface FieldWrapperProps {
     children: React.ReactNode;
 }
 
-export function FieldWrapper({ label, htmlFor, error, hint, required, children }: FieldWrapperProps) {
+export function FieldWrapper({
+    label,
+    labelClassName,
+    htmlFor,
+    error,
+    hint,
+    required,
+    children,
+}: FieldWrapperProps) {
     return (
         <div className="space-y-1.5">
             {label && (
-                <label htmlFor={htmlFor} className="block text-sm font-medium text-dark-green">
+                <label
+                    htmlFor={htmlFor}
+                    className={cn('block text-sm font-medium text-dark-green', labelClassName)}
+                >
                     {label}
                     {required && <span className="ml-1 text-terracotta">*</span>}
                 </label>
@@ -31,13 +44,21 @@ export const baseInputClass =
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
     label?: string;
+    labelClassName?: string;
     error?: string;
     hint?: string;
 }
 
-export function Input({ label, error, hint, id, required, className, ...props }: InputProps) {
+export function Input({ label, labelClassName, error, hint, id, required, className, ...props }: InputProps) {
     return (
-        <FieldWrapper label={label} htmlFor={id} error={error} hint={hint} required={required}>
+        <FieldWrapper
+            label={label}
+            labelClassName={labelClassName}
+            htmlFor={id}
+            error={error}
+            hint={hint}
+            required={required}
+        >
             <input
                 id={id}
                 required={required}
@@ -50,18 +71,48 @@ export function Input({ label, error, hint, id, required, className, ...props }:
 
 interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
     label?: string;
+    labelClassName?: string;
     error?: string;
     hint?: string;
 }
 
-export function Textarea({ label, error, hint, id, required, className, ...props }: TextareaProps) {
+export function Textarea({
+    label,
+    labelClassName,
+    error,
+    hint,
+    id,
+    name,
+    required,
+    className,
+    value,
+    defaultValue,
+    onChange,
+    placeholder,
+    rows,
+    disabled,
+}: TextareaProps) {
     return (
-        <FieldWrapper label={label} htmlFor={id} error={error} hint={hint} required={required}>
-            <textarea
+        <FieldWrapper
+            label={label}
+            labelClassName={labelClassName}
+            htmlFor={id}
+            error={error}
+            hint={hint}
+            required={required}
+        >
+            <RichTextEditor
                 id={id}
+                name={name}
+                value={value}
+                defaultValue={defaultValue}
+                onChange={onChange}
+                placeholder={placeholder}
+                rows={rows}
                 required={required}
-                className={cn(baseInputClass, 'min-h-28 resize-y', error && 'border-red-600 focus:border-red-600 focus:ring-red-600/15', className)}
-                {...props}
+                disabled={disabled}
+                hasError={!!error}
+                className={className}
             />
         </FieldWrapper>
     );

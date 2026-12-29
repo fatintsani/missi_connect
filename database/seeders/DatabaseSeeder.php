@@ -40,10 +40,14 @@ class DatabaseSeeder extends Seeder
             ['email' => 'admin@missiconnect.id'],
             [
                 'name' => 'Pengurus Masjid Missi Islam',
+                'username' => 'admin',
                 'password' => Hash::make('MissiConnect2026!'),
                 'email_verified_at' => now(),
             ]
         );
+        if (! $admin->username) {
+            $admin->update(['username' => 'admin']);
+        }
         $admin->roles()->syncWithoutDetaching([$superAdminRole->id, $cmsAdminRole->id]);
 
         $settings = [

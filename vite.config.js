@@ -3,7 +3,29 @@ import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import os from 'os';
 import path from 'path';
+
+function getLanIp() {
+    const interfaces = os.networkInterfaces();
+    const candidates = [];
+    for (const name of Object.keys(interfaces)) {
+        if (/vethernet|wsl|hyper-v|docker|vmware|virtualbox/i.test(name)) continue;
+        for (const iface of interfaces[name] ?? []) {
+            if (iface.family === 'IPv4' && !iface.internal) {
+                candidates.push(iface.address);
+            }
+        }
+    }
+    return (
+        candidates.find((ip) => ip.startsWith('192.168.')) ||
+        candidates.find((ip) => ip.startsWith('10.')) ||
+        candidates[0] ||
+        'localhost'
+    );
+}
+
+const lanIp = getLanIp();
 
 export default defineConfig({
     plugins: [
@@ -25,6 +47,13 @@ export default defineConfig({
         },
     },
     server: {
+        host: '0.0.0.0',
+        port: 5173,
+        strictPort: true,
+        cors: true,
+        hmr: {
+            host: lanIp,
+        },
         watch: {
             ignored: ['**/storage/framework/views/**'],
         },
