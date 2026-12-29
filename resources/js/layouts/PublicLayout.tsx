@@ -54,6 +54,11 @@ export function PublicLayout({
         };
     }, [mobileOpen]);
 
+    const adminRoles = ['super_admin', 'admin', 'editor', 'tpq_admin', 'finance_admin'];
+    const isAdminUser = Boolean(
+        auth.user?.roles?.some((role) => adminRoles.includes(role)),
+    );
+
     const isActive = (href: string) => {
         if (href === '/') return url === '/';
         return url === href || url.startsWith(`${href}/`);
@@ -144,12 +149,32 @@ export function PublicLayout({
                         <div className="flex items-center gap-3 sm:gap-4">
                             <LanguageSwitcher variant="dark" className="hidden sm:inline-flex" />
 
-                            <Link
-                                href={auth.user ? '/admin' : '/login'}
-                                className="hidden text-sm font-medium text-white/85 transition-colors hover:text-white sm:inline-flex"
-                            >
-                                {auth.user ? t.nav.dashboard : t.nav.signIn}
-                            </Link>
+                            {auth.user ? (
+                                isAdminUser ? (
+                                    <Link
+                                        href="/admin"
+                                        className="hidden text-sm font-medium text-white/85 transition-colors hover:text-white sm:inline-flex"
+                                    >
+                                        {t.nav.dashboard}
+                                    </Link>
+                                ) : (
+                                    <Link
+                                        href="/logout"
+                                        method="post"
+                                        as="button"
+                                        className="hidden cursor-pointer text-sm font-medium text-white/85 transition-colors hover:text-white sm:inline-flex"
+                                    >
+                                        {t.admin.signOut}
+                                    </Link>
+                                )
+                            ) : (
+                                <Link
+                                    href="/login"
+                                    className="hidden text-sm font-medium text-white/85 transition-colors hover:text-white sm:inline-flex"
+                                >
+                                    {t.nav.signIn}
+                                </Link>
+                            )}
 
                             <Button
                                 href="/contribute"
@@ -279,13 +304,35 @@ export function PublicLayout({
                         </nav>
 
                         <div className="flex flex-col gap-2.5 border-t border-white/10 px-4 py-4 sm:flex-row sm:px-6">
-                            <Link
-                                href={auth.user ? '/admin' : '/login'}
-                                onClick={() => setMobileOpen(false)}
-                                className="inline-flex items-center justify-center rounded-[12px] border border-white/25 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10 sm:flex-1"
-                            >
-                                {auth.user ? t.nav.dashboard : t.nav.signIn}
-                            </Link>
+                            {auth.user ? (
+                                isAdminUser ? (
+                                    <Link
+                                        href="/admin"
+                                        onClick={() => setMobileOpen(false)}
+                                        className="inline-flex items-center justify-center rounded-[12px] border border-white/25 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10 sm:flex-1"
+                                    >
+                                        {t.nav.dashboard}
+                                    </Link>
+                                ) : (
+                                    <Link
+                                        href="/logout"
+                                        method="post"
+                                        as="button"
+                                        onClick={() => setMobileOpen(false)}
+                                        className="inline-flex cursor-pointer items-center justify-center rounded-[12px] border border-white/25 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10 sm:flex-1"
+                                    >
+                                        {t.admin.signOut}
+                                    </Link>
+                                )
+                            ) : (
+                                <Link
+                                    href="/login"
+                                    onClick={() => setMobileOpen(false)}
+                                    className="inline-flex items-center justify-center rounded-[12px] border border-white/25 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10 sm:flex-1"
+                                >
+                                    {t.nav.signIn}
+                                </Link>
+                            )}
                             <Button
                                 href="/contribute"
                                 variant="terracotta"

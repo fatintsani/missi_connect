@@ -105,7 +105,9 @@ class AuthController extends Controller
             return redirect()->intended('/admin');
         }
 
-        return redirect()->intended('/')->with('success', __('messages.auth_welcome', ['name' => $user?->name ?? '']));
+        $request->session()->forget('url.intended');
+
+        return redirect('/')->with('success', __('messages.auth_welcome', ['name' => $user?->name ?? '']));
     }
 
     public function register(Request $request): RedirectResponse
