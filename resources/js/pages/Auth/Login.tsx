@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, KeyRound } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -37,6 +37,10 @@ export default function Login({ initialMode = 'login' }: { initialMode?: 'login'
     const [slide, setSlide] = useState(0);
     const [passkeyBusy, setPasskeyBusy] = useState(false);
     const [passkeyError, setPasskeyError] = useState<string | null>(null);
+
+    useEffect(() => {
+        setMode(initialMode);
+    }, [initialMode]);
 
     const loginForm = useForm({
         login: '',
@@ -88,6 +92,21 @@ export default function Login({ initialMode = 'login' }: { initialMode?: 'login'
     const slides = t.auth.slides;
     const currentSlide = slides[slide % slides.length];
 
+    const activeFormErrors =
+        mode === 'login'
+            ? Object.values(loginForm.errors)
+            : mode === 'register'
+              ? Object.values(registerForm.errors)
+              : Object.values(forgotForm.errors);
+
+    const switchMode = (nextMode: 'login' | 'register' | 'forgot') => {
+        setPasskeyError(null);
+        loginForm.clearErrors();
+        registerForm.clearErrors();
+        forgotForm.clearErrors();
+        setMode(nextMode);
+    };
+
     const heading =
         mode === 'login'
             ? t.auth.title
@@ -128,18 +147,24 @@ export default function Login({ initialMode = 'login' }: { initialMode?: 'login'
                         <p className="text-sm text-grey">{subheading}</p>
                     </div>
 
-                    {(flash.success || flash.error) && (
+                    {(flash.success || flash.error || passkeyError || activeFormErrors.length > 0) && (
                         <div className="mt-4 space-y-2">
                             {flash.success && (
-                                <div className="flex items-center gap-2 rounded-lg border border-soft-green bg-soft-green-tint px-3.5 py-2.5 text-xs font-medium text-dark-green">
-                                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                                <div className="flex items-start gap-2.5 rounded-xl border border-soft-green bg-soft-green-tint px-3.5 py-3 text-xs font-medium leading-relaxed text-dark-green">
+                                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-dark-green" />
                                     <span>{flash.success}</span>
                                 </div>
                             )}
-                            {flash.error && (
-                                <div className="flex items-center gap-2 rounded-lg border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800">
-                                    <AlertCircle className="h-4 w-4 shrink-0" />
-                                    <span>{flash.error}</span>
+                            {(flash.error || passkeyError || activeFormErrors.length > 0) && (
+                                <div className="flex items-start gap-2.5 rounded-xl border border-red-300 bg-red-50 px-3.5 py-3 text-xs font-medium leading-relaxed text-red-800">
+                                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-700" />
+                                    <div className="space-y-1">
+                                        {flash.error && <p>{flash.error}</p>}
+                                        {passkeyError && <p>{passkeyError}</p>}
+                                        {activeFormErrors.map((err, i) => (
+                                            <p key={i}>{err}</p>
+                                        ))}
+                                    </div>
                                 </div>
                             )}
                         </div>
@@ -170,9 +195,7 @@ export default function Login({ initialMode = 'login' }: { initialMode?: 'login'
                                 </Button>
                             )}
 
-                            {passkeyError && (
-                                <p className="text-xs font-medium text-red-700">{passkeyError}</p>
-                            )}
+                            {passkeyError && null}
 
                             <div className="relative flex items-center py-1">
                                 <div className="grow border-t border-grey-border" />
@@ -201,7 +224,7 @@ export default function Login({ initialMode = 'login' }: { initialMode?: 'login'
                                         </label>
                                         <button
                                             type="button"
-                                            onClick={() => setMode('forgot')}
+                                            onClick={() => switchMode('forgot')}
                                             className="text-xs font-medium text-grey hover:text-dark-green hover:underline cursor-pointer"
                                         >
                                             {t.auth.forgotPasswordLink}
@@ -238,7 +261,7 @@ export default function Login({ initialMode = 'login' }: { initialMode?: 'login'
                                 {t.auth.noAccount}{' '}
                                 <button
                                     type="button"
-                                    onClick={() => setMode('register')}
+                                    onClick={() => switchMode('register')}
                                     className="font-semibold text-dark-green underline-offset-4 hover:underline cursor-pointer"
                                 >
                                     {t.auth.tabRegister}
@@ -334,7 +357,7 @@ export default function Login({ initialMode = 'login' }: { initialMode?: 'login'
                                 {t.auth.hasAccount}{' '}
                                 <button
                                     type="button"
-                                    onClick={() => setMode('login')}
+                                    onClick={() => switchMode('login')}
                                     className="font-semibold text-dark-green underline-offset-4 hover:underline cursor-pointer"
                                 >
                                     {t.auth.tabLogin}
@@ -366,7 +389,7 @@ export default function Login({ initialMode = 'login' }: { initialMode?: 'login'
                             <p className="pt-2 text-center text-xs text-grey">
                                 <button
                                     type="button"
-                                    onClick={() => setMode('login')}
+                                    onClick={() => switchMode('login')}
                                     className="font-semibold text-dark-green underline-offset-4 hover:underline cursor-pointer"
                                 >
                                     {t.auth.backToLogin}

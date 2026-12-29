@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import {
     ArrowRight,
@@ -50,6 +50,46 @@ interface HomeProps {
     demoNotice?: string | null;
 }
 
+function formatPrayerCountdown(
+    prayerName: string,
+    adhanTime: string,
+    now: Date,
+    locale: 'id' | 'en',
+    isTomorrow = false,
+): string {
+    const parts = adhanTime.split(':').map((n) => parseInt(n, 10));
+    if (parts.length < 2 || Number.isNaN(parts[0]) || Number.isNaN(parts[1])) {
+        return adhanTime;
+    }
+
+    const targetMinutes = parts[0] * 60 + parts[1];
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+    const diff = isTomorrow ? 24 * 60 - nowMinutes + targetMinutes : targetMinutes - nowMinutes;
+
+    if (diff === 0) {
+        return locale === 'id'
+            ? `Sedang masuk waktu adzan ${prayerName}`
+            : `${prayerName} adhan time now`;
+    }
+
+    if (diff < 0) {
+        return locale === 'id' ? 'Waktu adzan sudah lewat' : 'Adhan time passed';
+    }
+
+    const hours = Math.floor(diff / 60);
+    const mins = diff % 60;
+
+    if (locale === 'id') {
+        if (hours === 0) return `${mins} menit lagi menuju adzan ${prayerName}`;
+        if (mins === 0) return `${hours} jam lagi menuju adzan ${prayerName}`;
+        return `${hours} jam ${mins} menit lagi menuju adzan ${prayerName}`;
+    }
+
+    if (hours === 0) return `${mins} min${mins > 1 ? 's' : ''} until ${prayerName} adhan`;
+    if (mins === 0) return `${hours} hr${hours > 1 ? 's' : ''} until ${prayerName} adhan`;
+    return `${hours}h ${mins}m until ${prayerName} adhan`;
+}
+
 export default function Home({
     sections,
     orderedSectionKeys,
@@ -62,6 +102,12 @@ export default function Home({
 }: HomeProps) {
     const { locale, t } = useI18n();
     const { openPreview } = useImagePreview();
+    const [now, setNow] = useState<Date>(() => new Date());
+
+    useEffect(() => {
+        const timer = window.setInterval(() => setNow(new Date()), 30000);
+        return () => window.clearInterval(timer);
+    }, []);
     const renderSection = (key: string) => {
         const sec = sections[key];
         if (!sec) return null;
@@ -145,6 +191,15 @@ export default function Home({
                                 <div className="mt-8 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
                                     {prayers.map((prayer, idx) => {
                                         const st = prayerStyles[idx % prayerStyles.length];
+                                        const lastPrayer = prayers[prayers.length - 1];
+                                        const lastParts = (lastPrayer?.adhan_time || '23:59')
+                                            .split(':')
+                                            .map((n) => parseInt(n, 10));
+                                        const lastMinutes =
+                                            (lastParts[0] || 23) * 60 + (lastParts[1] || 59);
+                                        const nowMinutes = now.getHours() * 60 + now.getMinutes();
+                                        const isTomorrowSubuh = idx === 0 && nowMinutes > lastMinutes;
+
                                         return (
                                             <div
                                                 key={prayer.id}
@@ -158,8 +213,14 @@ export default function Home({
                                                     <p className={`text-3xl font-bold tracking-tight ${st.title}`}>
                                                         {prayer.adhan_time}
                                                     </p>
-                                                    <p className={`mt-1 text-xs font-medium ${st.sub}`}>
-                                                        {t.home.iqamah} {prayer.iqamah_time || '-'}
+                                                    <p className={`mt-1 text-xs font-medium leading-snug ${st.sub}`}>
+                                                        {formatPrayerCountdown(
+                                                            prayer.prayer_name,
+                                                            prayer.adhan_time,
+                                                            now,
+                                                            locale,
+                                                            isTomorrowSubuh,
+                                                        )}
                                                     </p>
                                                 </div>
                                             </div>

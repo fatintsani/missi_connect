@@ -211,7 +211,11 @@ class MissiConnectPhaseOneTest extends TestCase
             'email' => 'ahmad.santri@example.com',
             'password' => 'SecretPass123!',
             'password_confirmation' => 'SecretPass123!',
-        ])->assertRedirect('/');
+        ])
+            ->assertRedirect('/login')
+            ->assertSessionHas('success');
+
+        $this->assertGuest();
 
         $user = User::query()->where('username', 'ahmad_santri')->firstOrFail();
 

@@ -130,10 +130,7 @@ class AuthController extends Controller
         );
         $user->roles()->syncWithoutDetaching([$memberRole->id]);
 
-        Auth::login($user, true);
-        $request->session()->regenerate();
-
-        return redirect('/')->with('success', __('messages.auth_registered', ['name' => $user->name]));
+        return redirect('/login')->with('success', __('messages.auth_registered', ['name' => $user->name]));
     }
 
     public function logout(Request $request): RedirectResponse

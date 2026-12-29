@@ -2,9 +2,9 @@
 
 return [
     'contact_received' => 'Thank you for reaching out. Our mosque team has received your message and will get back to you soon.',
-    'auth_invalid' => 'That username/email or password does not match our records. Please check and try again.',
+    'auth_invalid' => 'Incorrect username/email or password. Please check your details and try again.',
     'auth_welcome' => 'Welcome back, :name!',
-    'auth_registered' => 'Your account has been created. Welcome to MissiConnect, :name!',
+    'auth_registered' => 'Account created for :name! Please sign in with your username or email.',
     'passkey_challenge_expired' => 'Your passkey session expired. Please try again.',
     'passkey_invalid' => 'Passkey verification failed. Please try again.',
     'passkey_not_found' => 'No account is linked to this passkey.',

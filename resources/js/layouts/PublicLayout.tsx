@@ -35,6 +35,11 @@ export function PublicLayout({
     const [mobileOpen, setMobileOpen] = useState(false);
     const [mobileGroup, setMobileGroup] = useState<'home' | 'programs' | 'services' | null>(null);
     const [scrolled, setScrolled] = useState(false);
+    const [flashDismissed, setFlashDismissed] = useState(false);
+
+    useEffect(() => {
+        setFlashDismissed(false);
+    }, [flash.success, flash.error]);
 
     useEffect(() => {
         if (!mobileOpen) return;
@@ -295,20 +300,49 @@ export function PublicLayout({
                 )}
 
                 {/* Flash Messages */}
-                {(flash.success || flash.error) && (
-                    <div className="mx-auto mt-4 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-                        {flash.success && (
-                            <div className="flex items-center gap-2.5 rounded-xl border border-soft-green bg-soft-green-tint px-4 py-3 text-sm font-medium text-dark-green">
-                                <CheckCircle2 className="h-4 w-4 shrink-0 text-dark-green" />
-                                <span>{flash.success}</span>
-                            </div>
+                {!flashDismissed && (flash.success || flash.error) && (
+                    <div
+                        className={cn(
+                            'w-full px-4 sm:px-6 lg:px-8',
+                            transparentHeader
+                                ? 'pointer-events-none fixed top-20 left-0 right-0 z-30'
+                                : 'mx-auto mt-4 max-w-7xl',
                         )}
-                        {flash.error && (
-                            <div className="flex items-center gap-2.5 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
-                                <AlertCircle className="h-4 w-4 shrink-0 text-red-700" />
-                                <span>{flash.error}</span>
-                            </div>
-                        )}
+                    >
+                        <div className={cn(transparentHeader && 'mx-auto max-w-7xl')}>
+                            {flash.success && (
+                                <div className="pointer-events-auto flex items-center justify-between gap-3 rounded-xl border border-soft-green bg-white px-4 py-3 text-sm font-medium text-dark-green">
+                                    <div className="flex items-center gap-2.5">
+                                        <CheckCircle2 className="h-4 w-4 shrink-0 text-dark-green" />
+                                        <span>{flash.success}</span>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setFlashDismissed(true)}
+                                        aria-label="Close notification"
+                                        className="cursor-pointer rounded-md p-1 text-grey hover:text-dark-green"
+                                    >
+                                        <X className="h-4 w-4" />
+                                    </button>
+                                </div>
+                            )}
+                            {flash.error && (
+                                <div className="pointer-events-auto flex items-center justify-between gap-3 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+                                    <div className="flex items-center gap-2.5">
+                                        <AlertCircle className="h-4 w-4 shrink-0 text-red-700" />
+                                        <span>{flash.error}</span>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setFlashDismissed(true)}
+                                        aria-label="Close notification"
+                                        className="cursor-pointer rounded-md p-1 text-red-700 hover:text-red-900"
+                                    >
+                                        <X className="h-4 w-4" />
+                                    </button>
+                                </div>
+                            )}
+                        </div>
                     </div>
                 )}
 

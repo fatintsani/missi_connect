@@ -2,9 +2,9 @@
 
 return [
     'contact_received' => 'Terima kasih sudah menghubungi kami. Pesan Anda sudah diterima pengurus dan akan segera kami tindak lanjuti.',
-    'auth_invalid' => 'Username/email atau kata sandi belum cocok. Silakan periksa kembali.',
+    'auth_invalid' => 'Username/email atau kata sandi salah. Silakan periksa kembali dan coba lagi.',
     'auth_welcome' => 'Selamat datang kembali, :name!',
-    'auth_registered' => 'Akun Anda berhasil dibuat. Selamat datang di MissiConnect, :name!',
+    'auth_registered' => 'Akun :name berhasil didaftarkan! Silakan masuk menggunakan username atau email Anda.',
     'passkey_challenge_expired' => 'Sesi passkey sudah kedaluwarsa. Silakan coba lagi.',
     'passkey_invalid' => 'Verifikasi passkey gagal. Silakan coba lagi.',
     'passkey_not_found' => 'Passkey ini belum terhubung dengan akun mana pun.',
