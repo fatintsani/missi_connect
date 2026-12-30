@@ -15,10 +15,10 @@ class SetLocale
     {
         $locale = $request->session()->get('locale')
             ?? $request->cookie('missi_locale')
-            ?? config('app.locale', 'id');
+            ?? config('app.locale', 'en');
 
         if (! in_array($locale, self::SUPPORTED, true)) {
-            $locale = 'id';
+            $locale = 'en';
         }
 
         App::setLocale($locale);

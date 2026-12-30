@@ -223,8 +223,8 @@ export default function ProgramsAdmin({ programs, categories }: ProgramsAdminPro
 
             <div className="space-y-6">
                 <AdminPageHeader
-                    title={t.admin.programsTitle}
-                    description={t.admin.programsDesc}
+                    title={t.admin.pagesMeta.programsTitle}
+                    description={t.admin.pagesMeta.programsDesc}
                     actions={
                         <Button
                             variant="primary"
@@ -241,18 +241,18 @@ export default function ProgramsAdmin({ programs, categories }: ProgramsAdminPro
                 <AdminDataTable
                     data={programs}
                     getRowKey={(p) => p.id}
-                    searchPlaceholder="Cari nama atau ringkasan program..."
+                    searchPlaceholder={t.table.searchPlaceholder}
                     searchValue={(p) => `${p.title} ${p.summary} ${p.category}`}
                     filters={[
                         {
                             key: 'category',
-                            label: 'Semua Kategori',
+                            label: locale === 'id' ? 'Semua Kategori' : 'All Categories',
                             options: categories.map((c) => ({ value: c, label: c })),
                             match: (p, val) => p.category === val,
                         },
                         {
                             key: 'status',
-                            label: 'Semua Status',
+                            label: locale === 'id' ? 'Semua Status' : 'All Statuses',
                             options: [
                                 { value: 'published', label: 'Published' },
                                 { value: 'draft', label: 'Draft' },
@@ -260,12 +260,12 @@ export default function ProgramsAdmin({ programs, categories }: ProgramsAdminPro
                             match: (p, val) => p.status === val,
                         },
                     ]}
-                    emptyTitle="Belum ada program"
-                    emptyDescription="Tambahkan program masjid untuk mulai menerima pendaftaran jamaah."
+                    emptyTitle={t.table.emptyTitle}
+                    emptyDescription={t.table.emptyDescription}
                     columns={[
                         {
                             key: 'title',
-                            label: 'Program',
+                            label: t.admin.cols.program,
                             sortable: true,
                             sortValue: (p) => p.title,
                             render: (p) => (
@@ -288,7 +288,7 @@ export default function ProgramsAdmin({ programs, categories }: ProgramsAdminPro
                         },
                         {
                             key: 'category',
-                            label: 'Kategori',
+                            label: t.admin.cols.category,
                             sortable: true,
                             sortValue: (p) => p.category,
                             render: (p) => (
@@ -299,7 +299,7 @@ export default function ProgramsAdmin({ programs, categories }: ProgramsAdminPro
                         },
                         {
                             key: 'quota',
-                            label: 'Peserta / Kuota',
+                            label: t.admin.cols.quota,
                             sortable: true,
                             sortValue: (p) => p.registrations_count ?? 0,
                             render: (p) => (
@@ -311,7 +311,7 @@ export default function ProgramsAdmin({ programs, categories }: ProgramsAdminPro
                         },
                         {
                             key: 'status',
-                            label: 'Status',
+                            label: t.admin.cols.status,
                             sortable: true,
                             sortValue: (p) => p.status,
                             render: (p) => (
@@ -322,7 +322,7 @@ export default function ProgramsAdmin({ programs, categories }: ProgramsAdminPro
                         },
                         {
                             key: 'actions',
-                            label: 'Aksi',
+                            label: t.admin.cols.actions,
                             align: 'right',
                             render: (p) => (
                                 <div className="inline-flex items-center justify-end gap-1.5">
@@ -330,8 +330,8 @@ export default function ProgramsAdmin({ programs, categories }: ProgramsAdminPro
                                         variant="secondary"
                                         size="icon-sm"
                                         onClick={() => openFieldBuilder(p)}
-                                        title={`Formulir (${p.form_fields_count ?? 0})`}
-                                        aria-label={`Formulir (${p.form_fields_count ?? 0})`}
+                                        title={`${t.admin.actions.formFields} (${p.form_fields_count ?? 0})`}
+                                        aria-label={`${t.admin.actions.formFields} (${p.form_fields_count ?? 0})`}
                                     >
                                         <ListChecks className="h-3.5 w-3.5" />
                                     </Button>
@@ -339,8 +339,8 @@ export default function ProgramsAdmin({ programs, categories }: ProgramsAdminPro
                                         href={`/admin/registrations?program_id=${p.id}`}
                                         variant="info"
                                         size="icon-sm"
-                                        title={`Peserta (${p.registrations_count ?? 0})`}
-                                        aria-label={`Peserta (${p.registrations_count ?? 0})`}
+                                        title={`${t.admin.actions.participants} (${p.registrations_count ?? 0})`}
+                                        aria-label={`${t.admin.actions.participants} (${p.registrations_count ?? 0})`}
                                     >
                                         <ClipboardList className="h-3.5 w-3.5" />
                                     </Button>
@@ -348,8 +348,8 @@ export default function ProgramsAdmin({ programs, categories }: ProgramsAdminPro
                                         variant="warning"
                                         size="icon-sm"
                                         onClick={() => openEdit(p)}
-                                        title="Edit Program"
-                                        aria-label="Edit Program"
+                                        title={t.admin.actions.edit}
+                                        aria-label={t.admin.actions.edit}
                                     >
                                         <Edit3 className="h-3.5 w-3.5" />
                                     </Button>
@@ -357,8 +357,8 @@ export default function ProgramsAdmin({ programs, categories }: ProgramsAdminPro
                                         variant="danger"
                                         size="icon-sm"
                                         onClick={() => deleteProgram(p)}
-                                        title="Hapus Program"
-                                        aria-label="Hapus Program"
+                                        title={t.admin.actions.delete}
+                                        aria-label={t.admin.actions.delete}
                                     >
                                         <Trash2 className="h-3.5 w-3.5" />
                                     </Button>

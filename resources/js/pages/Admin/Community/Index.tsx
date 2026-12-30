@@ -32,7 +32,7 @@ export default function CommunityAdmin({
     filters,
     stats,
 }: CommunityAdminProps) {
-    const { locale } = useI18n();
+    const { locale, t } = useI18n();
     const { confirmDialog } = useFeedback();
     const [tab, setTab] = useState<'volunteers' | 'collaborations'>('volunteers');
     const [search, setSearch] = useState(filters.search || '');
@@ -95,13 +95,13 @@ export default function CommunityAdmin({
     };
 
     return (
-        <AdminLayout title="Community & Volunteers">
-            <Head title="Community & Volunteers | MissiConnect Admin" />
+        <AdminLayout title={t.admin.pagesMeta.communityTitle}>
+            <Head title={`${t.admin.pagesMeta.communityTitle} | MissiConnect Admin`} />
 
             <div className="space-y-6">
                 <AdminPageHeader
-                    title="Komunitas & Relawan"
-                    description="Kelola pendaftaran relawan per divisi, persetujuan keanggotaan, dan usulan kolaborasi komunitas."
+                    title={t.admin.pagesMeta.communityTitle}
+                    description={t.admin.pagesMeta.communityDesc}
                 />
 
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -139,7 +139,9 @@ export default function CommunityAdmin({
                         onClick={() => setTab('volunteers')}
                     >
                         <Users className="h-3.5 w-3.5" />
-                        <span>Relawan & Anggota ({volunteers.length})</span>
+                        <span>
+                            {locale === 'id' ? 'Relawan & Anggota' : 'Volunteers & Members'} ({volunteers.length})
+                        </span>
                     </Button>
                     <Button
                         variant={tab === 'collaborations' ? 'primary' : 'outline'}
@@ -147,7 +149,9 @@ export default function CommunityAdmin({
                         onClick={() => setTab('collaborations')}
                     >
                         <Handshake className="h-3.5 w-3.5" />
-                        <span>Kolaborasi ({collaborations.length})</span>
+                        <span>
+                            {locale === 'id' ? 'Kolaborasi' : 'Collaborations'} ({collaborations.length})
+                        </span>
                     </Button>
                 </div>
 
@@ -155,7 +159,7 @@ export default function CommunityAdmin({
                     <AdminDataTable
                         data={volunteers}
                         getRowKey={(v) => v.id}
-                        searchPlaceholder="Cari nama, kode, atau divisi..."
+                        searchPlaceholder={t.table.searchPlaceholder}
                         initialSearch={search}
                         onSearchSubmit={(q) => {
                             setSearch(q);
@@ -164,7 +168,7 @@ export default function CommunityAdmin({
                         filters={[
                             {
                                 key: 'status',
-                                label: 'Semua Status',
+                                label: locale === 'id' ? 'Semua Status' : 'All Statuses',
                                 value: filters.status,
                                 options: [
                                     { value: 'pending', label: 'Pending' },
@@ -175,12 +179,12 @@ export default function CommunityAdmin({
                                 onChange: (val) => applyFilter({ status: val }),
                             },
                         ]}
-                        emptyTitle="Belum ada pendaftaran relawan"
-                        emptyDescription="Aplikasi relawan dan komunitas akan tampil di sini."
+                        emptyTitle={t.table.emptyTitle}
+                        emptyDescription={t.table.emptyDescription}
                         columns={[
                             {
                                 key: 'name',
-                                label: 'Relawan',
+                                label: t.admin.cols.volunteer,
                                 sortable: true,
                                 sortValue: (v) => v.full_name,
                                 render: (v) => (
@@ -194,7 +198,7 @@ export default function CommunityAdmin({
                             },
                             {
                                 key: 'division',
-                                label: 'Divisi',
+                                label: t.admin.cols.division,
                                 sortable: true,
                                 sortValue: (v) => v.preferred_division,
                                 render: (v) => (
@@ -205,7 +209,7 @@ export default function CommunityAdmin({
                             },
                             {
                                 key: 'created_at',
-                                label: 'Tanggal',
+                                label: t.admin.cols.date,
                                 sortable: true,
                                 sortValue: (v) => v.created_at,
                                 render: (v) => (
@@ -216,7 +220,7 @@ export default function CommunityAdmin({
                             },
                             {
                                 key: 'status',
-                                label: 'Status',
+                                label: t.admin.cols.status,
                                 sortable: true,
                                 sortValue: (v) => v.status,
                                 render: (v) => (
@@ -235,7 +239,7 @@ export default function CommunityAdmin({
                             },
                             {
                                 key: 'actions',
-                                label: 'Aksi',
+                                label: t.admin.cols.actions,
                                 align: 'right',
                                 render: (v) => (
                                     <div className="inline-flex items-center justify-end gap-1.5">
@@ -243,8 +247,8 @@ export default function CommunityAdmin({
                                             variant="info"
                                             size="icon-sm"
                                             onClick={() => openVolunteer(v)}
-                                            title="Tinjau Relawan"
-                                            aria-label="Tinjau Relawan"
+                                            title={t.admin.actions.review}
+                                            aria-label={t.admin.actions.review}
                                         >
                                             <Eye className="h-3.5 w-3.5" />
                                         </Button>
@@ -252,8 +256,8 @@ export default function CommunityAdmin({
                                             variant="danger"
                                             size="icon-sm"
                                             onClick={() => deleteVolunteer(v)}
-                                            title="Hapus Relawan"
-                                            aria-label="Hapus Relawan"
+                                            title={t.admin.actions.delete}
+                                            aria-label={t.admin.actions.delete}
                                         >
                                             <Trash2 className="h-3.5 w-3.5" />
                                         </Button>
@@ -266,16 +270,16 @@ export default function CommunityAdmin({
                     <AdminDataTable
                         data={collaborations}
                         getRowKey={(c) => c.id}
-                        searchPlaceholder="Cari organisasi atau narahubung..."
+                        searchPlaceholder={t.table.searchPlaceholder}
                         searchValue={(c) =>
                             `${c.organization_name} ${c.contact_name} ${c.collaboration_code}`
                         }
-                        emptyTitle="Belum ada usulan kolaborasi"
-                        emptyDescription="Pengajuan kerja sama program dari mitra eksternal akan tampil di sini."
+                        emptyTitle={t.table.emptyTitle}
+                        emptyDescription={t.table.emptyDescription}
                         columns={[
                             {
                                 key: 'org',
-                                label: 'Organisasi',
+                                label: t.admin.cols.organization,
                                 sortable: true,
                                 sortValue: (c) => c.organization_name,
                                 render: (c) => (
@@ -291,7 +295,7 @@ export default function CommunityAdmin({
                             },
                             {
                                 key: 'type',
-                                label: 'Jenis Kolaborasi',
+                                label: t.admin.cols.collabType,
                                 sortable: true,
                                 sortValue: (c) => c.collaboration_type,
                                 render: (c) => (
@@ -302,22 +306,22 @@ export default function CommunityAdmin({
                             },
                             {
                                 key: 'status',
-                                label: 'Status',
+                                label: t.admin.cols.status,
                                 sortable: true,
                                 sortValue: (c) => c.status,
                                 render: (c) => <Badge variant="outline">{c.status}</Badge>,
                             },
                             {
                                 key: 'actions',
-                                label: 'Aksi',
+                                label: t.admin.cols.actions,
                                 align: 'right',
                                 render: (c) => (
                                     <Button
                                         variant="info"
                                         size="icon-sm"
                                         onClick={() => openCollab(c)}
-                                        title="Tinjau Kolaborasi"
-                                        aria-label="Tinjau Kolaborasi"
+                                        title={t.admin.actions.review}
+                                        aria-label={t.admin.actions.review}
                                     >
                                         <Eye className="h-3.5 w-3.5" />
                                     </Button>

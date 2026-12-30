@@ -9,11 +9,24 @@ export type Locale = 'en' | 'id';
 const dictionaries = { en, id } as const;
 const STORAGE_KEY = 'missi_locale';
 
+let currentLocale: Locale | null = null;
+const listeners = new Set<(loc: Locale) => void>();
+
+function broadcastLocale(next: Locale) {
+    currentLocale = next;
+    if (typeof window !== 'undefined') {
+        window.localStorage.setItem(STORAGE_KEY, next);
+        document.documentElement.lang = next;
+    }
+    listeners.forEach((fn) => fn(next));
+}
+
 export function useI18n() {
     const { props } = usePage<SharedProps>();
-    const serverLocale: Locale = props.locale === 'en' ? 'en' : 'id';
+    const serverLocale: Locale = props.locale === 'id' ? 'id' : 'en';
 
     const [locale, setLocalState] = useState<Locale>(() => {
+        if (currentLocale) return currentLocale;
         if (typeof window !== 'undefined') {
             const saved = window.localStorage.getItem(STORAGE_KEY);
             if (saved === 'en' || saved === 'id') return saved;
@@ -22,22 +35,23 @@ export function useI18n() {
     });
 
     useEffect(() => {
+        listeners.add(setLocalState);
+        return () => {
+            listeners.delete(setLocalState);
+        };
+    }, []);
+
+    useEffect(() => {
         if (props.locale === 'en' || props.locale === 'id') {
-            setLocalState(props.locale);
-            if (typeof window !== 'undefined') {
-                window.localStorage.setItem(STORAGE_KEY, props.locale);
-                document.documentElement.lang = props.locale;
+            if (currentLocale !== props.locale) {
+                broadcastLocale(props.locale);
             }
         }
     }, [props.locale]);
 
     const setLocale = (next: Locale) => {
         if (next === locale) return;
-        setLocalState(next);
-        if (typeof window !== 'undefined') {
-            window.localStorage.setItem(STORAGE_KEY, next);
-            document.documentElement.lang = next;
-        }
+        broadcastLocale(next);
         router.post(
             '/locale',
             { locale: next },

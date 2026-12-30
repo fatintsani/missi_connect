@@ -23,8 +23,7 @@ interface ProfileEditProps {
 }
 
 export default function ProfileEdit({ profileUser }: ProfileEditProps) {
-    const { locale } = useI18n();
-    const isId = locale === 'id';
+    const { t } = useI18n();
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
     const form = useForm<{
@@ -85,22 +84,16 @@ export default function ProfileEdit({ profileUser }: ProfileEditProps) {
         <div className="space-y-6">
             {profileUser.is_admin ? (
                 <AdminPageHeader
-                    title={isId ? 'Pengaturan Profil Akun' : 'Account Profile Settings'}
-                    description={
-                        isId
-                            ? 'Perbarui foto profil, nama tampilan, dan username akun Anda.'
-                            : 'Update your profile photo, display name, and username.'
-                    }
+                    title={t.profile.title}
+                    description={t.profile.subtitle}
                 />
             ) : (
                 <div className="flex flex-col gap-2 rounded-xl border border-[#A8C5AE]/65 bg-gradient-to-r from-[#EAF2EC] via-[#F2F7F3] to-[#F7F3E8] px-5 py-4">
                     <h1 className="text-xl font-bold tracking-tight text-[#173F35]">
-                        {isId ? 'Pengaturan Profil Akun' : 'Account Profile Settings'}
+                        {t.profile.title}
                     </h1>
                     <p className="text-xs leading-relaxed text-[#4A5D56] sm:text-[13px]">
-                        {isId
-                            ? 'Perbarui foto profil, nama tampilan, dan username akun Anda.'
-                            : 'Update your profile photo, display name, and username.'}
+                        {t.profile.subtitle}
                     </p>
                 </div>
             )}
@@ -123,8 +116,8 @@ export default function ProfileEdit({ profileUser }: ProfileEditProps) {
                                 </span>
                             )}
                             <label
-                                title={isId ? 'Pilih Foto Profil' : 'Choose Profile Photo'}
-                                aria-label={isId ? 'Pilih Foto Profil' : 'Choose Profile Photo'}
+                                title={t.profile.choosePhoto}
+                                aria-label={t.profile.choosePhoto}
                                 className="absolute right-0 bottom-0 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-dark-green text-white shadow-sm transition-transform hover:scale-105"
                             >
                                 <Camera className="h-4 w-4" />
@@ -156,7 +149,7 @@ export default function ProfileEdit({ profileUser }: ProfileEditProps) {
                     <div className="space-y-2 border-t border-grey-border pt-4">
                         <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-grey-border bg-white px-4 py-2.5 text-xs font-semibold text-dark-green transition-colors hover:bg-ivory">
                             <Camera className="h-3.5 w-3.5" />
-                            <span>{isId ? 'Unggah Foto Baru' : 'Upload New Photo'}</span>
+                            <span>{t.profile.uploadNew}</span>
                             <input
                                 type="file"
                                 accept="image/png,image/jpeg,image/webp"
@@ -174,18 +167,14 @@ export default function ProfileEdit({ profileUser }: ProfileEditProps) {
                                 className="w-full"
                             >
                                 <Trash2 className="h-3.5 w-3.5" />
-                                <span>{isId ? 'Hapus Foto Profil' : 'Remove Photo'}</span>
+                                <span>{t.profile.removePhoto}</span>
                             </Button>
                         )}
 
                         {form.errors.avatar && (
                             <p className="text-xs text-red-600">{form.errors.avatar}</p>
                         )}
-                        <p className="text-center text-[11px] text-grey">
-                            {isId
-                                ? 'Format JPG, PNG, atau WEBP. Maksimal 2 MB.'
-                                : 'JPG, PNG, or WEBP format. Max 2 MB.'}
-                        </p>
+                        <p className="text-center text-[11px] text-grey">{t.profile.photoHint}</p>
                     </div>
                 </Card>
 
@@ -194,7 +183,7 @@ export default function ProfileEdit({ profileUser }: ProfileEditProps) {
                     <form onSubmit={submit} className="space-y-4">
                         <Input
                             id="profile-name"
-                            label={isId ? 'Nama Lengkap' : 'Full Name'}
+                            label={t.profile.fullName}
                             required
                             value={form.data.name}
                             onChange={(e) => form.setData('name', e.target.value)}
@@ -203,16 +192,16 @@ export default function ProfileEdit({ profileUser }: ProfileEditProps) {
 
                         <Input
                             id="profile-username"
-                            label="Username"
+                            label={t.profile.username}
                             value={form.data.username}
                             onChange={(e) => form.setData('username', e.target.value)}
-                            placeholder="contoh: fatin.tsani"
+                            placeholder={t.profile.usernamePlaceholder}
                             error={form.errors.username}
                         />
 
                         <Input
                             id="profile-email"
-                            label="Email"
+                            label={t.profile.email}
                             value={profileUser.email}
                             disabled
                         />
@@ -224,7 +213,7 @@ export default function ProfileEdit({ profileUser }: ProfileEditProps) {
                                 loading={form.processing}
                             >
                                 <Save className="h-4 w-4" />
-                                <span>{isId ? 'Simpan Perubahan' : 'Save Changes'}</span>
+                                <span>{t.profile.saveChanges}</span>
                             </Button>
                         </div>
                     </form>
@@ -235,8 +224,8 @@ export default function ProfileEdit({ profileUser }: ProfileEditProps) {
 
     if (profileUser.is_admin) {
         return (
-            <AdminLayout title={isId ? 'Pengaturan Profil' : 'Profile Settings'}>
-                <Head title={`${isId ? 'Pengaturan Profil' : 'Profile Settings'} | MissiConnect`} />
+            <AdminLayout title={t.profile.headTitle}>
+                <Head title={`${t.profile.headTitle} | MissiConnect`} />
                 {content}
             </AdminLayout>
         );
@@ -244,7 +233,7 @@ export default function ProfileEdit({ profileUser }: ProfileEditProps) {
 
     return (
         <PublicLayout>
-            <Head title={`${isId ? 'Pengaturan Profil' : 'Profile Settings'} | MissiConnect`} />
+            <Head title={`${t.profile.headTitle} | MissiConnect`} />
             <section className="py-6 lg:py-10">
                 <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">{content}</div>
             </section>

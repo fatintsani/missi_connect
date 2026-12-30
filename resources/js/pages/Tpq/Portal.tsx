@@ -50,7 +50,7 @@ export default function TpqPortal({
     linkedStudents,
     announcements,
 }: TpqPortalProps) {
-    const { locale } = useI18n();
+    const { locale, t } = useI18n();
     const { auth, flash } = usePage<SharedProps>().props;
     const isId = locale === 'id';
 
@@ -110,7 +110,7 @@ export default function TpqPortal({
 
     return (
         <PublicLayout>
-            <Head title="Portal TPQ Missi Islam" />
+            <Head title={t.tpqPortal.headTitle} />
 
             <section className="pt-2 pb-10 lg:pt-3 lg:pb-14">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
@@ -118,12 +118,16 @@ export default function TpqPortal({
                     <div className="flex flex-col gap-4 rounded-2xl border border-grey-border bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
                         <div className="space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
-                                <Badge variant="dark-green">Portal TPQ Missi Islam</Badge>
+                                <Badge variant="dark-green">{t.tpqPortal.eyebrow}</Badge>
                                 {roleContext.isTeacher && (
-                                    <Badge variant="soft-green">Pengajar</Badge>
+                                    <Badge variant="soft-green">
+                                        {isId ? 'Pengajar' : 'Teacher'}
+                                    </Badge>
                                 )}
                                 {roleContext.isParent && (
-                                    <Badge variant="terracotta">Wali Santri</Badge>
+                                    <Badge variant="terracotta">
+                                        {isId ? 'Wali Santri' : 'Parent / Guardian'}
+                                    </Badge>
                                 )}
                             </div>
                             <h1 className="text-2xl font-bold text-dark-green">
@@ -131,16 +135,17 @@ export default function TpqPortal({
                                 {auth.user?.name}
                             </h1>
                             <p className="text-xs text-grey">
-                                {isId
-                                    ? 'Pantau kehadiran, perkembangan bacaan Al-Qur\'an, dan pengumuman TPQ.'
-                                    : 'Track attendance, Qur\'an learning progress, and TPQ announcements.'}
+                                {t.tpqPortal.subtitle.replace('{name}', auth.user?.name || '')}
                             </p>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2">
+                            <Button href="/profile" variant="outline" size="sm">
+                                {t.tpqPortal.editProfile}
+                            </Button>
                             {roleContext.isAdmin && (
                                 <Button href="/admin/tpq" variant="outline" size="sm">
-                                    Kelola TPQ (Admin)
+                                    {isId ? 'Kelola TPQ (Admin)' : 'Manage TPQ (Admin)'}
                                 </Button>
                             )}
                             <Button
@@ -150,7 +155,7 @@ export default function TpqPortal({
                                 onClick={() => router.post('/logout')}
                             >
                                 <LogOut className="h-3.5 w-3.5" />
-                                <span>{isId ? 'Keluar' : 'Sign Out'}</span>
+                                <span>{t.admin.signOut}</span>
                             </Button>
                         </div>
                     </div>
@@ -346,13 +351,15 @@ export default function TpqPortal({
                                     <Card className="p-6 space-y-4">
                                         <div className="flex items-center gap-2 text-base font-bold text-dark-green">
                                             <CalendarCheck className="h-4 w-4 text-terracotta" />
-                                            <span>Input Absensi: {activeClass.name}</span>
+                                            <span>
+                                                {t.tpqPortal.attendanceTitle}: {activeClass.name}
+                                            </span>
                                         </div>
 
                                         <form onSubmit={submitAttendance} className="space-y-4">
                                             <Input
                                                 type="date"
-                                                label="Tanggal Pertemuan"
+                                                label={t.tpqPortal.attendanceDate}
                                                 value={attendanceDate}
                                                 onChange={(e) => setAttendanceDate(e.target.value)}
                                                 required
@@ -390,16 +397,16 @@ export default function TpqPortal({
                                                                 className="h-8 rounded-lg border border-grey-border bg-white px-2 text-xs text-dark-green"
                                                             >
                                                                 <option value="present">
-                                                                    Hadir
+                                                                    {t.tpqPortal.present}
                                                                 </option>
                                                                 <option value="late">
-                                                                    Terlambat
+                                                                    {t.tpqPortal.late}
                                                                 </option>
                                                                 <option value="excused">
-                                                                    Izin
+                                                                    {t.tpqPortal.excused}
                                                                 </option>
                                                                 <option value="absent">
-                                                                    Tidak Hadir
+                                                                    {t.tpqPortal.absent}
                                                                 </option>
                                                             </select>
                                                         </div>
@@ -413,7 +420,7 @@ export default function TpqPortal({
                                                 className="w-full"
                                                 disabled={!activeClass.students?.length}
                                             >
-                                                Simpan Absensi
+                                                {t.tpqPortal.saveAttendance}
                                             </Button>
                                         </form>
                                     </Card>
@@ -422,12 +429,12 @@ export default function TpqPortal({
                                     <Card className="p-6 space-y-4">
                                         <div className="flex items-center gap-2 text-base font-bold text-dark-green">
                                             <BookOpen className="h-4 w-4 text-terracotta" />
-                                            <span>Catat Perkembangan Belajar</span>
+                                            <span>{t.tpqPortal.learningTitle}</span>
                                         </div>
 
                                         <form onSubmit={submitLearningRecord} className="space-y-4">
                                             <Select
-                                                label="Santri"
+                                                label={t.tpqPortal.studentLabel}
                                                 required
                                                 value={learningForm.data.student_id}
                                                 onChange={(e) =>
@@ -437,7 +444,7 @@ export default function TpqPortal({
                                                     )
                                                 }
                                             >
-                                                <option value="">-- Pilih Santri --</option>
+                                                <option value="">-- {t.tpqPortal.studentLabel} --</option>
                                                 {(activeClass.students || []).map((s) => (
                                                     <option key={s.id} value={s.id}>
                                                         {s.full_name}
@@ -448,7 +455,7 @@ export default function TpqPortal({
                                             <div className="grid gap-3 sm:grid-cols-2">
                                                 <Input
                                                     type="date"
-                                                    label="Tanggal"
+                                                    label={t.tpqPortal.dateLabel}
                                                     required
                                                     value={learningForm.data.recorded_date}
                                                     onChange={(e) =>
@@ -459,7 +466,7 @@ export default function TpqPortal({
                                                     }
                                                 />
                                                 <Select
-                                                    label="Capaian"
+                                                    label={t.tpqPortal.progressLabel}
                                                     value={learningForm.data.progress_status}
                                                     onChange={(e) =>
                                                         learningForm.setData(
@@ -471,18 +478,18 @@ export default function TpqPortal({
                                                         )
                                                     }
                                                 >
-                                                    <option value="excellent">Sangat Baik</option>
-                                                    <option value="good">Baik / Lancar</option>
+                                                    <option value="excellent">{t.tpqPortal.excellent}</option>
+                                                    <option value="good">{t.tpqPortal.good}</option>
                                                     <option value="needs_practice">
-                                                        Perlu Latihan
+                                                        {t.tpqPortal.needsPractice}
                                                     </option>
                                                 </Select>
                                             </div>
 
                                             <Input
-                                                label="Materi / Halaman / Surat"
+                                                label={t.tpqPortal.materialLabel}
                                                 required
-                                                placeholder="Contoh: Iqro 5 Hal. 15 / QS. Al-Mulk 1-5"
+                                                placeholder={t.tpqPortal.materialPlaceholder}
                                                 value={learningForm.data.material}
                                                 onChange={(e) =>
                                                     learningForm.setData('material', e.target.value)
@@ -490,7 +497,7 @@ export default function TpqPortal({
                                             />
 
                                             <Textarea
-                                                label="Catatan Pengajar (Opsional)"
+                                                label={t.tpqPortal.learningNotesLabel}
                                                 rows={2}
                                                 value={learningForm.data.notes}
                                                 onChange={(e) =>
@@ -504,7 +511,7 @@ export default function TpqPortal({
                                                 className="w-full"
                                                 loading={learningForm.processing}
                                             >
-                                                Simpan Catatan Belajar
+                                                {t.tpqPortal.saveLearning}
                                             </Button>
                                         </form>
                                     </Card>

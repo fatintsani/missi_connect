@@ -43,7 +43,7 @@ export default function RegistrationsAdmin({
     filters,
     stats,
 }: RegistrationsAdminProps) {
-    const { locale } = useI18n();
+    const { locale, t } = useI18n();
     const { confirmDialog } = useFeedback();
     const [search, setSearch] = useState(filters.search || '');
     const [selected, setSelected] = useState<Registration | null>(null);
@@ -148,13 +148,13 @@ export default function RegistrationsAdmin({
     };
 
     return (
-        <AdminLayout title="Registrations Management">
-            <Head title="Registrations Management | MissiConnect Admin" />
+        <AdminLayout title={t.admin.pagesMeta.registrationsTitle}>
+            <Head title={`${t.admin.pagesMeta.registrationsTitle} | MissiConnect Admin`} />
 
             <div className="space-y-6">
                 <AdminPageHeader
-                    title="Manajemen Pendaftaran"
-                    description="Verifikasi pendaftaran peserta program, pantau kuota, daftar tunggu, dan status check-in."
+                    title={t.admin.pagesMeta.registrationsTitle}
+                    description={t.admin.pagesMeta.registrationsDesc}
                 />
 
                 {/* Summary Stats */}
@@ -184,7 +184,7 @@ export default function RegistrationsAdmin({
                 <AdminDataTable
                     data={registrations.data}
                     getRowKey={(r) => r.id}
-                    searchPlaceholder="Cari kode, nama, email, atau telepon..."
+                    searchPlaceholder={t.table.searchPlaceholder}
                     initialSearch={search}
                     onSearchSubmit={(q) => {
                         setSearch(q);
@@ -193,14 +193,14 @@ export default function RegistrationsAdmin({
                     filters={[
                         {
                             key: 'program_id',
-                            label: 'Semua Program',
+                            label: locale === 'id' ? 'Semua Program' : 'All Programs',
                             value: filters.program_id,
                             options: programs.map((p) => ({ value: String(p.id), label: p.title })),
                             onChange: (val) => applyFilters({ program_id: val }),
                         },
                         {
                             key: 'status',
-                            label: 'Semua Status',
+                            label: locale === 'id' ? 'Semua Status' : 'All Statuses',
                             value: filters.status,
                             options: [
                                 { value: 'pending', label: 'Pending' },
@@ -217,14 +217,14 @@ export default function RegistrationsAdmin({
                             external
                             variant="info"
                             size="icon-sm"
-                            title="Export CSV"
-                            aria-label="Export CSV"
+                            title={t.admin.actions.exportCsv}
+                            aria-label={t.admin.actions.exportCsv}
                         >
                             <Download className="h-3.5 w-3.5" />
                         </Button>
                     }
-                    emptyTitle="Belum ada data pendaftaran"
-                    emptyDescription="Pendaftaran peserta program akan tampil di sini secara otomatis."
+                    emptyTitle={t.table.emptyTitle}
+                    emptyDescription={t.table.emptyDescription}
                     serverPagination={{
                         currentPage: registrations.current_page,
                         lastPage: registrations.last_page,
@@ -234,7 +234,7 @@ export default function RegistrationsAdmin({
                     columns={[
                         {
                             key: 'date',
-                            label: 'Tanggal',
+                            label: t.admin.cols.date,
                             sortable: true,
                             sortValue: (r) => r.created_at,
                             render: (r) => (
@@ -245,7 +245,7 @@ export default function RegistrationsAdmin({
                         },
                         {
                             key: 'participant',
-                            label: 'Peserta',
+                            label: t.admin.cols.participant,
                             sortable: true,
                             sortValue: (r) => r.participant_name,
                             render: (r) => (
@@ -262,7 +262,7 @@ export default function RegistrationsAdmin({
                         },
                         {
                             key: 'program',
-                            label: 'Program / Agenda',
+                            label: t.admin.cols.programEvent,
                             sortable: true,
                             sortValue: (r) => r.program?.title || '',
                             render: (r) => (
@@ -276,7 +276,7 @@ export default function RegistrationsAdmin({
                         },
                         {
                             key: 'status',
-                            label: 'Status',
+                            label: t.admin.cols.status,
                             sortable: true,
                             sortValue: (r) => r.status,
                             render: (r) => (
@@ -287,7 +287,7 @@ export default function RegistrationsAdmin({
                         },
                         {
                             key: 'actions',
-                            label: 'Aksi',
+                            label: t.admin.cols.actions,
                             align: 'right',
                             render: (r) => (
                                 <div className="inline-flex items-center justify-end gap-1.5">
@@ -296,8 +296,8 @@ export default function RegistrationsAdmin({
                                             variant="success"
                                             size="icon-sm"
                                             onClick={() => quickConfirm(r)}
-                                            title="Konfirmasi Pendaftaran"
-                                            aria-label="Konfirmasi Pendaftaran"
+                                            title={t.admin.actions.confirm}
+                                            aria-label={t.admin.actions.confirm}
                                         >
                                             <CheckCircle2 className="h-3.5 w-3.5" />
                                         </Button>
@@ -306,8 +306,8 @@ export default function RegistrationsAdmin({
                                         variant={r.checked_in_at ? 'warning' : 'secondary'}
                                         size="icon-sm"
                                         onClick={() => toggleCheckIn(r)}
-                                        title={r.checked_in_at ? 'Batal Check-In' : 'Check-In'}
-                                        aria-label={r.checked_in_at ? 'Batal Check-In' : 'Check-In'}
+                                        title={r.checked_in_at ? t.admin.actions.cancelCheckIn : t.admin.actions.checkIn}
+                                        aria-label={r.checked_in_at ? t.admin.actions.cancelCheckIn : t.admin.actions.checkIn}
                                     >
                                         <ClipboardCheck className="h-3.5 w-3.5" />
                                     </Button>
@@ -315,8 +315,8 @@ export default function RegistrationsAdmin({
                                         variant="info"
                                         size="icon-sm"
                                         onClick={() => openReview(r)}
-                                        title="Detail Pendaftaran"
-                                        aria-label="Detail Pendaftaran"
+                                        title={t.admin.actions.view}
+                                        aria-label={t.admin.actions.view}
                                     >
                                         <Eye className="h-3.5 w-3.5" />
                                     </Button>
@@ -324,8 +324,8 @@ export default function RegistrationsAdmin({
                                         variant="danger"
                                         size="icon-sm"
                                         onClick={() => destroyRegistration(r)}
-                                        title="Hapus Pendaftaran"
-                                        aria-label="Hapus Pendaftaran"
+                                        title={t.admin.actions.delete}
+                                        aria-label={t.admin.actions.delete}
                                     >
                                         <Trash2 className="h-3.5 w-3.5" />
                                     </Button>

@@ -9,6 +9,7 @@ import {
     Search,
 } from 'lucide-react';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 
 export interface AdminColumn<T> {
@@ -61,20 +62,24 @@ export function AdminDataTable<T>({
     data,
     columns,
     getRowKey,
-    searchPlaceholder = 'Cari data...',
+    searchPlaceholder,
     searchValue,
     initialSearch = '',
     onSearchSubmit,
     filters = [],
     toolbarRight,
-    emptyTitle = 'Belum ada data',
-    emptyDescription = 'Data akan tampil di sini setelah tersedia.',
+    emptyTitle,
+    emptyDescription,
     defaultSortKey,
     defaultSortDir = 'asc',
     defaultPageSize = 10,
     serverPagination,
     className,
 }: AdminDataTableProps<T>) {
+    const { t } = useI18n();
+    const resolvedSearchPlaceholder = searchPlaceholder ?? t.table.searchPlaceholder;
+    const resolvedEmptyTitle = emptyTitle ?? t.table.emptyTitle;
+    const resolvedEmptyDescription = emptyDescription ?? t.table.emptyDescription;
     const [search, setSearch] = useState(initialSearch);
     const [clientFilterValues, setClientFilterValues] = useState<Record<string, string>>({});
     const [sortKey, setSortKey] = useState<string | null>(defaultSortKey ?? null);
@@ -170,7 +175,7 @@ export function AdminDataTable<T>({
                                         setSearch(e.target.value);
                                         setPage(1);
                                     }}
-                                    placeholder={searchPlaceholder}
+                                    placeholder={resolvedSearchPlaceholder}
                                     className="h-9 w-full rounded-lg border border-grey-border bg-white pr-3 pl-8.5 text-xs text-dark-green placeholder:text-grey focus:border-dark-green focus:outline-none"
                                 />
                             </form>
@@ -221,8 +226,8 @@ export function AdminDataTable<T>({
                 <div className="p-6">
                     <EmptyState
                         variant={hasActiveFilter ? 'not-found' : 'empty'}
-                        title={emptyTitle}
-                        description={emptyDescription}
+                        title={resolvedEmptyTitle}
+                        description={resolvedEmptyDescription}
                         className="border-0 bg-transparent py-8"
                     />
                 </div>
@@ -315,11 +320,15 @@ export function AdminDataTable<T>({
                 <div className="flex flex-col gap-3 border-t border-grey-border bg-ivory/25 px-4 py-3 text-xs text-grey sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-3">
                         <span>
-                            Menampilkan <strong className="text-dark-green">{startItem}–{endItem}</strong> dari{' '}
-                            <strong className="text-dark-green">{totalRows}</strong> data
+                            {t.table.showing}{' '}
+                            <strong className="text-dark-green">
+                                {startItem}–{endItem}
+                            </strong>{' '}
+                            {t.table.of} <strong className="text-dark-green">{totalRows}</strong>{' '}
+                            {t.table.records}
                         </span>
                         <select
-                            aria-label="Jumlah baris"
+                            aria-label="Rows per page"
                             value={pageSize}
                             onChange={(e) => {
                                 setPageSize(Number(e.target.value));
@@ -329,7 +338,7 @@ export function AdminDataTable<T>({
                         >
                             {[10, 25, 50].map((n) => (
                                 <option key={n} value={n}>
-                                    {n} / hal
+                                    {n} {t.table.perPage}
                                 </option>
                             ))}
                         </select>
@@ -342,7 +351,7 @@ export function AdminDataTable<T>({
                                 disabled={safePage <= 1}
                                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                                 className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-grey-border bg-white text-dark-green transition-colors hover:bg-ivory disabled:cursor-not-allowed disabled:opacity-40"
-                                aria-label="Halaman sebelumnya"
+                                aria-label={t.table.prevPage}
                             >
                                 <ChevronLeft className="h-3.5 w-3.5" />
                             </button>
@@ -375,7 +384,7 @@ export function AdminDataTable<T>({
                                 disabled={safePage >= totalPages}
                                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                                 className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-grey-border bg-white text-dark-green transition-colors hover:bg-ivory disabled:cursor-not-allowed disabled:opacity-40"
-                                aria-label="Halaman berikutnya"
+                                aria-label={t.table.nextPage}
                             >
                                 <ChevronRight className="h-3.5 w-3.5" />
                             </button>
@@ -387,8 +396,11 @@ export function AdminDataTable<T>({
             {serverPagination && serverPagination.lastPage > 1 && (
                 <div className="flex flex-col gap-3 border-t border-grey-border bg-ivory/25 px-4 py-3 text-xs text-grey sm:flex-row sm:items-center sm:justify-between">
                     <span>
-                        Halaman <strong className="text-dark-green">{serverPagination.currentPage}</strong> dari{' '}
-                        <strong className="text-dark-green">{serverPagination.lastPage}</strong> ({serverPagination.total} data)
+                        {t.table.pageLabel}{' '}
+                        <strong className="text-dark-green">{serverPagination.currentPage}</strong>{' '}
+                        {t.table.of}{' '}
+                        <strong className="text-dark-green">{serverPagination.lastPage}</strong> (
+                        {serverPagination.total} {t.table.records})
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                         {serverPagination.links.map((link, idx) => (

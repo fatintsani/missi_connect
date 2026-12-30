@@ -26,7 +26,7 @@ interface CampaignsAdminProps {
 }
 
 export default function CampaignsAdmin({ campaigns, categories }: CampaignsAdminProps) {
-    const { locale } = useI18n();
+    const { locale, t } = useI18n();
     const { confirmDialog } = useFeedback();
     const [modalOpen, setModalOpen] = useState(false);
     const [editing, setEditing] = useState<CampaignWithMeta | null>(null);
@@ -133,21 +133,21 @@ export default function CampaignsAdmin({ campaigns, categories }: CampaignsAdmin
     };
 
     return (
-        <AdminLayout title="Campaign Management">
-            <Head title="Campaign Management | MissiConnect Admin" />
+        <AdminLayout title={t.admin.pagesMeta.campaignsTitle}>
+            <Head title={`${t.admin.pagesMeta.campaignsTitle} | MissiConnect Admin`} />
 
             <div className="space-y-6">
                 <AdminPageHeader
-                    title="Manajemen Kampanye Donasi"
-                    description="Kelola kampanye infaq, sedekah, wakaf, target dana, dan kanal QRIS masjid."
+                    title={t.admin.pagesMeta.campaignsTitle}
+                    description={t.admin.pagesMeta.campaignsDesc}
                     actions={
                         <>
                             <Button
                                 href="/admin/donations"
                                 variant="outline"
                                 size="icon"
-                                title="Kembali ke Verifikasi Donasi"
-                                aria-label="Kembali ke Verifikasi Donasi"
+                                title={t.admin.actions.back}
+                                aria-label={t.admin.actions.back}
                             >
                                 <ArrowLeft className="h-4 w-4" />
                             </Button>
@@ -155,8 +155,8 @@ export default function CampaignsAdmin({ campaigns, categories }: CampaignsAdmin
                                 variant="primary"
                                 size="icon"
                                 onClick={openCreate}
-                                title="Tambah Kampanye"
-                                aria-label="Tambah Kampanye"
+                                title={t.admin.actions.add}
+                                aria-label={t.admin.actions.add}
                             >
                                 <Plus className="h-4 w-4" />
                             </Button>
@@ -167,18 +167,18 @@ export default function CampaignsAdmin({ campaigns, categories }: CampaignsAdmin
                 <AdminDataTable
                     data={campaigns}
                     getRowKey={(c) => c.id}
-                    searchPlaceholder="Cari judul atau kategori kampanye..."
+                    searchPlaceholder={t.table.searchPlaceholder}
                     searchValue={(c) => `${c.title} ${c.category}`}
                     filters={[
                         {
                             key: 'category',
-                            label: 'Semua Kategori',
+                            label: locale === 'id' ? 'Semua Kategori' : 'All Categories',
                             options: categories.map((c) => ({ value: c, label: c })),
                             match: (c, val) => c.category === val,
                         },
                         {
                             key: 'status',
-                            label: 'Semua Status',
+                            label: locale === 'id' ? 'Semua Status' : 'All Statuses',
                             options: [
                                 { value: 'active', label: 'Active' },
                                 { value: 'draft', label: 'Draft' },
@@ -187,12 +187,12 @@ export default function CampaignsAdmin({ campaigns, categories }: CampaignsAdmin
                             match: (c, val) => c.status === val,
                         },
                     ]}
-                    emptyTitle="Belum ada kampanye"
-                    emptyDescription="Tambahkan kampanye donasi atau wakaf baru untuk mulai menggalang dana."
+                    emptyTitle={t.table.emptyTitle}
+                    emptyDescription={t.table.emptyDescription}
                     columns={[
                         {
                             key: 'title',
-                            label: 'Kampanye',
+                            label: t.admin.cols.campaign,
                             sortable: true,
                             sortValue: (c) => c.title,
                             render: (c) => (
@@ -213,7 +213,7 @@ export default function CampaignsAdmin({ campaigns, categories }: CampaignsAdmin
                         },
                         {
                             key: 'progress',
-                            label: 'Terkumpul / Target',
+                            label: t.admin.cols.progress,
                             sortable: true,
                             sortValue: (c) => c.verified_amount,
                             render: (c) => {
@@ -247,7 +247,7 @@ export default function CampaignsAdmin({ campaigns, categories }: CampaignsAdmin
                         },
                         {
                             key: 'status',
-                            label: 'Status',
+                            label: t.admin.cols.status,
                             sortable: true,
                             sortValue: (c) => c.status,
                             render: (c) => (
@@ -258,7 +258,7 @@ export default function CampaignsAdmin({ campaigns, categories }: CampaignsAdmin
                         },
                         {
                             key: 'actions',
-                            label: 'Aksi',
+                            label: t.admin.cols.actions,
                             align: 'right',
                             render: (c) => (
                                 <div className="inline-flex items-center justify-end gap-1.5">
@@ -266,8 +266,8 @@ export default function CampaignsAdmin({ campaigns, categories }: CampaignsAdmin
                                         variant="info"
                                         size="icon-sm"
                                         onClick={() => setUpdatesCampaignId(c.id)}
-                                        title={`Kabar Kampanye (${c.updates?.length ?? 0})`}
-                                        aria-label={`Kabar Kampanye (${c.updates?.length ?? 0})`}
+                                        title={`${t.admin.actions.updates} (${c.updates?.length ?? 0})`}
+                                        aria-label={`${t.admin.actions.updates} (${c.updates?.length ?? 0})`}
                                     >
                                         <Megaphone className="h-3.5 w-3.5" />
                                     </Button>
@@ -275,8 +275,8 @@ export default function CampaignsAdmin({ campaigns, categories }: CampaignsAdmin
                                         variant="warning"
                                         size="icon-sm"
                                         onClick={() => openEdit(c)}
-                                        title="Edit Kampanye"
-                                        aria-label="Edit Kampanye"
+                                        title={t.admin.actions.edit}
+                                        aria-label={t.admin.actions.edit}
                                     >
                                         <Edit3 className="h-3.5 w-3.5" />
                                     </Button>
@@ -284,8 +284,8 @@ export default function CampaignsAdmin({ campaigns, categories }: CampaignsAdmin
                                         variant="danger"
                                         size="icon-sm"
                                         onClick={() => destroyCampaign(c)}
-                                        title="Hapus Kampanye"
-                                        aria-label="Hapus Kampanye"
+                                        title={t.admin.actions.delete}
+                                        aria-label={t.admin.actions.delete}
                                     >
                                         <Trash2 className="h-3.5 w-3.5" />
                                     </Button>

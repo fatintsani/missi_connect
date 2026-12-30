@@ -34,7 +34,7 @@ export default function FinanceAdmin({
     filters,
     stats,
 }: FinanceAdminProps) {
-    const { locale } = useI18n();
+    const { locale, t } = useI18n();
     const { confirmDialog } = useFeedback();
     const [search, setSearch] = useState(filters.search || '');
     const [modalOpen, setModalOpen] = useState(false);
@@ -119,20 +119,20 @@ export default function FinanceAdmin({
     };
 
     return (
-        <AdminLayout title="Finance Management">
-            <Head title="Finance Management | MissiConnect Admin" />
+        <AdminLayout title={t.admin.pagesMeta.financeTitle}>
+            <Head title={`${t.admin.pagesMeta.financeTitle} | MissiConnect Admin`} />
 
             <div className="space-y-6">
                 <AdminPageHeader
-                    title="Manajemen Keuangan"
-                    description="Pencatatan kas masuk/keluar masjid dan laporan keuangan transparan."
+                    title={t.admin.pagesMeta.financeTitle}
+                    description={t.admin.pagesMeta.financeDesc}
                     actions={
                         <Button
                             variant="primary"
                             size="icon"
                             onClick={openCreate}
-                            title="Catat Transaksi"
-                            aria-label="Catat Transaksi"
+                            title={t.admin.actions.add}
+                            aria-label={t.admin.actions.add}
                         >
                             <Plus className="h-4 w-4" />
                         </Button>
@@ -167,7 +167,7 @@ export default function FinanceAdmin({
                 <AdminDataTable
                     data={transactions.data}
                     getRowKey={(tx) => tx.id}
-                    searchPlaceholder="Cari kode, judul, atau referensi..."
+                    searchPlaceholder={t.table.searchPlaceholder}
                     initialSearch={search}
                     onSearchSubmit={(q) => {
                         setSearch(q);
@@ -176,17 +176,17 @@ export default function FinanceAdmin({
                     filters={[
                         {
                             key: 'type',
-                            label: 'Semua Tipe',
+                            label: locale === 'id' ? 'Semua Tipe' : 'All Types',
                             value: filters.type,
                             options: [
-                                { value: 'income', label: 'Pemasukan (Income)' },
-                                { value: 'expense', label: 'Pengeluaran (Expense)' },
+                                { value: 'income', label: locale === 'id' ? 'Pemasukan (Income)' : 'Income' },
+                                { value: 'expense', label: locale === 'id' ? 'Pengeluaran (Expense)' : 'Expense' },
                             ],
                             onChange: (val) => applyFilters({ type: val }),
                         },
                         {
                             key: 'category',
-                            label: 'Semua Kategori',
+                            label: locale === 'id' ? 'Semua Kategori' : 'All Categories',
                             value: filters.category,
                             options: categories.map((cat) => ({ value: cat, label: cat })),
                             onChange: (val) => applyFilters({ category: val }),
@@ -198,14 +198,14 @@ export default function FinanceAdmin({
                             external
                             variant="info"
                             size="icon-sm"
-                            title="Export CSV"
-                            aria-label="Export CSV"
+                            title={t.admin.actions.exportCsv}
+                            aria-label={t.admin.actions.exportCsv}
                         >
                             <Download className="h-3.5 w-3.5" />
                         </Button>
                     }
-                    emptyTitle="Belum ada transaksi keuangan"
-                    emptyDescription="Catat pemasukan atau pengeluaran masjid untuk memulai buku kas."
+                    emptyTitle={t.table.emptyTitle}
+                    emptyDescription={t.table.emptyDescription}
                     serverPagination={{
                         currentPage: transactions.current_page,
                         lastPage: transactions.last_page,
@@ -215,7 +215,7 @@ export default function FinanceAdmin({
                     columns={[
                         {
                             key: 'date',
-                            label: 'Tanggal',
+                            label: t.admin.cols.date,
                             sortable: true,
                             sortValue: (tx) => tx.transaction_date,
                             render: (tx) => (
@@ -226,7 +226,7 @@ export default function FinanceAdmin({
                         },
                         {
                             key: 'title',
-                            label: 'Transaksi',
+                            label: t.admin.cols.transaction,
                             sortable: true,
                             sortValue: (tx) => tx.title,
                             render: (tx) => (
@@ -241,18 +241,24 @@ export default function FinanceAdmin({
                         },
                         {
                             key: 'type',
-                            label: 'Jenis',
+                            label: t.admin.cols.type,
                             sortable: true,
                             sortValue: (tx) => tx.type,
                             render: (tx) => (
                                 <Badge variant={tx.type === 'income' ? 'soft-green' : 'terracotta'}>
-                                    {tx.type === 'income' ? 'Pemasukan' : 'Pengeluaran'}
+                                    {tx.type === 'income'
+                                        ? locale === 'id'
+                                            ? 'Pemasukan'
+                                            : 'Income'
+                                        : locale === 'id'
+                                          ? 'Pengeluaran'
+                                          : 'Expense'}
                                 </Badge>
                             ),
                         },
                         {
                             key: 'amount',
-                            label: 'Nominal',
+                            label: t.admin.cols.amount,
                             align: 'right',
                             sortable: true,
                             sortValue: (tx) => tx.amount,
@@ -269,7 +275,7 @@ export default function FinanceAdmin({
                         },
                         {
                             key: 'actions',
-                            label: 'Aksi',
+                            label: t.admin.cols.actions,
                             align: 'right',
                             render: (tx) => (
                                 <div className="inline-flex items-center justify-end gap-1.5">
@@ -277,8 +283,8 @@ export default function FinanceAdmin({
                                         variant="warning"
                                         size="icon-sm"
                                         onClick={() => openEdit(tx)}
-                                        title="Edit Transaksi"
-                                        aria-label="Edit Transaksi"
+                                        title={t.admin.actions.edit}
+                                        aria-label={t.admin.actions.edit}
                                     >
                                         <Edit3 className="h-3.5 w-3.5" />
                                     </Button>
@@ -286,8 +292,8 @@ export default function FinanceAdmin({
                                         variant="danger"
                                         size="icon-sm"
                                         onClick={() => destroyTx(tx)}
-                                        title="Hapus Transaksi"
-                                        aria-label="Hapus Transaksi"
+                                        title={t.admin.actions.delete}
+                                        aria-label={t.admin.actions.delete}
                                     >
                                         <Trash2 className="h-3.5 w-3.5" />
                                     </Button>

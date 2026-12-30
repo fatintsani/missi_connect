@@ -10,6 +10,7 @@ import { Card } from '@/components/ui/Card';
 import { useFeedback } from '@/components/ui/Feedback';
 import { Checkbox, FileUpload, Input, Select } from '@/components/ui/FormControls';
 import { Modal } from '@/components/ui/Modal';
+import { useI18n } from '@/i18n';
 
 interface UserItem {
     id: number;
@@ -35,6 +36,7 @@ interface UsersRolesAdminProps {
 }
 
 export default function UsersRolesAdmin({ users, roles, filters }: UsersRolesAdminProps) {
+    const { locale, t } = useI18n();
     const { confirmDialog } = useFeedback();
     const [search, setSearch] = useState(filters.search || '');
     const [createModal, setCreateModal] = useState(false);
@@ -126,20 +128,20 @@ export default function UsersRolesAdmin({ users, roles, filters }: UsersRolesAdm
     };
 
     return (
-        <AdminLayout title="Users & Roles">
-            <Head title="Users & Roles | MissiConnect Admin" />
+        <AdminLayout title={t.admin.pagesMeta.usersTitle}>
+            <Head title={`${t.admin.pagesMeta.usersTitle} | MissiConnect Admin`} />
 
             <div className="space-y-6">
                 <AdminPageHeader
-                    title="Pengguna & Hak Akses"
-                    description="Pengelolaan akun pengurus, pengajar TPQ, wali santri, dan hak akses peran."
+                    title={t.admin.pagesMeta.usersTitle}
+                    description={t.admin.pagesMeta.usersDesc}
                     actions={
                         <Button
                             variant="primary"
                             size="icon"
                             onClick={() => setCreateModal(true)}
-                            title="Tambah Pengguna"
-                            aria-label="Tambah Pengguna"
+                            title={t.admin.actions.add}
+                            aria-label={t.admin.actions.add}
                         >
                             <Plus className="h-4 w-4" />
                         </Button>
@@ -161,7 +163,7 @@ export default function UsersRolesAdmin({ users, roles, filters }: UsersRolesAdm
                 <AdminDataTable
                     data={users}
                     getRowKey={(u) => u.id}
-                    searchPlaceholder="Cari nama, username, atau email..."
+                    searchPlaceholder={t.table.searchPlaceholder}
                     initialSearch={search}
                     onSearchSubmit={(q) => {
                         setSearch(q);
@@ -170,18 +172,18 @@ export default function UsersRolesAdmin({ users, roles, filters }: UsersRolesAdm
                     filters={[
                         {
                             key: 'role',
-                            label: 'Semua Peran',
+                            label: locale === 'id' ? 'Semua Peran' : 'All Roles',
                             value: filters.role,
                             options: roles.map((r) => ({ value: r.slug, label: r.name })),
                             onChange: (val) => applyFilter({ role: val }),
                         },
                     ]}
-                    emptyTitle="Belum ada pengguna"
-                    emptyDescription="Tambahkan akun pengurus, pengajar TPQ, atau wali santri."
+                    emptyTitle={t.table.emptyTitle}
+                    emptyDescription={t.table.emptyDescription}
                     columns={[
                         {
                             key: 'user',
-                            label: 'Pengguna',
+                            label: t.admin.cols.user,
                             sortable: true,
                             sortValue: (u) => u.name,
                             render: (u) => (
@@ -217,7 +219,7 @@ export default function UsersRolesAdmin({ users, roles, filters }: UsersRolesAdm
                         },
                         {
                             key: 'roles',
-                            label: 'Peran',
+                            label: t.admin.cols.roles,
                             render: (u) => (
                                 <div className="flex flex-wrap gap-1">
                                     {u.roles.map((r) => (
@@ -230,13 +232,13 @@ export default function UsersRolesAdmin({ users, roles, filters }: UsersRolesAdm
                         },
                         {
                             key: 'actions',
-                            label: 'Aksi',
+                            label: t.admin.cols.actions,
                             align: 'right',
                             render: (u) => (
                                 <div className="inline-flex items-center justify-end gap-1.5">
                                     <label
-                                        title="Upload Foto Profil"
-                                        aria-label="Upload Foto Profil"
+                                        title={t.admin.actions.uploadPhoto}
+                                        aria-label={t.admin.actions.uploadPhoto}
                                         className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] border border-grey-border bg-white text-dark-green transition-colors hover:bg-ivory"
                                     >
                                         <Camera className="h-3.5 w-3.5" />
@@ -253,8 +255,8 @@ export default function UsersRolesAdmin({ users, roles, filters }: UsersRolesAdm
                                         variant="warning"
                                         size="icon-sm"
                                         onClick={() => openEditRoles(u)}
-                                        title="Atur Peran"
-                                        aria-label="Atur Peran"
+                                        title={t.admin.actions.manageRoles}
+                                        aria-label={t.admin.actions.manageRoles}
                                     >
                                         <ShieldCheck className="h-3.5 w-3.5" />
                                     </Button>
@@ -262,8 +264,8 @@ export default function UsersRolesAdmin({ users, roles, filters }: UsersRolesAdm
                                         variant="danger"
                                         size="icon-sm"
                                         onClick={() => deleteUser(u)}
-                                        title="Hapus Pengguna"
-                                        aria-label="Hapus Pengguna"
+                                        title={t.admin.actions.delete}
+                                        aria-label={t.admin.actions.delete}
                                     >
                                         <Trash2 className="h-3.5 w-3.5" />
                                     </Button>

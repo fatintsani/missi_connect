@@ -102,8 +102,8 @@ export default function EventsAdmin({ events, programs }: EventsAdminProps) {
 
             <div className="space-y-6">
                 <AdminPageHeader
-                    title={t.admin.eventsTitle}
-                    description={t.admin.eventsDesc}
+                    title={t.admin.pagesMeta.eventsTitle}
+                    description={t.admin.pagesMeta.eventsDesc}
                     actions={
                         <Button
                             variant="primary"
@@ -120,24 +120,24 @@ export default function EventsAdmin({ events, programs }: EventsAdminProps) {
                 <AdminDataTable
                     data={events}
                     getRowKey={(ev) => ev.id}
-                    searchPlaceholder="Cari judul agenda atau pemateri..."
+                    searchPlaceholder={t.table.searchPlaceholder}
                     searchValue={(ev) => `${ev.title} ${ev.speaker ?? ''} ${ev.category}`}
                     filters={[
                         {
                             key: 'category',
-                            label: 'Semua Kategori',
+                            label: locale === 'id' ? 'Semua Kategori' : 'All Categories',
                             options: [
                                 { value: 'kajian', label: 'Kajian' },
                                 { value: 'tpq', label: 'TPQ' },
-                                { value: 'social', label: 'Sosial' },
-                                { value: 'community', label: 'Komunitas' },
+                                { value: 'social', label: locale === 'id' ? 'Sosial' : 'Social' },
+                                { value: 'community', label: locale === 'id' ? 'Komunitas' : 'Community' },
                                 { value: 'ramadan', label: 'Ramadan' },
                             ],
                             match: (ev, val) => ev.category === val,
                         },
                         {
                             key: 'status',
-                            label: 'Semua Status',
+                            label: locale === 'id' ? 'Semua Status' : 'All Statuses',
                             options: [
                                 { value: 'published', label: 'Published' },
                                 { value: 'draft', label: 'Draft' },
@@ -145,12 +145,12 @@ export default function EventsAdmin({ events, programs }: EventsAdminProps) {
                             match: (ev, val) => ev.status === val,
                         },
                     ]}
-                    emptyTitle="Belum ada agenda"
-                    emptyDescription="Tambahkan jadwal kajian atau kegiatan masjid agar tampil di halaman publik."
+                    emptyTitle={t.table.emptyTitle}
+                    emptyDescription={t.table.emptyDescription}
                     columns={[
                         {
                             key: 'title',
-                            label: 'Agenda & Pemateri',
+                            label: t.admin.cols.eventSpeaker,
                             sortable: true,
                             sortValue: (ev) => ev.title,
                             render: (ev) => (
@@ -164,7 +164,7 @@ export default function EventsAdmin({ events, programs }: EventsAdminProps) {
                         },
                         {
                             key: 'category',
-                            label: 'Kategori',
+                            label: t.admin.cols.category,
                             sortable: true,
                             sortValue: (ev) => ev.category,
                             render: (ev) => (
@@ -175,7 +175,7 @@ export default function EventsAdmin({ events, programs }: EventsAdminProps) {
                         },
                         {
                             key: 'starts_at',
-                            label: 'Jadwal',
+                            label: t.admin.cols.schedule,
                             sortable: true,
                             sortValue: (ev) => ev.starts_at,
                             render: (ev) => (
@@ -186,7 +186,7 @@ export default function EventsAdmin({ events, programs }: EventsAdminProps) {
                         },
                         {
                             key: 'status',
-                            label: 'Status',
+                            label: t.admin.cols.status,
                             sortable: true,
                             sortValue: (ev) => ev.status,
                             render: (ev) => (
@@ -197,7 +197,7 @@ export default function EventsAdmin({ events, programs }: EventsAdminProps) {
                         },
                         {
                             key: 'actions',
-                            label: 'Aksi',
+                            label: t.admin.cols.actions,
                             align: 'right',
                             render: (ev) => (
                                 <div className="inline-flex items-center justify-end gap-1.5">
@@ -205,8 +205,8 @@ export default function EventsAdmin({ events, programs }: EventsAdminProps) {
                                         variant="warning"
                                         size="icon-sm"
                                         onClick={() => openEdit(ev)}
-                                        title="Edit Agenda"
-                                        aria-label="Edit Agenda"
+                                        title={t.admin.actions.edit}
+                                        aria-label={t.admin.actions.edit}
                                     >
                                         <Edit3 className="h-3.5 w-3.5" />
                                     </Button>
@@ -214,8 +214,8 @@ export default function EventsAdmin({ events, programs }: EventsAdminProps) {
                                         variant="danger"
                                         size="icon-sm"
                                         onClick={() => destroy(ev)}
-                                        title="Hapus Agenda"
-                                        aria-label="Hapus Agenda"
+                                        title={t.admin.actions.delete}
+                                        aria-label={t.admin.actions.delete}
                                     >
                                         <Trash2 className="h-3.5 w-3.5" />
                                     </Button>

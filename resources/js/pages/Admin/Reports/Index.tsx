@@ -33,7 +33,7 @@ interface ReportsAdminProps {
 }
 
 export default function ReportsAdmin({ summary, logs, filters }: ReportsAdminProps) {
-    const { locale } = useI18n();
+    const { locale, t } = useI18n();
     const [search, setSearch] = useState(filters.search || '');
 
     const applyFilter = (next: Partial<typeof filters>) => {
@@ -49,21 +49,21 @@ export default function ReportsAdmin({ summary, logs, filters }: ReportsAdminPro
     };
 
     return (
-        <AdminLayout title="Reports & Audit Logs">
-            <Head title="Reports & Audit Logs | MissiConnect Admin" />
+        <AdminLayout title={t.admin.pagesMeta.reportsTitle}>
+            <Head title={`${t.admin.pagesMeta.reportsTitle} | MissiConnect Admin`} />
 
             <div className="space-y-6">
                 <AdminPageHeader
-                    title="Laporan & Audit Aktivitas"
-                    description="Laporan terpadu ekosistem MissiConnect dan jejak audit aktivitas admin."
+                    title={t.admin.pagesMeta.reportsTitle}
+                    description={t.admin.pagesMeta.reportsDesc}
                     actions={
                         <Button
                             href="/admin/reports/export"
                             external
                             variant="info"
                             size="icon"
-                            title="Export Ringkasan CSV"
-                            aria-label="Export Ringkasan CSV"
+                            title={t.admin.actions.exportCsv}
+                            aria-label={t.admin.actions.exportCsv}
                         >
                             <Download className="h-4 w-4" />
                         </Button>
@@ -150,7 +150,7 @@ export default function ReportsAdmin({ summary, logs, filters }: ReportsAdminPro
                     <AdminDataTable
                         data={logs.data}
                         getRowKey={(log) => log.id}
-                        searchPlaceholder="Cari deskripsi log..."
+                        searchPlaceholder={t.table.searchPlaceholder}
                         initialSearch={search}
                         onSearchSubmit={(q) => {
                             setSearch(q);
@@ -159,21 +159,21 @@ export default function ReportsAdmin({ summary, logs, filters }: ReportsAdminPro
                         filters={[
                             {
                                 key: 'action',
-                                label: 'Semua Modul',
+                                label: locale === 'id' ? 'Semua Modul' : 'All Modules',
                                 value: filters.action,
                                 options: [
                                     { value: 'program', label: 'Program' },
-                                    { value: 'donation', label: 'Donasi' },
-                                    { value: 'finance', label: 'Keuangan' },
-                                    { value: 'facility', label: 'Fasilitas' },
+                                    { value: 'donation', label: locale === 'id' ? 'Donasi' : 'Donation' },
+                                    { value: 'finance', label: locale === 'id' ? 'Keuangan' : 'Finance' },
+                                    { value: 'facility', label: locale === 'id' ? 'Fasilitas' : 'Facility' },
                                     { value: 'tpq', label: 'TPQ' },
-                                    { value: 'user', label: 'Pengguna' },
+                                    { value: 'user', label: locale === 'id' ? 'Pengguna' : 'User' },
                                 ],
                                 onChange: (val) => applyFilter({ action: val }),
                             },
                         ]}
-                        emptyTitle="Belum ada log aktivitas"
-                        emptyDescription="Catatan aktivitas admin dan sistem akan terekam di sini."
+                        emptyTitle={t.table.emptyTitle}
+                        emptyDescription={t.table.emptyDescription}
                         serverPagination={{
                             currentPage: logs.current_page,
                             lastPage: logs.last_page,
@@ -183,14 +183,14 @@ export default function ReportsAdmin({ summary, logs, filters }: ReportsAdminPro
                         columns={[
                             {
                                 key: 'action',
-                                label: 'Aksi',
+                                label: t.admin.cols.action,
                                 sortable: true,
                                 sortValue: (l) => l.action,
                                 render: (l) => <Badge variant="outline">{l.action}</Badge>,
                             },
                             {
                                 key: 'actor',
-                                label: 'Pengguna',
+                                label: t.admin.cols.actor,
                                 sortable: true,
                                 sortValue: (l) => l.user?.name || 'System',
                                 render: (l) => (
@@ -201,7 +201,7 @@ export default function ReportsAdmin({ summary, logs, filters }: ReportsAdminPro
                             },
                             {
                                 key: 'description',
-                                label: 'Deskripsi',
+                                label: t.admin.cols.description,
                                 render: (l) => (
                                     <span className="text-xs text-dark-green/90">
                                         {l.description}
@@ -210,7 +210,7 @@ export default function ReportsAdmin({ summary, logs, filters }: ReportsAdminPro
                             },
                             {
                                 key: 'created_at',
-                                label: 'Waktu',
+                                label: t.admin.cols.time,
                                 align: 'right',
                                 sortable: true,
                                 sortValue: (l) => l.created_at,

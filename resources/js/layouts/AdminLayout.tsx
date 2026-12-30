@@ -43,36 +43,6 @@ interface NavItem {
     children?: { label: string; href: string }[];
 }
 
-const primaryNavItems: NavItem[] = [
-    { label: 'Home', href: '/admin', icon: Home },
-    { label: 'Registrations', href: '/admin/registrations', icon: ClipboardList },
-    { label: 'Programs', href: '/admin/programs', icon: Compass },
-    { label: 'Community', href: '/admin/community', icon: Users },
-    { label: 'Events', href: '/admin/events', icon: CalendarDays },
-    { label: 'Donations', href: '/admin/donations', icon: HeartHandshake },
-    { label: 'TPQ', href: '/admin/tpq', icon: GraduationCap },
-    { label: 'Finance', href: '/admin/finance', icon: Wallet },
-    {
-        label: 'Analytics',
-        href: '/admin/reports',
-        icon: BarChart2,
-        children: [
-            { label: 'Reports', href: '/admin/reports' },
-            { label: 'Live View', href: '/admin' },
-        ],
-    },
-];
-
-const channelNavItems: NavItem[] = [
-    { label: 'Website CMS', href: '/admin/cms', icon: FileEdit },
-    { label: 'Gallery & Media', href: '/admin/galleries', icon: ImageIcon },
-];
-
-const systemNavItems: NavItem[] = [
-    { label: 'Facilities', href: '/admin/facilities', icon: Building2 },
-    { label: 'Users & Roles', href: '/admin/users-roles', icon: ShieldCheck },
-];
-
 interface AdminLayoutProps {
     title: string;
     headerActions?: React.ReactNode;
@@ -83,6 +53,45 @@ export function AdminLayout({ title, headerActions, children }: AdminLayoutProps
     const { url, props } = usePage<SharedProps>();
     const { auth, flash, adminNotifications } = props;
     const { locale, setLocale, t } = useI18n();
+
+    const primaryNavItems: NavItem[] = useMemo(
+        () => [
+            { label: t.admin.nav.home, href: '/admin', icon: Home },
+            { label: t.admin.nav.registrations, href: '/admin/registrations', icon: ClipboardList },
+            { label: t.admin.nav.programs, href: '/admin/programs', icon: Compass },
+            { label: t.admin.nav.community, href: '/admin/community', icon: Users },
+            { label: t.admin.nav.events, href: '/admin/events', icon: CalendarDays },
+            { label: t.admin.nav.donations, href: '/admin/donations', icon: HeartHandshake },
+            { label: t.admin.nav.tpq, href: '/admin/tpq', icon: GraduationCap },
+            { label: t.admin.nav.finance, href: '/admin/finance', icon: Wallet },
+            {
+                label: t.admin.nav.analytics,
+                href: '/admin/reports',
+                icon: BarChart2,
+                children: [
+                    { label: t.admin.nav.reports, href: '/admin/reports' },
+                    { label: t.admin.nav.liveView, href: '/admin' },
+                ],
+            },
+        ],
+        [t],
+    );
+
+    const channelNavItems: NavItem[] = useMemo(
+        () => [
+            { label: t.admin.nav.cms, href: '/admin/cms', icon: FileEdit },
+            { label: t.admin.nav.galleries, href: '/admin/galleries', icon: ImageIcon },
+        ],
+        [t],
+    );
+
+    const systemNavItems: NavItem[] = useMemo(
+        () => [
+            { label: t.admin.nav.facilities, href: '/admin/facilities', icon: Building2 },
+            { label: t.admin.nav.usersRoles, href: '/admin/users-roles', icon: ShieldCheck },
+        ],
+        [t],
+    );
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [sidebarHovered, setSidebarHovered] = useState(false);
     const [sidebarLocked, setSidebarLocked] = useState(false);
@@ -332,7 +341,7 @@ export function AdminLayout({ title, headerActions, children }: AdminLayoutProps
                             type="search"
                             value={navQuery}
                             onChange={(e) => setNavQuery(e.target.value)}
-                            placeholder="Search"
+                            placeholder={t.admin.nav.searchPlaceholder}
                             className="h-[34px] w-full rounded-[9px] border border-dark-green-700/70 bg-dark-green-800 pr-9 pl-8 text-[12.5px] text-white placeholder:text-soft-green/60 transition-colors focus:border-soft-green focus:bg-dark-green-700/60 focus:outline-none"
                         />
                         <span className="pointer-events-none absolute right-2.5 text-[11px] font-medium text-soft-green/60">
@@ -363,7 +372,7 @@ export function AdminLayout({ title, headerActions, children }: AdminLayoutProps
                     <div className="mt-4">
                         {(!sidebarCollapsed || isMobile) && (
                             <div className="mb-1 flex items-center gap-1 px-2.5 text-[11px] font-medium text-soft-green/65">
-                                <span>{locale === 'id' ? 'Saluran publik' : 'Sales channels'}</span>
+                                <span>{t.admin.nav.salesChannels}</span>
                                 <ChevronRight className="h-3 w-3" />
                             </div>
                         )}

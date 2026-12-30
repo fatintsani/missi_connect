@@ -44,7 +44,7 @@ export default function DonationsAdmin({
     filters,
     stats,
 }: DonationsAdminProps) {
-    const { locale } = useI18n();
+    const { locale, t } = useI18n();
     const [search, setSearch] = useState(filters.search || '');
     const [selected, setSelected] = useState<Donation | null>(null);
 
@@ -122,20 +122,20 @@ export default function DonationsAdmin({
     };
 
     return (
-        <AdminLayout title="Donations & Verification">
-            <Head title="Donations & Verification | MissiConnect Admin" />
+        <AdminLayout title={t.admin.pagesMeta.donationsTitle}>
+            <Head title={`${t.admin.pagesMeta.donationsTitle} | MissiConnect Admin`} />
 
             <div className="space-y-6">
                 <AdminPageHeader
-                    title="Donasi & Verifikasi"
-                    description="Verifikasi konfirmasi donasi dan kelola transparansi dana terkumpul."
+                    title={t.admin.pagesMeta.donationsTitle}
+                    description={t.admin.pagesMeta.donationsDesc}
                     actions={
                         <Button
                             href="/admin/campaigns"
                             variant="info"
                             size="icon"
-                            title="Kelola Kampanye & QRIS"
-                            aria-label="Kelola Kampanye & QRIS"
+                            title={t.admin.actions.manageCampaigns}
+                            aria-label={t.admin.actions.manageCampaigns}
                         >
                             <Megaphone className="h-4 w-4" />
                         </Button>
@@ -179,7 +179,7 @@ export default function DonationsAdmin({
                 <AdminDataTable
                     data={donations.data}
                     getRowKey={(d) => d.id}
-                    searchPlaceholder="Cari kode, donatur, email, atau referensi..."
+                    searchPlaceholder={t.table.searchPlaceholder}
                     initialSearch={search}
                     onSearchSubmit={(q) => {
                         setSearch(q);
@@ -188,14 +188,14 @@ export default function DonationsAdmin({
                     filters={[
                         {
                             key: 'campaign_id',
-                            label: 'Semua Kampanye',
+                            label: locale === 'id' ? 'Semua Kampanye' : 'All Campaigns',
                             value: filters.campaign_id,
                             options: campaigns.map((c) => ({ value: String(c.id), label: c.title })),
                             onChange: (val) => applyFilters({ campaign_id: val }),
                         },
                         {
                             key: 'status',
-                            label: 'Semua Status',
+                            label: locale === 'id' ? 'Semua Status' : 'All Statuses',
                             value: filters.status,
                             options: [
                                 { value: 'pending', label: 'Pending' },
@@ -212,14 +212,14 @@ export default function DonationsAdmin({
                             external
                             variant="info"
                             size="icon-sm"
-                            title="Export CSV"
-                            aria-label="Export CSV"
+                            title={t.admin.actions.exportCsv}
+                            aria-label={t.admin.actions.exportCsv}
                         >
                             <Download className="h-3.5 w-3.5" />
                         </Button>
                     }
-                    emptyTitle="Belum ada data donasi"
-                    emptyDescription="Konfirmasi donasi dari halaman publik akan muncul di sini untuk diverifikasi."
+                    emptyTitle={t.table.emptyTitle}
+                    emptyDescription={t.table.emptyDescription}
                     serverPagination={{
                         currentPage: donations.current_page,
                         lastPage: donations.last_page,
@@ -229,7 +229,7 @@ export default function DonationsAdmin({
                     columns={[
                         {
                             key: 'date',
-                            label: 'Tanggal',
+                            label: t.admin.cols.date,
                             sortable: true,
                             sortValue: (d) => d.created_at,
                             render: (d) => (
@@ -240,24 +240,24 @@ export default function DonationsAdmin({
                         },
                         {
                             key: 'donor',
-                            label: 'Donatur & Kampanye',
+                            label: t.admin.cols.donorCampaign,
                             sortable: true,
                             sortValue: (d) => d.donor_name,
                             render: (d) => (
                                 <div className="min-w-[180px]">
                                     <p className="font-semibold text-dark-green">
                                         {d.donor_name}
-                                        {d.is_anonymous ? ' (Anonim)' : ''}
+                                        {d.is_anonymous ? (locale === 'id' ? ' (Anonim)' : ' (Anonymous)') : ''}
                                     </p>
                                     <p className="truncate text-xs text-grey max-w-xs">
-                                        {d.campaign?.title || 'Donasi Umum'}
+                                        {d.campaign?.title || (locale === 'id' ? 'Donasi Umum' : 'General Donation')}
                                     </p>
                                 </div>
                             ),
                         },
                         {
                             key: 'amount',
-                            label: 'Nominal',
+                            label: t.admin.cols.amount,
                             sortable: true,
                             sortValue: (d) => d.amount,
                             render: (d) => (
@@ -273,7 +273,7 @@ export default function DonationsAdmin({
                         },
                         {
                             key: 'status',
-                            label: 'Status',
+                            label: t.admin.cols.status,
                             sortable: true,
                             sortValue: (d) => d.status,
                             render: (d) => (
@@ -282,7 +282,7 @@ export default function DonationsAdmin({
                         },
                         {
                             key: 'actions',
-                            label: 'Aksi',
+                            label: t.admin.cols.actions,
                             align: 'right',
                             render: (d) => (
                                 <div className="inline-flex items-center justify-end gap-1.5">
@@ -291,8 +291,8 @@ export default function DonationsAdmin({
                                             variant="success"
                                             size="icon-sm"
                                             onClick={() => quickVerify(d)}
-                                            title="Verifikasi Donasi"
-                                            aria-label="Verifikasi Donasi"
+                                            title={t.admin.actions.verify}
+                                            aria-label={t.admin.actions.verify}
                                         >
                                             <ShieldCheck className="h-3.5 w-3.5" />
                                         </Button>
@@ -301,8 +301,8 @@ export default function DonationsAdmin({
                                         variant="info"
                                         size="icon-sm"
                                         onClick={() => openReview(d)}
-                                        title="Detail & Bukti"
-                                        aria-label="Detail & Bukti"
+                                        title={t.admin.actions.view}
+                                        aria-label={t.admin.actions.view}
                                     >
                                         <Eye className="h-3.5 w-3.5" />
                                     </Button>

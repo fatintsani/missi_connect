@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from 'lucide-react';
+import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 
 export type AlertType = 'info' | 'success' | 'warning' | 'error';
@@ -93,8 +94,15 @@ export function AlertBanner({
     onClose?: () => void;
     className?: string;
 }) {
+    const { t } = useI18n();
     const meta = alertMeta[type];
     const Icon = meta.icon;
+    const defaultTitleMap: Record<AlertType, string> = {
+        info: t.feedback.infoTitle,
+        success: t.feedback.successTitle,
+        warning: t.feedback.warningTitle,
+        error: t.feedback.errorTitle,
+    };
 
     return (
         <div
@@ -109,14 +117,14 @@ export function AlertBanner({
             </div>
             <div className="flex flex-1 items-start justify-between gap-3 px-4 py-3">
                 <div className="min-w-0">
-                    <p className="text-sm font-bold text-dark-green">{title || meta.defaultTitle}</p>
+                    <p className="text-sm font-bold text-dark-green">{title || defaultTitleMap[type]}</p>
                     <p className="mt-0.5 text-xs leading-relaxed text-grey">{message}</p>
                 </div>
                 {onClose && (
                     <button
                         type="button"
                         onClick={onClose}
-                        aria-label="Close"
+                        aria-label={t.feedback.close}
                         className="shrink-0 cursor-pointer rounded-md p-1 text-grey transition-colors hover:bg-ivory hover:text-dark-green"
                     >
                         <X className="h-4 w-4" aria-hidden="true" />
@@ -128,6 +136,7 @@ export function AlertBanner({
 }
 
 export function FeedbackProvider({ children }: { children: React.ReactNode }) {
+    const { t } = useI18n();
     const shouldReduceMotion = useReducedMotion();
     const [toasts, setToasts] = useState<ToastItem[]>([]);
     const [dialog, setDialog] = useState<
@@ -279,7 +288,7 @@ export function FeedbackProvider({ children }: { children: React.ReactNode }) {
                                     onClick={handleCancel}
                                     className="cursor-pointer rounded-[10px] border border-grey-border bg-white px-4 py-2 text-sm font-semibold text-dark-green transition-colors hover:bg-ivory"
                                 >
-                                    {dialog.options.cancelLabel || 'Batal'}
+                                    {dialog.options.cancelLabel || t.feedback.cancel}
                                 </button>
                                 <button
                                     type="submit"
@@ -290,7 +299,7 @@ export function FeedbackProvider({ children }: { children: React.ReactNode }) {
                                             : 'bg-[#173F35] hover:bg-[#215447]',
                                     )}
                                 >
-                                    {dialog.options.confirmLabel || 'Konfirmasi'}
+                                    {dialog.options.confirmLabel || t.feedback.confirm}
                                 </button>
                             </div>
                         </motion.form>

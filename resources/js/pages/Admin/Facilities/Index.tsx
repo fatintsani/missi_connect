@@ -10,6 +10,7 @@ import { Card } from '@/components/ui/Card';
 import { useFeedback } from '@/components/ui/Feedback';
 import { Input, Select, Textarea } from '@/components/ui/FormControls';
 import { Modal } from '@/components/ui/Modal';
+import { useI18n } from '@/i18n';
 import type { FacilityItem } from '@/types';
 
 interface FacilitiesAdminProps {
@@ -30,6 +31,7 @@ export default function FacilitiesAdmin({
     filters,
     stats,
 }: FacilitiesAdminProps) {
+    const { locale, t } = useI18n();
     const { confirmDialog } = useFeedback();
     const [search, setSearch] = useState(filters.search || '');
     const [modalOpen, setModalOpen] = useState(false);
@@ -107,20 +109,20 @@ export default function FacilitiesAdmin({
     };
 
     return (
-        <AdminLayout title="Facility Management">
-            <Head title="Facility Management | MissiConnect Admin" />
+        <AdminLayout title={t.admin.pagesMeta.facilitiesTitle}>
+            <Head title={`${t.admin.pagesMeta.facilitiesTitle} | MissiConnect Admin`} />
 
             <div className="space-y-6">
                 <AdminPageHeader
-                    title="Manajemen Fasilitas"
-                    description="Inventarisasi ruangan, kondisi aset, dan pemeliharaan fasilitas masjid."
+                    title={t.admin.pagesMeta.facilitiesTitle}
+                    description={t.admin.pagesMeta.facilitiesDesc}
                     actions={
                         <Button
                             variant="primary"
                             size="icon"
                             onClick={openCreate}
-                            title="Tambah Fasilitas"
-                            aria-label="Tambah Fasilitas"
+                            title={t.admin.actions.add}
+                            aria-label={t.admin.actions.add}
                         >
                             <Plus className="h-4 w-4" />
                         </Button>
@@ -151,7 +153,7 @@ export default function FacilitiesAdmin({
                 <AdminDataTable
                     data={facilities}
                     getRowKey={(f) => f.id}
-                    searchPlaceholder="Cari kode, nama, atau lokasi fasilitas..."
+                    searchPlaceholder={t.table.searchPlaceholder}
                     initialSearch={search}
                     onSearchSubmit={(q) => {
                         setSearch(q);
@@ -160,22 +162,22 @@ export default function FacilitiesAdmin({
                     filters={[
                         {
                             key: 'condition',
-                            label: 'Semua Kondisi',
+                            label: locale === 'id' ? 'Semua Kondisi' : 'All Conditions',
                             value: filters.condition,
                             options: [
-                                { value: 'good', label: 'Baik (Good)' },
-                                { value: 'needs_maintenance', label: 'Perlu Perawatan' },
-                                { value: 'under_repair', label: 'Dalam Perbaikan' },
+                                { value: 'good', label: locale === 'id' ? 'Baik (Good)' : 'Good' },
+                                { value: 'needs_maintenance', label: locale === 'id' ? 'Perlu Perawatan' : 'Needs Maintenance' },
+                                { value: 'under_repair', label: locale === 'id' ? 'Dalam Perbaikan' : 'Under Repair' },
                             ],
                             onChange: (val) => applyFilter({ condition: val }),
                         },
                     ]}
-                    emptyTitle="Belum ada data fasilitas"
-                    emptyDescription="Tambahkan ruangan atau inventaris masjid untuk memantau kondisinya."
+                    emptyTitle={t.table.emptyTitle}
+                    emptyDescription={t.table.emptyDescription}
                     columns={[
                         {
                             key: 'name',
-                            label: 'Fasilitas',
+                            label: t.admin.cols.facility,
                             sortable: true,
                             sortValue: (f) => f.name,
                             render: (f) => (
@@ -184,7 +186,7 @@ export default function FacilitiesAdmin({
                         },
                         {
                             key: 'category',
-                            label: 'Kategori & Lokasi',
+                            label: t.admin.cols.categoryLocation,
                             sortable: true,
                             sortValue: (f) => f.category,
                             render: (f) => (
@@ -192,14 +194,14 @@ export default function FacilitiesAdmin({
                                     <p className="font-medium text-dark-green/85">{f.category}</p>
                                     <p className="text-grey">
                                         {f.location || '-'}
-                                        {f.capacity ? ` • Kapasitas ${f.capacity}` : ''}
+                                        {f.capacity ? ` • ${locale === 'id' ? 'Kapasitas' : 'Cap.'} ${f.capacity}` : ''}
                                     </p>
                                 </div>
                             ),
                         },
                         {
                             key: 'condition',
-                            label: 'Kondisi',
+                            label: t.admin.cols.condition,
                             sortable: true,
                             sortValue: (f) => f.condition,
                             render: (f) => (
@@ -210,7 +212,7 @@ export default function FacilitiesAdmin({
                         },
                         {
                             key: 'status',
-                            label: 'Status',
+                            label: t.admin.cols.status,
                             sortable: true,
                             sortValue: (f) => f.status,
                             render: (f) => (
@@ -221,7 +223,7 @@ export default function FacilitiesAdmin({
                         },
                         {
                             key: 'actions',
-                            label: 'Aksi',
+                            label: t.admin.cols.actions,
                             align: 'right',
                             render: (f) => (
                                 <div className="inline-flex items-center justify-end gap-1.5">
@@ -229,8 +231,8 @@ export default function FacilitiesAdmin({
                                         variant="warning"
                                         size="icon-sm"
                                         onClick={() => openEdit(f)}
-                                        title="Edit Fasilitas"
-                                        aria-label="Edit Fasilitas"
+                                        title={t.admin.actions.edit}
+                                        aria-label={t.admin.actions.edit}
                                     >
                                         <Edit3 className="h-3.5 w-3.5" />
                                     </Button>
@@ -238,8 +240,8 @@ export default function FacilitiesAdmin({
                                         variant="danger"
                                         size="icon-sm"
                                         onClick={() => destroyFac(f)}
-                                        title="Hapus Fasilitas"
-                                        aria-label="Hapus Fasilitas"
+                                        title={t.admin.actions.delete}
+                                        aria-label={t.admin.actions.delete}
                                     >
                                         <Trash2 className="h-3.5 w-3.5" />
                                     </Button>

@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input, Select, Textarea } from '@/components/ui/FormControls';
 import { Modal } from '@/components/ui/Modal';
+import { useI18n } from '@/i18n';
 import type { TpqAnnouncement, TpqClassItem, TpqStudent, TpqTeacher } from '@/types';
 
 interface TpqAdminProps {
@@ -130,13 +131,13 @@ export default function TpqAdmin({
     };
 
     return (
-        <AdminLayout title="TPQ Management">
-            <Head title="TPQ Management | MissiConnect Admin" />
+        <AdminLayout title={useI18n().t.admin.pagesMeta.tpqTitle}>
+            <Head title={`${useI18n().t.admin.pagesMeta.tpqTitle} | MissiConnect Admin`} />
 
             <div className="space-y-6">
                 <AdminPageHeader
-                    title="Manajemen TPQ Missi Islam"
-                    description="Kelola data santri, kelas belajar, daftar pengajar, dan pengumuman portal TPQ."
+                    title={useI18n().t.admin.pagesMeta.tpqTitle}
+                    description={useI18n().t.admin.pagesMeta.tpqDesc}
                 />
 
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

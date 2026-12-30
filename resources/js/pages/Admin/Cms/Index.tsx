@@ -108,13 +108,13 @@ export default function CmsIndex({ sections, pages, prayers, messages }: CmsInde
     };
 
     return (
-        <AdminLayout title={t.admin.cmsTitle}>
-            <Head title={`${t.admin.cmsTitle} | MissiConnect`} />
+        <AdminLayout title={t.admin.pagesMeta.cmsTitle}>
+            <Head title={`${t.admin.pagesMeta.cmsTitle} | MissiConnect`} />
 
             <div className="space-y-6">
                 <AdminPageHeader
-                    title={t.admin.cmsTitle}
-                    description="Kelola section halaman utama, jadwal shalat, halaman profil, dan pesan masuk dari jamaah."
+                    title={t.admin.pagesMeta.cmsTitle}
+                    description={t.admin.pagesMeta.cmsDesc}
                     actions={
                         <Button
                             href="/"
@@ -151,14 +151,14 @@ export default function CmsIndex({ sections, pages, prayers, messages }: CmsInde
                     <AdminDataTable
                         data={sections}
                         getRowKey={(s) => s.id}
-                        searchPlaceholder="Cari section atau judul..."
+                        searchPlaceholder={t.table.searchPlaceholder}
                         searchValue={(s) => `${s.key} ${s.title} ${s.subtitle ?? ''}`}
-                        emptyTitle="Belum ada section"
-                        emptyDescription="Section halaman utama akan muncul di sini."
+                        emptyTitle={t.table.emptyTitle}
+                        emptyDescription={t.table.emptyDescription}
                         columns={[
                             {
                                 key: 'sort_order',
-                                label: 'Urutan',
+                                label: t.admin.cols.order,
                                 sortable: true,
                                 sortValue: (s) => s.sort_order,
                                 render: (s) => (
@@ -169,7 +169,7 @@ export default function CmsIndex({ sections, pages, prayers, messages }: CmsInde
                             },
                             {
                                 key: 'title',
-                                label: 'Section',
+                                label: t.admin.cols.section,
                                 sortable: true,
                                 sortValue: (s) => s.title,
                                 render: (s) => (
@@ -222,25 +222,25 @@ export default function CmsIndex({ sections, pages, prayers, messages }: CmsInde
                     <AdminDataTable
                         data={pages}
                         getRowKey={(p) => p.id}
-                        searchPlaceholder="Cari judul atau slug halaman..."
+                        searchPlaceholder={t.table.searchPlaceholder}
                         searchValue={(p) => `${p.title} ${p.slug}`}
                         toolbarRight={
                             <Button
                                 variant="primary"
                                 size="icon-sm"
                                 onClick={openPageCreate}
-                                title="Buat Halaman Baru"
-                                aria-label="Buat Halaman Baru"
+                                title={t.admin.actions.createPage}
+                                aria-label={t.admin.actions.createPage}
                             >
                                 <Plus className="h-3.5 w-3.5" />
                             </Button>
                         }
-                        emptyTitle="Belum ada halaman"
-                        emptyDescription="Tambahkan halaman statis untuk website masjid."
+                        emptyTitle={t.table.emptyTitle}
+                        emptyDescription={t.table.emptyDescription}
                         columns={[
                             {
                                 key: 'title',
-                                label: 'Halaman',
+                                label: t.admin.cols.page,
                                 sortable: true,
                                 sortValue: (p) => p.title,
                                 render: (p) => (
@@ -267,15 +267,15 @@ export default function CmsIndex({ sections, pages, prayers, messages }: CmsInde
                             },
                             {
                                 key: 'actions',
-                                label: 'Aksi',
+                                label: t.admin.cols.actions,
                                 align: 'right',
                                 render: (p) => (
                                     <Button
                                         variant="warning"
                                         size="icon-sm"
                                         onClick={() => openPageEdit(p)}
-                                        title="Edit Halaman"
-                                        aria-label="Edit Halaman"
+                                        title={t.admin.actions.edit}
+                                        aria-label={t.admin.actions.edit}
                                     >
                                         <Edit3 className="h-3.5 w-3.5" />
                                     </Button>
@@ -289,12 +289,12 @@ export default function CmsIndex({ sections, pages, prayers, messages }: CmsInde
                     <AdminDataTable
                         data={messages}
                         getRowKey={(m) => m.id}
-                        searchPlaceholder="Cari pengirim atau subjek pesan..."
+                        searchPlaceholder={t.table.searchPlaceholder}
                         searchValue={(m) => `${m.name} ${m.email} ${m.subject} ${m.message}`}
                         filters={[
                             {
                                 key: 'status',
-                                label: 'Semua Status',
+                                label: t.admin.cols.status,
                                 options: [
                                     { value: 'new', label: 'New' },
                                     { value: 'read', label: 'Read' },
@@ -303,12 +303,12 @@ export default function CmsIndex({ sections, pages, prayers, messages }: CmsInde
                                 match: (m, val) => m.status === val,
                             },
                         ]}
-                        emptyTitle="Belum ada pesan masuk"
-                        emptyDescription="Pesan dari formulir kontak publik akan muncul di sini."
+                        emptyTitle={t.table.emptyTitle}
+                        emptyDescription={t.table.emptyDescription}
                         columns={[
                             {
                                 key: 'sender',
-                                label: 'Pengirim & Subjek',
+                                label: t.admin.cols.senderSubject,
                                 sortable: true,
                                 sortValue: (m) => m.name,
                                 render: (m) => (
@@ -322,7 +322,7 @@ export default function CmsIndex({ sections, pages, prayers, messages }: CmsInde
                             },
                             {
                                 key: 'message',
-                                label: 'Pesan',
+                                label: t.admin.cols.message,
                                 render: (m) => (
                                     <p className="max-w-md line-clamp-2 text-xs text-grey">
                                         {m.message}

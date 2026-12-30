@@ -98,13 +98,13 @@ export default function GalleriesAdmin({
     };
 
     return (
-        <AdminLayout title={t.admin.galleriesTitle}>
-            <Head title={`${t.admin.galleriesTitle} | MissiConnect Admin`} />
+        <AdminLayout title={t.admin.pagesMeta.galleriesTitle}>
+            <Head title={`${t.admin.pagesMeta.galleriesTitle} | MissiConnect Admin`} />
 
             <div className="space-y-6">
                 <AdminPageHeader
-                    title={t.admin.galleriesTitle}
-                    description={t.admin.galleriesDesc}
+                    title={t.admin.pagesMeta.galleriesTitle}
+                    description={t.admin.pagesMeta.galleriesDesc}
                     actions={
                         <Button
                             variant="primary"
@@ -126,18 +126,18 @@ export default function GalleriesAdmin({
                             type="search"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Cari judul atau kategori..."
+                            placeholder={t.table.searchPlaceholder}
                             className="h-9 w-full rounded-lg border border-grey-border bg-white pr-3 pl-8.5 text-xs text-dark-green focus:border-dark-green focus:outline-none"
                         />
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                         <select
-                            aria-label="Filter kategori"
+                            aria-label={locale === 'id' ? 'Filter kategori' : 'Filter category'}
                             value={categoryFilter}
                             onChange={(e) => setCategoryFilter(e.target.value)}
                             className="h-9 cursor-pointer rounded-lg border border-grey-border bg-white px-3 text-xs font-medium text-dark-green focus:border-dark-green focus:outline-none"
                         >
-                            <option value="">Semua Kategori</option>
+                            <option value="">{locale === 'id' ? 'Semua Kategori' : 'All Categories'}</option>
                             {categories.map((c) => (
                                 <option key={c} value={c}>
                                     {c}
@@ -145,23 +145,23 @@ export default function GalleriesAdmin({
                             ))}
                         </select>
                         <select
-                            aria-label="Filter tipe media"
+                            aria-label={locale === 'id' ? 'Filter tipe media' : 'Filter media type'}
                             value={mediaTypeFilter}
                             onChange={(e) => setMediaTypeFilter(e.target.value)}
                             className="h-9 cursor-pointer rounded-lg border border-grey-border bg-white px-3 text-xs font-medium text-dark-green focus:border-dark-green focus:outline-none"
                         >
-                            <option value="">Semua Media</option>
+                            <option value="">{locale === 'id' ? 'Semua Media' : 'All Media'}</option>
                             <option value="photo">Photo</option>
                             <option value="video">Video</option>
                         </select>
                         <select
-                            aria-label="Urutkan"
+                            aria-label={locale === 'id' ? 'Urutkan' : 'Sort by'}
                             value={sortBy}
                             onChange={(e) => setSortBy(e.target.value as 'newest' | 'title')}
                             className="h-9 cursor-pointer rounded-lg border border-grey-border bg-white px-3 text-xs font-medium text-dark-green focus:border-dark-green focus:outline-none"
                         >
-                            <option value="newest">Terbaru</option>
-                            <option value="title">Judul (A–Z)</option>
+                            <option value="newest">{locale === 'id' ? 'Terbaru' : 'Newest'}</option>
+                            <option value="title">{locale === 'id' ? 'Judul (A–Z)' : 'Title (A–Z)'}</option>
                         </select>
                     </div>
                 </div>
@@ -169,8 +169,8 @@ export default function GalleriesAdmin({
                 {filteredItems.length === 0 ? (
                     <EmptyState
                         variant={search || categoryFilter || mediaTypeFilter ? 'not-found' : 'empty'}
-                        title="Belum ada dokumentasi galeri"
-                        description="Unggah foto atau video kegiatan Masjid Missi Islam."
+                        title={t.table.emptyTitle}
+                        description={t.table.emptyDescription}
                     />
                 ) : (
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
