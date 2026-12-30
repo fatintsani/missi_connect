@@ -9,6 +9,7 @@ import {
     Search,
 } from 'lucide-react';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { Select } from '@/components/ui/FormControls';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 
@@ -160,10 +161,10 @@ export function AdminDataTable<T>({
     const endItem = Math.min(safePage * pageSize, totalRows);
 
     return (
-        <div className={cn('rounded-xl border border-grey-border bg-white overflow-hidden', className)}>
+        <div className={cn('rounded-xl border border-grey-border bg-white', className)}>
             {/* Toolbar: Search, Filters, Actions */}
             {(searchValue || onSearchSubmit || filters.length > 0 || toolbarRight) && (
-                <div className="flex flex-col gap-3 border-b border-grey-border bg-ivory/35 px-4 py-3.5 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex flex-col gap-3 rounded-t-xl border-b border-grey-border bg-ivory/35 px-4 py-3.5 lg:flex-row lg:items-center lg:justify-between">
                     <div className="flex flex-1 flex-wrap items-center gap-2.5">
                         {(searchValue || onSearchSubmit) && (
                             <form onSubmit={handleSearchForm} className="relative w-full sm:w-64">
@@ -184,31 +185,33 @@ export function AdminDataTable<T>({
                         {filters.map((f) => {
                             const val = f.onChange ? (f.value ?? '') : (clientFilterValues[f.key] ?? '');
                             return (
-                                <select
-                                    key={f.key}
-                                    aria-label={f.label}
-                                    value={val}
-                                    onChange={(e) => {
-                                        const next = e.target.value;
-                                        if (f.onChange) {
-                                            f.onChange(next);
-                                        } else {
-                                            setClientFilterValues((prev) => ({
-                                                ...prev,
-                                                [f.key]: next,
-                                            }));
-                                            setPage(1);
-                                        }
-                                    }}
-                                    className="h-9 cursor-pointer rounded-lg border border-grey-border bg-white px-3 text-xs font-medium text-dark-green focus:border-dark-green focus:outline-none"
-                                >
-                                    <option value="">{f.label}</option>
-                                    {f.options.map((opt) => (
-                                        <option key={opt.value} value={opt.value}>
-                                            {opt.label}
-                                        </option>
-                                    ))}
-                                </select>
+                                <div key={f.key} className="min-w-[155px]">
+                                    <Select
+                                        aria-label={f.label}
+                                        searchable={f.options.length > 6}
+                                        value={val}
+                                        onChange={(e) => {
+                                            const next = e.target.value;
+                                            if (f.onChange) {
+                                                f.onChange(next);
+                                            } else {
+                                                setClientFilterValues((prev) => ({
+                                                    ...prev,
+                                                    [f.key]: next,
+                                                }));
+                                                setPage(1);
+                                            }
+                                        }}
+                                        className="h-9 py-1.5 text-xs"
+                                    >
+                                        <option value="">{f.label}</option>
+                                        {f.options.map((opt) => (
+                                            <option key={opt.value} value={opt.value}>
+                                                {opt.label}
+                                            </option>
+                                        ))}
+                                    </Select>
+                                </div>
                             );
                         })}
                     </div>
@@ -327,21 +330,24 @@ export function AdminDataTable<T>({
                             {t.table.of} <strong className="text-dark-green">{totalRows}</strong>{' '}
                             {t.table.records}
                         </span>
-                        <select
-                            aria-label="Rows per page"
-                            value={pageSize}
-                            onChange={(e) => {
-                                setPageSize(Number(e.target.value));
-                                setPage(1);
-                            }}
-                            className="h-7 cursor-pointer rounded-md border border-grey-border bg-white px-2 text-xs text-dark-green focus:border-dark-green focus:outline-none"
-                        >
-                            {[10, 25, 50].map((n) => (
-                                <option key={n} value={n}>
-                                    {n} {t.table.perPage}
-                                </option>
-                            ))}
-                        </select>
+                        <div className="min-w-[100px]">
+                            <Select
+                                aria-label="Rows per page"
+                                searchable={false}
+                                value={String(pageSize)}
+                                onChange={(e) => {
+                                    setPageSize(Number(e.target.value));
+                                    setPage(1);
+                                }}
+                                className="h-8 py-1 text-xs"
+                            >
+                                {[10, 25, 50].map((n) => (
+                                    <option key={n} value={String(n)}>
+                                        {n} {t.table.perPage}
+                                    </option>
+                                ))}
+                            </Select>
+                        </div>
                     </div>
 
                     {totalPages > 1 && (

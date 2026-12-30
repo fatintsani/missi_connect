@@ -327,17 +327,20 @@ export default function TpqPortal({
                                     </span>
                                 </h2>
                                 {teacherClasses.length > 1 && (
-                                    <select
-                                        value={activeClass?.id || ''}
-                                        onChange={(e) => setSelectedClassId(Number(e.target.value))}
-                                        className="h-10 rounded-xl border border-grey-border bg-white px-3 text-sm text-dark-green"
-                                    >
-                                        {teacherClasses.map((c) => (
-                                            <option key={c.id} value={c.id}>
-                                                {c.name} ({c.level})
-                                            </option>
-                                        ))}
-                                    </select>
+                                    <div className="min-w-[200px]">
+                                        <Select
+                                            searchable={false}
+                                            value={String(activeClass?.id || '')}
+                                            onChange={(e) => setSelectedClassId(Number(e.target.value))}
+                                            className="h-10 text-sm"
+                                        >
+                                            {teacherClasses.map((c) => (
+                                                <option key={c.id} value={c.id}>
+                                                    {c.name} ({c.level})
+                                                </option>
+                                            ))}
+                                        </Select>
+                                    </div>
                                 )}
                             </div>
 
@@ -378,37 +381,40 @@ export default function TpqPortal({
                                                             <span className="text-sm font-semibold text-dark-green">
                                                                 {student.full_name}
                                                             </span>
-                                                            <select
-                                                                value={current.status}
-                                                                onChange={(e) =>
-                                                                    setAttendanceMap((prev) => ({
-                                                                        ...prev,
-                                                                        [student.id]: {
-                                                                            ...current,
-                                                                            status: e.target
-                                                                                .value as
-                                                                                | 'present'
-                                                                                | 'absent'
-                                                                                | 'excused'
-                                                                                | 'late',
-                                                                        },
-                                                                    }))
-                                                                }
-                                                                className="h-8 rounded-lg border border-grey-border bg-white px-2 text-xs text-dark-green"
-                                                            >
-                                                                <option value="present">
-                                                                    {t.tpqPortal.present}
-                                                                </option>
-                                                                <option value="late">
-                                                                    {t.tpqPortal.late}
-                                                                </option>
-                                                                <option value="excused">
-                                                                    {t.tpqPortal.excused}
-                                                                </option>
-                                                                <option value="absent">
-                                                                    {t.tpqPortal.absent}
-                                                                </option>
-                                                            </select>
+                                                            <div className="min-w-[130px]">
+                                                                <Select
+                                                                    searchable={false}
+                                                                    value={current.status}
+                                                                    onChange={(e) =>
+                                                                        setAttendanceMap((prev) => ({
+                                                                            ...prev,
+                                                                            [student.id]: {
+                                                                                ...current,
+                                                                                status: e.target
+                                                                                    .value as
+                                                                                    | 'present'
+                                                                                    | 'absent'
+                                                                                    | 'excused'
+                                                                                    | 'late',
+                                                                            },
+                                                                        }))
+                                                                    }
+                                                                    className="h-8 py-1 text-xs"
+                                                                >
+                                                                    <option value="present">
+                                                                        {t.tpqPortal.present}
+                                                                    </option>
+                                                                    <option value="late">
+                                                                        {t.tpqPortal.late}
+                                                                    </option>
+                                                                    <option value="excused">
+                                                                        {t.tpqPortal.excused}
+                                                                    </option>
+                                                                    <option value="absent">
+                                                                        {t.tpqPortal.absent}
+                                                                    </option>
+                                                                </Select>
+                                                            </div>
                                                         </div>
                                                     );
                                                 })}

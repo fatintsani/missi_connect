@@ -131,38 +131,47 @@ export default function GalleriesAdmin({
                         />
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                        <select
-                            aria-label={locale === 'id' ? 'Filter kategori' : 'Filter category'}
-                            value={categoryFilter}
-                            onChange={(e) => setCategoryFilter(e.target.value)}
-                            className="h-9 cursor-pointer rounded-lg border border-grey-border bg-white px-3 text-xs font-medium text-dark-green focus:border-dark-green focus:outline-none"
-                        >
-                            <option value="">{locale === 'id' ? 'Semua Kategori' : 'All Categories'}</option>
-                            {categories.map((c) => (
-                                <option key={c} value={c}>
-                                    {c}
-                                </option>
-                            ))}
-                        </select>
-                        <select
-                            aria-label={locale === 'id' ? 'Filter tipe media' : 'Filter media type'}
-                            value={mediaTypeFilter}
-                            onChange={(e) => setMediaTypeFilter(e.target.value)}
-                            className="h-9 cursor-pointer rounded-lg border border-grey-border bg-white px-3 text-xs font-medium text-dark-green focus:border-dark-green focus:outline-none"
-                        >
-                            <option value="">{locale === 'id' ? 'Semua Media' : 'All Media'}</option>
-                            <option value="photo">Photo</option>
-                            <option value="video">Video</option>
-                        </select>
-                        <select
-                            aria-label={locale === 'id' ? 'Urutkan' : 'Sort by'}
-                            value={sortBy}
-                            onChange={(e) => setSortBy(e.target.value as 'newest' | 'title')}
-                            className="h-9 cursor-pointer rounded-lg border border-grey-border bg-white px-3 text-xs font-medium text-dark-green focus:border-dark-green focus:outline-none"
-                        >
-                            <option value="newest">{locale === 'id' ? 'Terbaru' : 'Newest'}</option>
-                            <option value="title">{locale === 'id' ? 'Judul (A–Z)' : 'Title (A–Z)'}</option>
-                        </select>
+                        <div className="min-w-[155px]">
+                            <Select
+                                aria-label={locale === 'id' ? 'Filter kategori' : 'Filter category'}
+                                searchable={categories.length > 6}
+                                value={categoryFilter}
+                                onChange={(e) => setCategoryFilter(e.target.value)}
+                                className="h-9 py-1.5 text-xs"
+                            >
+                                <option value="">{locale === 'id' ? 'Semua Kategori' : 'All Categories'}</option>
+                                {categories.map((c) => (
+                                    <option key={c} value={c}>
+                                        {c}
+                                    </option>
+                                ))}
+                            </Select>
+                        </div>
+                        <div className="min-w-[130px]">
+                            <Select
+                                aria-label={locale === 'id' ? 'Filter tipe media' : 'Filter media type'}
+                                searchable={false}
+                                value={mediaTypeFilter}
+                                onChange={(e) => setMediaTypeFilter(e.target.value)}
+                                className="h-9 py-1.5 text-xs"
+                            >
+                                <option value="">{locale === 'id' ? 'Semua Media' : 'All Media'}</option>
+                                <option value="photo">Photo</option>
+                                <option value="video">Video</option>
+                            </Select>
+                        </div>
+                        <div className="min-w-[130px]">
+                            <Select
+                                aria-label={locale === 'id' ? 'Urutkan' : 'Sort by'}
+                                searchable={false}
+                                value={sortBy}
+                                onChange={(e) => setSortBy(e.target.value as 'newest' | 'title')}
+                                className="h-9 py-1.5 text-xs"
+                            >
+                                <option value="newest">{locale === 'id' ? 'Terbaru' : 'Newest'}</option>
+                                <option value="title">{locale === 'id' ? 'Judul (A–Z)' : 'Title (A–Z)'}</option>
+                            </Select>
+                        </div>
                     </div>
                 </div>
 
