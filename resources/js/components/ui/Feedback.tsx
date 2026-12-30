@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from 'lucide-react';
-import { useI18n } from '@/i18n';
+import { useStandaloneI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 
 export type AlertType = 'info' | 'success' | 'warning' | 'error';
@@ -94,7 +94,7 @@ export function AlertBanner({
     onClose?: () => void;
     className?: string;
 }) {
-    const { t } = useI18n();
+    const { t } = useStandaloneI18n();
     const meta = alertMeta[type];
     const Icon = meta.icon;
     const defaultTitleMap: Record<AlertType, string> = {
@@ -136,7 +136,7 @@ export function AlertBanner({
 }
 
 export function FeedbackProvider({ children }: { children: React.ReactNode }) {
-    const { t } = useI18n();
+    const { t } = useStandaloneI18n();
     const shouldReduceMotion = useReducedMotion();
     const [toasts, setToasts] = useState<ToastItem[]>([]);
     const [dialog, setDialog] = useState<
