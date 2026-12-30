@@ -2,6 +2,7 @@ import React from 'react';
 import { Head, useForm } from '@inertiajs/react';
 import { Save } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
+import { AdminPageHeader } from '@/components/ui/AdminPageHeader';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input, Textarea } from '@/components/ui/FormControls';
@@ -30,11 +31,14 @@ export default function SettingsAdmin({ settings }: { settings: Record<string, s
         <AdminLayout title={t.admin.settingsTitle}>
             <Head title={`${t.admin.settingsTitle} | MissiConnect Admin`} />
 
-            <Card className="w-full p-7">
-                <h2 className="text-lg font-bold text-dark-green">{t.admin.settingsHeading}</h2>
-                <p className="mt-1 text-sm text-grey">{t.admin.settingsDesc}</p>
+            <div className="space-y-6">
+                <AdminPageHeader
+                    title={t.admin.settingsHeading}
+                    description={t.admin.settingsDesc}
+                />
 
-                <form onSubmit={submit} className="mt-6 space-y-4">
+                <Card className="w-full p-7">
+                    <form onSubmit={submit} className="space-y-4">
                     <div className="grid gap-4 sm:grid-cols-2">
                         <Input
                             label="Nama Masjid"
@@ -105,6 +109,7 @@ export default function SettingsAdmin({ settings }: { settings: Record<string, s
                     </div>
                 </form>
             </Card>
+            </div>
         </AdminLayout>
     );
 }

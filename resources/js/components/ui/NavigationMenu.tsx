@@ -1,14 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
-import {
-    ChevronDown,
-    GraduationCap,
-    HeartHandshake,
-    Image as ImageIcon,
-    Mail,
-    MoonStar,
-    Users,
-} from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types';
@@ -121,26 +113,50 @@ export function DesktopNavigationMenu({ currentUrl }: { currentUrl: string }) {
                                 <Link
                                     href="/"
                                     onClick={() => setOpenMenu(null)}
-                                    className="rounded-lg p-3 transition-colors hover:bg-white/8"
+                                    className="flex items-start gap-3 rounded-lg p-3 transition-colors hover:bg-white/8"
                                 >
-                                    <p className="text-sm font-semibold text-white">{t.nav.homeMain}</p>
-                                    <p className="mt-0.5 text-xs text-white/60">{t.nav.homeMainDesc}</p>
+                                    <img
+                                        src="/images/icon/MissiWorship.png"
+                                        alt=""
+                                        aria-hidden="true"
+                                        className="mt-0.5 h-7 w-7 shrink-0 object-contain"
+                                    />
+                                    <div>
+                                        <p className="text-sm font-semibold text-white">{t.nav.homeMain}</p>
+                                        <p className="mt-0.5 text-xs text-white/60">{t.nav.homeMainDesc}</p>
+                                    </div>
                                 </Link>
                                 <Link
                                     href="/about"
                                     onClick={() => setOpenMenu(null)}
-                                    className="rounded-lg p-3 transition-colors hover:bg-white/8"
+                                    className="flex items-start gap-3 rounded-lg p-3 transition-colors hover:bg-white/8"
                                 >
-                                    <p className="text-sm font-semibold text-white">{t.nav.about}</p>
-                                    <p className="mt-0.5 text-xs text-white/60">{t.nav.aboutDesc}</p>
+                                    <img
+                                        src="/images/icon/TentangMasjidMissi.png"
+                                        alt=""
+                                        aria-hidden="true"
+                                        className="mt-0.5 h-7 w-7 shrink-0 object-contain"
+                                    />
+                                    <div>
+                                        <p className="text-sm font-semibold text-white">{t.nav.about}</p>
+                                        <p className="mt-0.5 text-xs text-white/60">{t.nav.aboutDesc}</p>
+                                    </div>
                                 </Link>
                                 <Link
                                     href="/contact"
                                     onClick={() => setOpenMenu(null)}
-                                    className="rounded-lg p-3 transition-colors hover:bg-white/8"
+                                    className="flex items-start gap-3 rounded-lg p-3 transition-colors hover:bg-white/8"
                                 >
-                                    <p className="text-sm font-semibold text-white">{t.nav.contactLocation}</p>
-                                    <p className="mt-0.5 text-xs text-white/60">{t.nav.contactDesc}</p>
+                                    <img
+                                        src="/images/error/KontakdanArahlokasi.png"
+                                        alt=""
+                                        aria-hidden="true"
+                                        className="mt-0.5 h-7 w-7 shrink-0 object-contain"
+                                    />
+                                    <div>
+                                        <p className="text-sm font-semibold text-white">{t.nav.contactLocation}</p>
+                                        <p className="mt-0.5 text-xs text-white/60">{t.nav.contactDesc}</p>
+                                    </div>
                                 </Link>
                             </div>
                         </div>
@@ -282,26 +298,28 @@ export function DesktopNavigationMenu({ currentUrl }: { currentUrl: string }) {
                     >
                         <div className="space-y-1">
                             {[
-                                { label: t.nav.svcCommunity, href: '/community', icon: Users },
-                                { label: t.nav.svcTpq, href: '/tpq', icon: GraduationCap },
-                                { label: t.nav.svcGallery, href: '/gallery', icon: ImageIcon },
-                                { label: t.nav.svcContribute, href: '/contribute', icon: HeartHandshake },
-                                { label: t.nav.svcAbout, href: '/about', icon: MoonStar },
-                                { label: t.nav.svcContact, href: '/contact', icon: Mail },
-                            ].map((item) => {
-                                const Icon = item.icon;
-                                return (
-                                    <Link
-                                        key={item.href + item.label}
-                                        href={item.href}
-                                        onClick={() => setOpenMenu(null)}
-                                        className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white"
-                                    >
-                                        <Icon className="h-4 w-4 text-soft-green" aria-hidden="true" />
-                                        <span>{item.label}</span>
-                                    </Link>
-                                );
-                            })}
+                                { label: t.nav.svcCommunity, href: '/community', image: '/images/icon/KomunitasdanRelawan.png' },
+                                { label: t.nav.svcTpq, href: '/tpq', image: '/images/icon/TPQMissiIslam.png' },
+                                { label: t.nav.svcGallery, href: '/gallery', image: '/images/icon/GaleriFotodanVideo.png' },
+                                { label: t.nav.svcContribute, href: '/contribute', image: '/images/icon/DonasidanWakaf.png' },
+                                { label: t.nav.svcAbout, href: '/about', image: '/images/icon/TentangMasjidMissi.png' },
+                                { label: t.nav.svcContact, href: '/contact', image: '/images/error/KontakdanArahlokasi.png' },
+                            ].map((item) => (
+                                <Link
+                                    key={item.href + item.label}
+                                    href={item.href}
+                                    onClick={() => setOpenMenu(null)}
+                                    className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white"
+                                >
+                                    <img
+                                        src={item.image}
+                                        alt=""
+                                        aria-hidden="true"
+                                        className="h-6 w-6 shrink-0 object-contain"
+                                    />
+                                    <span>{item.label}</span>
+                                </Link>
+                            ))}
                         </div>
                     </div>
                 )}

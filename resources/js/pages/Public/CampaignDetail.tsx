@@ -226,18 +226,18 @@ export default function CampaignDetail({ campaign, recentDonors }: CampaignDetai
                                             {recentDonors.map((donor) => (
                                                 <div
                                                     key={donor.id}
-                                                    className="rounded-xl border border-grey-border bg-ivory/50 p-4"
+                                                    className="rounded-xl border border-emerald-200 bg-emerald-50/75 p-4 transition-colors hover:bg-emerald-50"
                                                 >
                                                     <div className="flex items-center justify-between gap-2">
                                                         <p className="text-sm font-bold text-dark-green">
                                                             {donor.display_name}
                                                         </p>
-                                                        <span className="text-xs font-semibold text-terracotta">
+                                                        <span className="shrink-0 rounded-full border border-emerald-300/70 bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
                                                             {formatCurrencyIDR(donor.amount)}
                                                         </span>
                                                     </div>
                                                     {donor.notes && (
-                                                        <p className="mt-1 text-xs text-grey line-clamp-2">
+                                                        <p className="mt-1.5 text-xs text-dark-green/80 line-clamp-2">
                                                             "{donor.notes}"
                                                         </p>
                                                     )}

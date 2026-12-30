@@ -1,14 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Head, Link } from '@inertiajs/react';
-import {
-    ArrowRight,
-    BookOpen,
-    Compass,
-    HeartHandshake,
-    Info,
-    MapPin,
-    MoonStar,
-} from 'lucide-react';
+import { Head } from '@inertiajs/react';
+import { ArrowRight, Info } from 'lucide-react';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { Reveal } from '@/components/motion/Reveal';
 import { Badge } from '@/components/ui/Badge';
@@ -251,34 +243,34 @@ export default function Home({
                     locale === 'id'
                         ? [
                               {
-                                  icon: MoonStar,
+                                  image: '/images/icon/MissiWorship.png',
                                   title: 'Ibadah yang Khusyuk & Terbuka',
                                   desc: 'Ruang shalat utama berarsitektur terbuka yang nyaman bagi keluarga, pelajar, dan musafir.',
                               },
                               {
-                                  icon: BookOpen,
+                                  image: '/images/icon/TPQMissiIslam.png',
                                   title: 'Pendidikan Al-Qur\'an Terstruktur',
                                   desc: 'Kelas TPQ sore untuk anak dan pembinaan tahsin rutin bagi jamaah dewasa.',
                               },
                               {
-                                  icon: HeartHandshake,
+                                  image: '/images/icon/DonasidanWakaf.png',
                                   title: 'Gotong Royong & Aksi Sosial',
                                   desc: 'Digerakkan oleh kepedulian jamaah melalui program Jum\'at Berbagi dan pemberdayaan.',
                               },
                           ]
                         : [
                               {
-                                  icon: MoonStar,
+                                  image: '/images/icon/MissiWorship.png',
                                   title: 'Welcoming Space for Worship',
                                   desc: 'An open-air prayer hall designed for families, students, and travelers in Majalengka.',
                               },
                               {
-                                  icon: BookOpen,
+                                  image: '/images/icon/TPQMissiIslam.png',
                                   title: 'Structured Qur\'an Learning',
                                   desc: 'Afternoon TPQ classes for children alongside regular adult study circles.',
                               },
                               {
-                                  icon: HeartHandshake,
+                                  image: '/images/icon/DonasidanWakaf.png',
                                   title: 'Community Care & Mutual Support',
                                   desc: 'Powered by congregational solidarity through weekly meals and neighborhood outreach.',
                               },
@@ -289,6 +281,13 @@ export default function Home({
                         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                             <Reveal>
                                 <div className="mx-auto max-w-2xl text-center space-y-3">
+                                    <img
+                                        src="/images/icon/TentangMasjidMissi.png"
+                                        alt=""
+                                        aria-hidden="true"
+                                        loading="lazy"
+                                        className="mx-auto h-16 w-16 object-contain"
+                                    />
                                     <h2 className="text-3xl font-bold tracking-tight text-dark-green sm:text-4xl">
                                         {locale === 'en' ? t.about.title : 'Tentang Masjid Missi Islam'}
                                     </h2>
@@ -332,25 +331,25 @@ export default function Home({
                                         </div>
 
                                         <div className="space-y-4">
-                                            {highlights.map((item) => {
-                                                const HighlightIcon = item.icon;
-                                                return (
-                                                    <div key={item.title} className="flex items-start gap-3.5">
-                                                        <HighlightIcon
-                                                            className="mt-0.5 h-5 w-5 shrink-0 text-terracotta"
-                                                            aria-hidden="true"
-                                                        />
-                                                        <div>
-                                                            <h4 className="text-sm font-bold text-dark-green">
-                                                                {item.title}
-                                                            </h4>
-                                                            <p className="mt-0.5 text-xs leading-relaxed text-grey sm:text-sm">
-                                                                {item.desc}
-                                                            </p>
-                                                        </div>
+                                            {highlights.map((item) => (
+                                                <div key={item.title} className="flex items-start gap-3.5">
+                                                    <img
+                                                        src={item.image}
+                                                        alt=""
+                                                        aria-hidden="true"
+                                                        loading="lazy"
+                                                        className="mt-0.5 h-8 w-8 shrink-0 object-contain"
+                                                    />
+                                                    <div>
+                                                        <h4 className="text-sm font-bold text-dark-green">
+                                                            {item.title}
+                                                        </h4>
+                                                        <p className="mt-0.5 text-xs leading-relaxed text-grey sm:text-sm">
+                                                            {item.desc}
+                                                        </p>
                                                     </div>
-                                                );
-                                            })}
+                                                </div>
+                                            ))}
                                         </div>
 
                                         <div className="pt-2">
@@ -534,13 +533,22 @@ export default function Home({
                         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                             <Reveal>
                                 <div className="flex flex-col justify-between gap-6 rounded-2xl border border-dark-green bg-dark-green p-8 text-ivory lg:flex-row lg:items-center lg:p-12">
-                                    <div className="max-w-2xl space-y-3">
-                                        <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                                            {locale === 'en' ? t.home.communityTitle : sec.title}
-                                        </h2>
-                                        <p className="text-sm leading-relaxed text-ivory/85 sm:text-base">
-                                            {locale === 'en' ? t.home.communityDescription : (content.description || sec.subtitle)}
-                                        </p>
+                                    <div className="flex max-w-2xl items-start gap-5">
+                                        <img
+                                            src="/images/icon/KomunitasdanRelawan.png"
+                                            alt=""
+                                            aria-hidden="true"
+                                            loading="lazy"
+                                            className="hidden h-20 w-20 shrink-0 object-contain sm:block"
+                                        />
+                                        <div className="space-y-3">
+                                            <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                                                {locale === 'en' ? t.home.communityTitle : sec.title}
+                                            </h2>
+                                            <p className="text-sm leading-relaxed text-ivory/85 sm:text-base">
+                                                {locale === 'en' ? t.home.communityDescription : (content.description || sec.subtitle)}
+                                            </p>
+                                        </div>
                                     </div>
                                     <div className="flex flex-wrap gap-3 shrink-0">
                                         <Button href={sec.cta_href || '/community'} variant="terracotta" size="lg">

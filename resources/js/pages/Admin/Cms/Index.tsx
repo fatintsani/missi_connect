@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
 import { Edit3, Eye, Plus, Save } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
+import { AdminDataTable } from '@/components/ui/AdminDataTable';
+import { AdminPageHeader } from '@/components/ui/AdminPageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -110,53 +112,102 @@ export default function CmsIndex({ sections, pages, prayers, messages }: CmsInde
             <Head title={`${t.admin.cmsTitle} | MissiConnect`} />
 
             <div className="space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-wrap gap-2">
-                        {[
-                            { key: 'sections', label: t.admin.tabSections },
-                            { key: 'prayers', label: t.admin.tabPrayers },
-                            { key: 'pages', label: t.admin.tabPages },
-                            { key: 'messages', label: `${t.admin.tabMessages} (${messages.filter((m) => m.status === 'new').length})` },
-                        ].map((item) => (
-                            <Button
-                                key={item.key}
-                                size="sm"
-                                variant={tab === item.key ? 'primary' : 'outline'}
-                                onClick={() => setTab(item.key as typeof tab)}
-                            >
-                                {item.label}
-                            </Button>
-                        ))}
-                    </div>
+                <AdminPageHeader
+                    title={t.admin.cmsTitle}
+                    description="Kelola section halaman utama, jadwal shalat, halaman profil, dan pesan masuk dari jamaah."
+                    actions={
+                        <Button
+                            href="/"
+                            external
+                            variant="info"
+                            size="icon"
+                            title={t.admin.previewWebsite}
+                            aria-label={t.admin.previewWebsite}
+                        >
+                            <Eye className="h-4 w-4" />
+                        </Button>
+                    }
+                />
 
-                    <Button href="/" external variant="secondary" size="sm">
-                        <Eye className="h-4 w-4" />
-                        <span>{t.admin.previewWebsite}</span>
-                    </Button>
+                <div className="flex flex-wrap gap-2">
+                    {[
+                        { key: 'sections', label: t.admin.tabSections },
+                        { key: 'prayers', label: t.admin.tabPrayers },
+                        { key: 'pages', label: t.admin.tabPages },
+                        { key: 'messages', label: `${t.admin.tabMessages} (${messages.filter((m) => m.status === 'new').length})` },
+                    ].map((item) => (
+                        <Button
+                            key={item.key}
+                            size="sm"
+                            variant={tab === item.key ? 'primary' : 'outline'}
+                            onClick={() => setTab(item.key as typeof tab)}
+                        >
+                            {item.label}
+                        </Button>
+                    ))}
                 </div>
 
                 {tab === 'sections' && (
-                    <div className="grid gap-4">
-                        {sections.map((sec) => (
-                            <Card key={sec.id} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-                                <div className="space-y-1">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <Badge variant="outline">{t.admin.orderLabel} #{sec.sort_order}</Badge>
-                                        <Badge variant={sec.is_enabled ? 'soft-green' : 'muted'}>
-                                            {sec.is_enabled ? t.admin.active : t.admin.inactive}
-                                        </Badge>
-                                        <span className="text-xs font-mono text-grey">{sec.key}</span>
+                    <AdminDataTable
+                        data={sections}
+                        getRowKey={(s) => s.id}
+                        searchPlaceholder="Cari section atau judul..."
+                        searchValue={(s) => `${s.key} ${s.title} ${s.subtitle ?? ''}`}
+                        emptyTitle="Belum ada section"
+                        emptyDescription="Section halaman utama akan muncul di sini."
+                        columns={[
+                            {
+                                key: 'sort_order',
+                                label: 'Urutan',
+                                sortable: true,
+                                sortValue: (s) => s.sort_order,
+                                render: (s) => (
+                                    <span className="font-mono text-xs font-semibold text-grey">
+                                        #{s.sort_order}
+                                    </span>
+                                ),
+                            },
+                            {
+                                key: 'title',
+                                label: 'Section',
+                                sortable: true,
+                                sortValue: (s) => s.title,
+                                render: (s) => (
+                                    <div className="min-w-[200px]">
+                                        <p className="font-semibold text-dark-green">{s.title}</p>
+                                        <p className="font-mono text-[11px] text-grey">{s.key}</p>
                                     </div>
-                                    <h3 className="text-base font-bold text-dark-green">{sec.title}</h3>
-                                    {sec.subtitle && <p className="text-xs text-grey">{sec.subtitle}</p>}
-                                </div>
-                                <Button variant="outline" size="sm" onClick={() => openSectionEdit(sec)}>
-                                    <Edit3 className="h-3.5 w-3.5" />
-                                    <span>{t.admin.editSection}</span>
-                                </Button>
-                            </Card>
-                        ))}
-                    </div>
+                                ),
+                            },
+                            {
+                                key: 'status',
+                                label: 'Status',
+                                sortable: true,
+                                sortValue: (s) => (s.is_enabled ? 1 : 0),
+                                render: (s) => (
+                                    <Badge variant={s.is_enabled ? 'soft-green' : 'muted'}>
+                                        {s.is_enabled ? t.admin.active : t.admin.inactive}
+                                    </Badge>
+                                ),
+                            },
+                            {
+                                key: 'actions',
+                                label: 'Aksi',
+                                align: 'right',
+                                render: (s) => (
+                                    <Button
+                                        variant="warning"
+                                        size="icon-sm"
+                                        onClick={() => openSectionEdit(s)}
+                                        title={t.admin.editSection}
+                                        aria-label={t.admin.editSection}
+                                    >
+                                        <Edit3 className="h-3.5 w-3.5" />
+                                    </Button>
+                                ),
+                            },
+                        ]}
+                    />
                 )}
 
                 {tab === 'prayers' && (
@@ -168,73 +219,141 @@ export default function CmsIndex({ sections, pages, prayers, messages }: CmsInde
                 )}
 
                 {tab === 'pages' && (
-                    <div className="space-y-4">
-                        <div className="flex justify-end">
-                            <Button variant="primary" size="sm" onClick={openPageCreate}>
-                                <Plus className="h-4 w-4" />
-                                <span>Buat Halaman Baru</span>
+                    <AdminDataTable
+                        data={pages}
+                        getRowKey={(p) => p.id}
+                        searchPlaceholder="Cari judul atau slug halaman..."
+                        searchValue={(p) => `${p.title} ${p.slug}`}
+                        toolbarRight={
+                            <Button
+                                variant="primary"
+                                size="icon-sm"
+                                onClick={openPageCreate}
+                                title="Buat Halaman Baru"
+                                aria-label="Buat Halaman Baru"
+                            >
+                                <Plus className="h-3.5 w-3.5" />
                             </Button>
-                        </div>
-                        <div className="grid gap-4">
-                            {pages.map((page) => (
-                                <Card key={page.id} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-                                    <div>
-                                        <div className="flex items-center gap-2">
-                                            <Badge variant={page.status === 'published' ? 'soft-green' : 'terracotta'}>
-                                                {page.status}
-                                            </Badge>
-                                            <span className="text-xs text-grey">/{page.slug}</span>
-                                        </div>
-                                        <h3 className="mt-1.5 text-base font-bold text-dark-green">{page.title}</h3>
-                                        {page.summary && <p className="text-xs text-grey">{page.summary}</p>}
+                        }
+                        emptyTitle="Belum ada halaman"
+                        emptyDescription="Tambahkan halaman statis untuk website masjid."
+                        columns={[
+                            {
+                                key: 'title',
+                                label: 'Halaman',
+                                sortable: true,
+                                sortValue: (p) => p.title,
+                                render: (p) => (
+                                    <div className="min-w-[200px]">
+                                        <p className="font-semibold text-dark-green">{p.title}</p>
+                                        <p className="font-mono text-[11px] text-grey">/{p.slug}</p>
                                     </div>
-                                    <Button variant="outline" size="sm" onClick={() => openPageEdit(page)}>
+                                ),
+                            },
+                            {
+                                key: 'status',
+                                label: 'Status',
+                                sortable: true,
+                                sortValue: (p) => p.status,
+                                render: (p) => (
+                                    <Badge
+                                        variant={
+                                            p.status === 'published' ? 'soft-green' : 'terracotta'
+                                        }
+                                    >
+                                        {p.status}
+                                    </Badge>
+                                ),
+                            },
+                            {
+                                key: 'actions',
+                                label: 'Aksi',
+                                align: 'right',
+                                render: (p) => (
+                                    <Button
+                                        variant="warning"
+                                        size="icon-sm"
+                                        onClick={() => openPageEdit(p)}
+                                        title="Edit Halaman"
+                                        aria-label="Edit Halaman"
+                                    >
                                         <Edit3 className="h-3.5 w-3.5" />
-                                        <span>Edit</span>
                                     </Button>
-                                </Card>
-                            ))}
-                        </div>
-                    </div>
+                                ),
+                            },
+                        ]}
+                    />
                 )}
 
                 {tab === 'messages' && (
-                    <div className="space-y-4">
-                        {messages.map((msg) => (
-                            <Card key={msg.id} className="p-5 space-y-3">
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <div>
-                                        <h3 className="text-base font-bold text-dark-green">{msg.subject}</h3>
+                    <AdminDataTable
+                        data={messages}
+                        getRowKey={(m) => m.id}
+                        searchPlaceholder="Cari pengirim atau subjek pesan..."
+                        searchValue={(m) => `${m.name} ${m.email} ${m.subject} ${m.message}`}
+                        filters={[
+                            {
+                                key: 'status',
+                                label: 'Semua Status',
+                                options: [
+                                    { value: 'new', label: 'New' },
+                                    { value: 'read', label: 'Read' },
+                                    { value: 'replied', label: 'Replied' },
+                                ],
+                                match: (m, val) => m.status === val,
+                            },
+                        ]}
+                        emptyTitle="Belum ada pesan masuk"
+                        emptyDescription="Pesan dari formulir kontak publik akan muncul di sini."
+                        columns={[
+                            {
+                                key: 'sender',
+                                label: 'Pengirim & Subjek',
+                                sortable: true,
+                                sortValue: (m) => m.name,
+                                render: (m) => (
+                                    <div className="min-w-[200px]">
+                                        <p className="font-semibold text-dark-green">{m.subject}</p>
                                         <p className="text-xs text-grey">
-                                            {msg.name} · {msg.email} {msg.phone ? `· ${msg.phone}` : ''}
+                                            {m.name} • {m.email}
                                         </p>
                                     </div>
-                                    <div className="flex items-center gap-2">
-                                        <Badge variant={msg.status === 'new' ? 'terracotta' : 'soft-green'}>
-                                            {msg.status}
-                                        </Badge>
-                                        <Select
-                                            value={msg.status}
-                                            searchable={false}
-                                            onChange={(e) =>
-                                                router.put(
-                                                    `/admin/cms/messages/${msg.id}`,
-                                                    { status: e.target.value },
-                                                    { preserveScroll: true },
-                                                )
-                                            }
-                                            className="h-8 min-w-[110px] py-1 text-xs"
-                                        >
-                                            <option value="new">New</option>
-                                            <option value="read">Read</option>
-                                            <option value="replied">Replied</option>
-                                        </Select>
-                                    </div>
-                                </div>
-                                <p className="text-sm text-grey">{msg.message}</p>
-                            </Card>
-                        ))}
-                    </div>
+                                ),
+                            },
+                            {
+                                key: 'message',
+                                label: 'Pesan',
+                                render: (m) => (
+                                    <p className="max-w-md line-clamp-2 text-xs text-grey">
+                                        {m.message}
+                                    </p>
+                                ),
+                            },
+                            {
+                                key: 'status',
+                                label: 'Status',
+                                align: 'right',
+                                render: (m) => (
+                                    <Select
+                                        value={m.status}
+                                        searchable={false}
+                                        onChange={(e) =>
+                                            router.put(
+                                                `/admin/cms/messages/${m.id}`,
+                                                { status: e.target.value },
+                                                { preserveScroll: true },
+                                            )
+                                        }
+                                        className="h-8 min-w-[110px] py-1 text-xs"
+                                    >
+                                        <option value="new">New</option>
+                                        <option value="read">Read</option>
+                                        <option value="replied">Replied</option>
+                                    </Select>
+                                ),
+                            },
+                        ]}
+                    />
                 )}
             </div>
 

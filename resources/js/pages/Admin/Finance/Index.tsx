@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
-import { Download, Edit3, Plus, Search, Trash2, Wallet } from 'lucide-react';
+import { Download, Edit3, Plus, Trash2 } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
+import { AdminDataTable } from '@/components/ui/AdminDataTable';
+import { AdminPageHeader } from '@/components/ui/AdminPageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { EmptyState } from '@/components/ui/EmptyState';
 import { useFeedback } from '@/components/ui/Feedback';
 import { Input, Select, Textarea } from '@/components/ui/FormControls';
 import { Modal } from '@/components/ui/Modal';
@@ -122,15 +123,21 @@ export default function FinanceAdmin({
             <Head title="Finance Management | MissiConnect Admin" />
 
             <div className="space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-sm text-grey">
-                        Pencatatan kas masuk/keluar masjid dan laporan keuangan transparan.
-                    </p>
-                    <Button variant="primary" size="sm" onClick={openCreate}>
-                        <Plus className="h-4 w-4" />
-                        <span>Catat Transaksi</span>
-                    </Button>
-                </div>
+                <AdminPageHeader
+                    title="Manajemen Keuangan"
+                    description="Pencatatan kas masuk/keluar masjid dan laporan keuangan transparan."
+                    actions={
+                        <Button
+                            variant="primary"
+                            size="icon"
+                            onClick={openCreate}
+                            title="Catat Transaksi"
+                            aria-label="Catat Transaksi"
+                        >
+                            <Plus className="h-4 w-4" />
+                        </Button>
+                    }
+                />
 
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <Card className="p-4">
@@ -157,127 +164,138 @@ export default function FinanceAdmin({
                     </Card>
                 </div>
 
-                <Card className="p-4">
-                    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                        <div className="flex flex-1 flex-col gap-2 sm:flex-row">
-                            <form
-                                onSubmit={(e) => {
-                                    e.preventDefault();
-                                    applyFilters({ search });
-                                }}
-                                className="relative flex-1"
-                            >
-                                <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-grey" />
-                                <input
-                                    type="search"
-                                    value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
-                                    placeholder="Cari kode, judul, atau referensi..."
-                                    className="h-10 w-full rounded-xl border border-grey-border bg-white pl-9 pr-3 text-sm text-dark-green"
-                                />
-                            </form>
-
-                            <Select
-                                value={filters.type}
-                                onChange={(e) => applyFilters({ type: e.target.value })}
-                                className="min-w-[160px]"
-                            >
-                                <option value="">Semua Tipe</option>
-                                <option value="income">Pemasukan (Income)</option>
-                                <option value="expense">Pengeluaran (Expense)</option>
-                            </Select>
-
-                            <Select
-                                value={filters.category}
-                                onChange={(e) => applyFilters({ category: e.target.value })}
-                                className="min-w-[170px]"
-                            >
-                                <option value="">Semua Kategori</option>
-                                {categories.map((cat) => (
-                                    <option key={cat} value={cat}>
-                                        {cat}
-                                    </option>
-                                ))}
-                            </Select>
-                        </div>
-
-                        <a
+                <AdminDataTable
+                    data={transactions.data}
+                    getRowKey={(tx) => tx.id}
+                    searchPlaceholder="Cari kode, judul, atau referensi..."
+                    initialSearch={search}
+                    onSearchSubmit={(q) => {
+                        setSearch(q);
+                        applyFilters({ search: q });
+                    }}
+                    filters={[
+                        {
+                            key: 'type',
+                            label: 'Semua Tipe',
+                            value: filters.type,
+                            options: [
+                                { value: 'income', label: 'Pemasukan (Income)' },
+                                { value: 'expense', label: 'Pengeluaran (Expense)' },
+                            ],
+                            onChange: (val) => applyFilters({ type: val }),
+                        },
+                        {
+                            key: 'category',
+                            label: 'Semua Kategori',
+                            value: filters.category,
+                            options: categories.map((cat) => ({ value: cat, label: cat })),
+                            onChange: (val) => applyFilters({ category: val }),
+                        },
+                    ]}
+                    toolbarRight={
+                        <Button
                             href={exportHref}
-                            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-dark-green bg-dark-green px-3.5 text-xs font-semibold text-white hover:bg-dark-green/90"
+                            external
+                            variant="info"
+                            size="icon-sm"
+                            title="Export CSV"
+                            aria-label="Export CSV"
                         >
                             <Download className="h-3.5 w-3.5" />
-                            <span>Export CSV</span>
-                        </a>
-                    </div>
-                </Card>
-
-                {transactions.data.length === 0 ? (
-                    <EmptyState
-                        icon={Wallet}
-                        title="Belum ada transaksi keuangan"
-                        description="Catat pemasukan atau pengeluaran masjid untuk memulai buku kas."
-                    />
-                ) : (
-                    <div className="space-y-3">
-                        {transactions.data.map((tx) => (
-                            <Card
-                                key={tx.id}
-                                className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"
-                            >
-                                <div className="space-y-1">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <span className="font-mono text-xs font-bold text-dark-green">
-                                            {tx.transaction_code}
-                                        </span>
-                                        <Badge
-                                            variant={
-                                                tx.type === 'income' ? 'soft-green' : 'terracotta'
-                                            }
-                                        >
-                                            {tx.type === 'income' ? 'Pemasukan' : 'Pengeluaran'}
-                                        </Badge>
-                                        <Badge variant="outline">{tx.category}</Badge>
-                                    </div>
-                                    <h3 className="text-base font-bold text-dark-green">
-                                        {tx.title}
-                                    </h3>
+                        </Button>
+                    }
+                    emptyTitle="Belum ada transaksi keuangan"
+                    emptyDescription="Catat pemasukan atau pengeluaran masjid untuk memulai buku kas."
+                    serverPagination={{
+                        currentPage: transactions.current_page,
+                        lastPage: transactions.last_page,
+                        total: transactions.total,
+                        links: transactions.links,
+                    }}
+                    columns={[
+                        {
+                            key: 'date',
+                            label: 'Tanggal',
+                            sortable: true,
+                            sortValue: (tx) => tx.transaction_date,
+                            render: (tx) => (
+                                <span className="text-xs text-grey whitespace-nowrap">
+                                    {formatDate(tx.transaction_date, locale)}
+                                </span>
+                            ),
+                        },
+                        {
+                            key: 'title',
+                            label: 'Transaksi',
+                            sortable: true,
+                            sortValue: (tx) => tx.title,
+                            render: (tx) => (
+                                <div className="min-w-[190px]">
+                                    <p className="font-semibold text-dark-green">{tx.title}</p>
                                     <p className="text-xs text-grey">
-                                        {formatDate(tx.transaction_date, locale)}
-                                        {tx.reference_number ? ` • Ref: ${tx.reference_number}` : ''}
-                                        {tx.campaign ? ` • Kampanye: ${tx.campaign.title}` : ''}
+                                        {tx.category}
+                                        {tx.campaign ? ` • ${tx.campaign.title}` : ''}
                                     </p>
                                 </div>
-
-                                <div className="flex items-center gap-3 shrink-0">
-                                    <span
-                                        className={`text-base font-bold ${
-                                            tx.type === 'income'
-                                                ? 'text-dark-green'
-                                                : 'text-terracotta'
-                                        }`}
-                                    >
-                                        {tx.type === 'income' ? '+' : '-'}{' '}
-                                        {formatCurrencyIDR(tx.amount)}
-                                    </span>
+                            ),
+                        },
+                        {
+                            key: 'type',
+                            label: 'Jenis',
+                            sortable: true,
+                            sortValue: (tx) => tx.type,
+                            render: (tx) => (
+                                <Badge variant={tx.type === 'income' ? 'soft-green' : 'terracotta'}>
+                                    {tx.type === 'income' ? 'Pemasukan' : 'Pengeluaran'}
+                                </Badge>
+                            ),
+                        },
+                        {
+                            key: 'amount',
+                            label: 'Nominal',
+                            align: 'right',
+                            sortable: true,
+                            sortValue: (tx) => tx.amount,
+                            render: (tx) => (
+                                <span
+                                    className={`font-bold tabular-nums ${
+                                        tx.type === 'income' ? 'text-dark-green' : 'text-terracotta'
+                                    }`}
+                                >
+                                    {tx.type === 'income' ? '+' : '-'}{' '}
+                                    {formatCurrencyIDR(tx.amount)}
+                                </span>
+                            ),
+                        },
+                        {
+                            key: 'actions',
+                            label: 'Aksi',
+                            align: 'right',
+                            render: (tx) => (
+                                <div className="inline-flex items-center justify-end gap-1.5">
                                     <Button
-                                        variant="outline"
-                                        size="sm"
+                                        variant="warning"
+                                        size="icon-sm"
                                         onClick={() => openEdit(tx)}
+                                        title="Edit Transaksi"
+                                        aria-label="Edit Transaksi"
                                     >
                                         <Edit3 className="h-3.5 w-3.5" />
                                     </Button>
                                     <Button
                                         variant="danger"
-                                        size="sm"
+                                        size="icon-sm"
                                         onClick={() => destroyTx(tx)}
+                                        title="Hapus Transaksi"
+                                        aria-label="Hapus Transaksi"
                                     >
                                         <Trash2 className="h-3.5 w-3.5" />
                                     </Button>
                                 </div>
-                            </Card>
-                        ))}
-                    </div>
-                )}
+                            ),
+                        },
+                    ]}
+                />
             </div>
 
             <Modal

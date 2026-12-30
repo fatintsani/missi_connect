@@ -16,6 +16,7 @@ use App\Models\Registration;
 use App\Models\Student;
 use App\Models\Volunteer;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -94,5 +95,27 @@ class AdminDashboardController extends Controller
             'moduleKey' => $module,
             'module' => $modules[$module],
         ]);
+    }
+
+    public function markNotificationRead(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'id' => ['required', 'string', 'max:64'],
+        ]);
+
+        $readIds = $request->session()->get('admin_read_notifications', []);
+        if (! in_array($validated['id'], $readIds, true)) {
+            $readIds[] = $validated['id'];
+            $request->session()->put('admin_read_notifications', array_slice($readIds, -200));
+        }
+
+        return back();
+    }
+
+    public function markAllNotificationsRead(Request $request): RedirectResponse
+    {
+        $request->session()->put('admin_read_all_at', now()->toISOString());
+
+        return back();
     }
 }

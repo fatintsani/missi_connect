@@ -3,14 +3,30 @@ import { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface EmptyStateProps {
-    icon: LucideIcon;
+    icon?: LucideIcon;
+    image?: string;
+    variant?: 'empty' | 'not-found';
     title: string;
     description: string;
     action?: React.ReactNode;
     className?: string;
 }
 
-export function EmptyState({ icon: Icon, title, description, action, className }: EmptyStateProps) {
+export function EmptyState({
+    icon: _Icon,
+    image,
+    variant = 'empty',
+    title,
+    description,
+    action,
+    className,
+}: EmptyStateProps) {
+    const resolvedImage =
+        image ??
+        (variant === 'not-found'
+            ? '/images/error/datatidakditemukan.png'
+            : '/images/error/belumadadata.png');
+
     return (
         <div
             className={cn(
@@ -18,9 +34,12 @@ export function EmptyState({ icon: Icon, title, description, action, className }
                 className,
             )}
         >
-            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg bg-soft-green-tint text-dark-green">
-                <Icon className="h-5 w-5" aria-hidden="true" />
-            </div>
+            <img
+                src={resolvedImage}
+                alt={title}
+                loading="lazy"
+                className="mb-4 h-24 w-24 object-contain drop-shadow-xs sm:h-28 sm:w-28"
+            />
             <h3 className="text-base font-semibold text-dark-green">{title}</h3>
             <p className="mt-1 max-w-md text-sm text-grey">{description}</p>
             {action && <div className="mt-5">{action}</div>}

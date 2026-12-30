@@ -166,14 +166,30 @@ export function PublicLayout({
                                         {t.nav.dashboard}
                                     </Link>
                                 ) : (
-                                    <Link
-                                        href="/logout"
-                                        method="post"
-                                        as="button"
-                                        className="hidden cursor-pointer text-sm font-medium text-white/85 transition-colors hover:text-white sm:inline-flex"
-                                    >
-                                        {t.admin.signOut}
-                                    </Link>
+                                    <div className="hidden items-center gap-3 sm:inline-flex">
+                                        <Link
+                                            href="/profile"
+                                            className="inline-flex items-center gap-1.5 text-sm font-medium text-white/85 transition-colors hover:text-white"
+                                        >
+                                            {auth.user.avatar && (
+                                                <img
+                                                    src={auth.user.avatar}
+                                                    alt={auth.user.name}
+                                                    referrerPolicy="no-referrer"
+                                                    className="h-6 w-6 rounded-full object-cover"
+                                                />
+                                            )}
+                                            <span>{locale === 'id' ? 'Profil' : 'Profile'}</span>
+                                        </Link>
+                                        <Link
+                                            href="/logout"
+                                            method="post"
+                                            as="button"
+                                            className="cursor-pointer text-sm font-medium text-white/85 transition-colors hover:text-white"
+                                        >
+                                            {t.admin.signOut}
+                                        </Link>
+                                    </div>
                                 )
                             ) : (
                                 <Link
@@ -387,7 +403,15 @@ export function PublicLayout({
                     </div>
                 )}
 
-                <main className={cn('flex-1', !transparentHeader && 'pt-8 sm:pt-10 lg:pt-12')}>
+                <main
+                    className={cn(
+                        'flex-1',
+                        !transparentHeader &&
+                            (!flashDismissed && (flash.success || flash.error)
+                                ? 'pt-3 sm:pt-4'
+                                : 'pt-8 sm:pt-10 lg:pt-12'),
+                    )}
+                >
                     {children}
                 </main>
 

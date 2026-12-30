@@ -112,8 +112,8 @@ export default function TpqPortal({
         <PublicLayout>
             <Head title="Portal TPQ Missi Islam" />
 
-            <section className="py-10 lg:py-14">
-                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
+            <section className="pt-2 pb-10 lg:pt-3 lg:pb-14">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
                     {/* Header */}
                     <div className="flex flex-col gap-4 rounded-2xl border border-grey-border bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
                         <div className="space-y-1">

@@ -6,6 +6,8 @@ import {
     Bell,
     Building2,
     CalendarDays,
+    Check,
+    CheckCheck,
     ChevronDown,
     ChevronRight,
     ClipboardList,
@@ -686,14 +688,39 @@ export function AdminLayout({ title, headerActions, children }: AdminLayoutProps
                                                     </span>
                                                 )}
                                             </div>
-                                            <button
-                                                type="button"
-                                                onClick={() => setNotifOpen(false)}
-                                                className="cursor-pointer rounded-md p-1 text-grey transition-colors hover:bg-ivory hover:text-dark-green"
-                                                aria-label={locale === 'id' ? 'Tutup notifikasi' : 'Close notifications'}
-                                            >
-                                                <X className="h-3.5 w-3.5" />
-                                            </button>
+                                            <div className="flex items-center gap-1">
+                                                {(adminNotifications?.totalUnread ?? 0) > 0 && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            router.post(
+                                                                '/admin/notifications/read-all',
+                                                                {},
+                                                                { preserveScroll: true, preserveState: true },
+                                                            )
+                                                        }
+                                                        className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold text-dark-green transition-colors hover:bg-ivory"
+                                                        title={
+                                                            locale === 'id'
+                                                                ? 'Tandai semua sudah dibaca'
+                                                                : 'Mark all as read'
+                                                        }
+                                                    >
+                                                        <CheckCheck className="h-3.5 w-3.5" />
+                                                        <span>
+                                                            {locale === 'id' ? 'Baca semua' : 'Read all'}
+                                                        </span>
+                                                    </button>
+                                                )}
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setNotifOpen(false)}
+                                                    className="cursor-pointer rounded-md p-1 text-grey transition-colors hover:bg-ivory hover:text-dark-green"
+                                                    aria-label={locale === 'id' ? 'Tutup notifikasi' : 'Close notifications'}
+                                                >
+                                                    <X className="h-3.5 w-3.5" />
+                                                </button>
+                                            </div>
                                         </div>
 
                                         <div className="max-h-80 overflow-y-auto">
@@ -706,26 +733,83 @@ export function AdminLayout({ title, headerActions, children }: AdminLayoutProps
                                             ) : (
                                                 <div className="divide-y divide-ivory-dark">
                                                     {adminNotifications?.items.map((item) => (
-                                                        <Link
+                                                        <div
                                                             key={item.id}
-                                                            href={item.href}
-                                                            onClick={() => setNotifOpen(false)}
-                                                            className="flex items-start justify-between gap-3 px-4 py-3 transition-colors hover:bg-ivory/70"
-                                                        >
-                                                            <div className="min-w-0">
-                                                                <p className="truncate text-[12.5px] font-semibold text-dark-green">
-                                                                    {item.title}
-                                                                </p>
-                                                                <p className="truncate text-[11.5px] text-grey">
-                                                                    {item.subtitle}
-                                                                </p>
-                                                            </div>
-                                                            {item.created_at && (
-                                                                <span className="shrink-0 text-[10.5px] text-grey">
-                                                                    {formatDate(item.created_at, locale)}
-                                                                </span>
+                                                            className={cn(
+                                                                'flex items-start justify-between gap-2 px-4 py-3 transition-colors hover:bg-ivory/70',
+                                                                item.is_read ? 'opacity-65' : 'bg-red-50/20',
                                                             )}
-                                                        </Link>
+                                                        >
+                                                            <Link
+                                                                href={item.href}
+                                                                onClick={() => {
+                                                                    setNotifOpen(false);
+                                                                    if (!item.is_read) {
+                                                                        const token = document
+                                                                            .querySelector('meta[name="csrf-token"]')
+                                                                            ?.getAttribute('content');
+                                                                        fetch('/admin/notifications/read', {
+                                                                            method: 'POST',
+                                                                            keepalive: true,
+                                                                            headers: {
+                                                                                'Content-Type': 'application/json',
+                                                                                'X-Requested-With': 'XMLHttpRequest',
+                                                                                ...(token ? { 'X-CSRF-TOKEN': token } : {}),
+                                                                            },
+                                                                            body: JSON.stringify({ id: item.id }),
+                                                                        }).catch(() => {});
+                                                                    }
+                                                                }}
+                                                                className="flex min-w-0 flex-1 items-start gap-2.5"
+                                                            >
+                                                                <span
+                                                                    className={cn(
+                                                                        'mt-1.5 h-2 w-2 shrink-0 rounded-full',
+                                                                        item.is_read ? 'bg-transparent' : 'bg-red-500',
+                                                                    )}
+                                                                    aria-hidden="true"
+                                                                />
+                                                                <div className="min-w-0 flex-1">
+                                                                    <p className="truncate text-[12.5px] font-semibold text-dark-green">
+                                                                        {item.title}
+                                                                    </p>
+                                                                    <p className="truncate text-[11.5px] text-grey">
+                                                                        {item.subtitle}
+                                                                    </p>
+                                                                    {item.created_at && (
+                                                                        <p className="mt-0.5 text-[10.5px] text-grey">
+                                                                            {formatDate(item.created_at, locale)}
+                                                                        </p>
+                                                                    )}
+                                                                </div>
+                                                            </Link>
+
+                                                            {!item.is_read && (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() =>
+                                                                        router.post(
+                                                                            '/admin/notifications/read',
+                                                                            { id: item.id },
+                                                                            { preserveScroll: true, preserveState: true },
+                                                                        )
+                                                                    }
+                                                                    title={
+                                                                        locale === 'id'
+                                                                            ? 'Tandai sudah dibaca'
+                                                                            : 'Mark as read'
+                                                                    }
+                                                                    aria-label={
+                                                                        locale === 'id'
+                                                                            ? 'Tandai sudah dibaca'
+                                                                            : 'Mark as read'
+                                                                    }
+                                                                    className="mt-0.5 shrink-0 cursor-pointer rounded-md p-1 text-grey transition-colors hover:bg-ivory hover:text-dark-green"
+                                                                >
+                                                                    <Check className="h-3.5 w-3.5" />
+                                                                </button>
+                                                            )}
+                                                        </div>
                                                     ))}
                                                 </div>
                                             )}
@@ -798,7 +882,7 @@ export function AdminLayout({ title, headerActions, children }: AdminLayoutProps
 
                                             <div className="mt-1 space-y-0.5">
                                                 <Link
-                                                    href="/admin/settings"
+                                                    href="/profile"
                                                     onClick={() => setHeaderProfileOpen(false)}
                                                     className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-dark-green transition-colors hover:bg-ivory"
                                                 >

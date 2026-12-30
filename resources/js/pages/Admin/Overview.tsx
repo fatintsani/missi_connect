@@ -13,6 +13,7 @@ import {
     Trash2,
 } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
+import { AdminPageHeader } from '@/components/ui/AdminPageHeader';
 import { useI18n } from '@/i18n';
 import { isPasskeySupported, registerPasskey } from '@/lib/passkey';
 import { cn, formatCurrencyIDR, formatDate } from '@/lib/utils';
@@ -498,6 +499,19 @@ export default function Overview({ stats, campaigns = [], recentLogs, recentMess
             <Head title={`${t.admin.overviewTitle} | MissiConnect Admin`} />
 
             <div className="space-y-3.5 pb-16">
+                <AdminPageHeader
+                    title={
+                        locale === 'id'
+                            ? `Selamat Datang, ${auth.user?.name || 'Admin'}`
+                            : `Welcome back, ${auth.user?.name || 'Admin'}`
+                    }
+                    description={
+                        locale === 'id'
+                            ? 'Pantau ringkasan aktivitas jamaah, donasi terverifikasi, program masjid, dan layanan TPQ MissiConnect dalam satu tampilan.'
+                            : 'Monitor congregation activity, verified donations, mosque programs, and TPQ services at a glance.'
+                    }
+                />
+
                 {/* Filter Pills Row (Shopify-exact cool-gray pills) */}
                 <div className="flex flex-wrap items-center gap-2 pt-0.5">
                     <div className="relative">

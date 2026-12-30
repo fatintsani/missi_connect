@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
-import { Download, Search, ShieldAlert } from 'lucide-react';
+import { Download, ShieldAlert } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
+import { AdminDataTable } from '@/components/ui/AdminDataTable';
+import { AdminPageHeader } from '@/components/ui/AdminPageHeader';
 import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Select } from '@/components/ui/FormControls';
 import { useI18n } from '@/i18n';
 import { formatCurrencyIDR, formatDate } from '@/lib/utils';
 import type { Paginated } from '@/types';
@@ -51,18 +53,22 @@ export default function ReportsAdmin({ summary, logs, filters }: ReportsAdminPro
             <Head title="Reports & Audit Logs | MissiConnect Admin" />
 
             <div className="space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-sm text-grey">
-                        Laporan terpadu ekosistem MissiConnect dan jejak audit aktivitas admin.
-                    </p>
-                    <a
-                        href="/admin/reports/export"
-                        className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-dark-green bg-dark-green px-3.5 text-xs font-semibold text-white hover:bg-dark-green/90"
-                    >
-                        <Download className="h-3.5 w-3.5" />
-                        <span>Export Ringkasan CSV</span>
-                    </a>
-                </div>
+                <AdminPageHeader
+                    title="Laporan & Audit Aktivitas"
+                    description="Laporan terpadu ekosistem MissiConnect dan jejak audit aktivitas admin."
+                    actions={
+                        <Button
+                            href="/admin/reports/export"
+                            external
+                            variant="info"
+                            size="icon"
+                            title="Export Ringkasan CSV"
+                            aria-label="Export Ringkasan CSV"
+                        >
+                            <Download className="h-4 w-4" />
+                        </Button>
+                    }
+                />
 
                 {/* Cross-module summary */}
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -133,90 +139,90 @@ export default function ReportsAdmin({ summary, logs, filters }: ReportsAdminPro
                 </div>
 
                 {/* Audit Logs */}
-                <Card className="p-5 space-y-4">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="flex items-center gap-2">
-                            <ShieldAlert className="h-4 w-4 text-terracotta" />
-                            <h2 className="text-base font-bold text-dark-green">
-                                Audit Logs Aktivitas Sistem
-                            </h2>
-                        </div>
-                        <div className="flex flex-col gap-2 sm:flex-row">
-                            <form
-                                onSubmit={(e) => {
-                                    e.preventDefault();
-                                    applyFilter({ search });
-                                }}
-                                className="relative"
-                            >
-                                <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-grey" />
-                                <input
-                                    type="search"
-                                    value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
-                                    placeholder="Cari deskripsi log..."
-                                    className="h-9 rounded-xl border border-grey-border bg-white pl-8 pr-3 text-xs text-dark-green"
-                                />
-                            </form>
-                            <div className="min-w-[150px]">
-                                <Select
-                                    value={filters.action}
-                                    onChange={(e) => applyFilter({ action: e.target.value })}
-                                    className="h-9 py-1.5 text-xs"
-                                >
-                                    <option value="">Semua Modul</option>
-                                    <option value="program">Program</option>
-                                    <option value="donation">Donasi</option>
-                                    <option value="finance">Keuangan</option>
-                                    <option value="facility">Fasilitas</option>
-                                    <option value="tpq">TPQ</option>
-                                    <option value="user">Pengguna</option>
-                                </Select>
-                            </div>
-                        </div>
+                <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                        <ShieldAlert className="h-4 w-4 text-terracotta" />
+                        <h2 className="text-base font-bold text-dark-green">
+                            Audit Logs Aktivitas Sistem
+                        </h2>
                     </div>
 
-                    <div className="space-y-2">
-                        {logs.data.map((log) => (
-                            <div
-                                key={log.id}
-                                className="flex flex-col gap-1 rounded-xl border border-grey-border bg-ivory/40 px-4 py-3 text-xs sm:flex-row sm:items-center sm:justify-between"
-                            >
-                                <div className="space-y-0.5">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <Badge variant="outline">{log.action}</Badge>
-                                        <span className="font-semibold text-dark-green">
-                                            {log.user?.name || 'System'}
-                                        </span>
-                                    </div>
-                                    <p className="text-dark-green/90">{log.description}</p>
-                                </div>
-                                <span className="shrink-0 text-grey">
-                                    {formatDate(log.created_at, locale)}
-                                </span>
-                            </div>
-                        ))}
-                    </div>
-
-                    {logs.last_page > 1 && (
-                        <div className="flex justify-end gap-1.5 pt-2">
-                            {logs.links.map((link, idx) => (
-                                <button
-                                    key={idx}
-                                    type="button"
-                                    disabled={!link.url}
-                                    onClick={() => link.url && router.visit(link.url)}
-                                    className={`rounded-lg border px-2.5 py-1 text-xs ${
-                                        link.active
-                                            ? 'border-dark-green bg-dark-green text-white'
-                                            : 'border-grey-border bg-white text-dark-green disabled:opacity-40'
-                                    }`}
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
-                                />
-                            ))}
-                        </div>
-                    )}
-                </Card>
+                    <AdminDataTable
+                        data={logs.data}
+                        getRowKey={(log) => log.id}
+                        searchPlaceholder="Cari deskripsi log..."
+                        initialSearch={search}
+                        onSearchSubmit={(q) => {
+                            setSearch(q);
+                            applyFilter({ search: q });
+                        }}
+                        filters={[
+                            {
+                                key: 'action',
+                                label: 'Semua Modul',
+                                value: filters.action,
+                                options: [
+                                    { value: 'program', label: 'Program' },
+                                    { value: 'donation', label: 'Donasi' },
+                                    { value: 'finance', label: 'Keuangan' },
+                                    { value: 'facility', label: 'Fasilitas' },
+                                    { value: 'tpq', label: 'TPQ' },
+                                    { value: 'user', label: 'Pengguna' },
+                                ],
+                                onChange: (val) => applyFilter({ action: val }),
+                            },
+                        ]}
+                        emptyTitle="Belum ada log aktivitas"
+                        emptyDescription="Catatan aktivitas admin dan sistem akan terekam di sini."
+                        serverPagination={{
+                            currentPage: logs.current_page,
+                            lastPage: logs.last_page,
+                            total: logs.total,
+                            links: logs.links,
+                        }}
+                        columns={[
+                            {
+                                key: 'action',
+                                label: 'Aksi',
+                                sortable: true,
+                                sortValue: (l) => l.action,
+                                render: (l) => <Badge variant="outline">{l.action}</Badge>,
+                            },
+                            {
+                                key: 'actor',
+                                label: 'Pengguna',
+                                sortable: true,
+                                sortValue: (l) => l.user?.name || 'System',
+                                render: (l) => (
+                                    <span className="font-semibold text-dark-green text-xs">
+                                        {l.user?.name || 'System'}
+                                    </span>
+                                ),
+                            },
+                            {
+                                key: 'description',
+                                label: 'Deskripsi',
+                                render: (l) => (
+                                    <span className="text-xs text-dark-green/90">
+                                        {l.description}
+                                    </span>
+                                ),
+                            },
+                            {
+                                key: 'created_at',
+                                label: 'Waktu',
+                                align: 'right',
+                                sortable: true,
+                                sortValue: (l) => l.created_at,
+                                render: (l) => (
+                                    <span className="text-xs text-grey whitespace-nowrap">
+                                        {formatDate(l.created_at, locale)}
+                                    </span>
+                                ),
+                            },
+                        ]}
+                    />
+                </div>
             </div>
         </AdminLayout>
     );

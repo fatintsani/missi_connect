@@ -58,6 +58,12 @@ export default function Community({ communityPrograms }: { communityPrograms: Pr
             <section className="pt-10 pb-8 lg:pt-14 lg:pb-10">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div className="mx-auto max-w-2xl space-y-3 text-center">
+                        <img
+                            src="/images/icon/KomunitasdanRelawan.png"
+                            alt=""
+                            aria-hidden="true"
+                            className="mx-auto h-16 w-16 object-contain"
+                        />
                         <h1 className="text-3xl font-bold tracking-tight text-dark-green sm:text-4xl">
                             {t.community.title}
                         </h1>
@@ -93,12 +99,19 @@ export default function Community({ communityPrograms }: { communityPrograms: Pr
 
                             <div className="space-y-4 border-t border-grey-border pt-4">
                                 {t.community.divisions.slice(0, 3).map((div, idx) => {
-                                    const Icon = divisionIcons[idx % divisionIcons.length];
+                                    const divImages = [
+                                        '/images/icon/MissiCommunity.png',
+                                        '/images/icon/KomunitasdanRelawan.png',
+                                        '/images/icon/MissiCare.png',
+                                    ];
                                     return (
-                                        <div key={div.name} className="flex items-start gap-3">
-                                            <Icon
-                                                className="mt-0.5 h-5 w-5 shrink-0 text-terracotta"
+                                        <div key={div.name} className="flex items-start gap-3.5">
+                                            <img
+                                                src={divImages[idx % divImages.length]}
+                                                alt=""
                                                 aria-hidden="true"
+                                                loading="lazy"
+                                                className="mt-0.5 h-8 w-8 shrink-0 object-contain"
                                             />
                                             <div>
                                                 <h3 className="text-sm font-bold text-dark-green">

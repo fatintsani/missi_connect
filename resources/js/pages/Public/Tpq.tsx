@@ -90,6 +90,12 @@ export default function Tpq({
             <section className="pt-10 pb-8 lg:pt-14 lg:pb-10">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div className="mx-auto max-w-2xl space-y-3 text-center">
+                        <img
+                            src="/images/icon/TPQMissiIslam.png"
+                            alt=""
+                            aria-hidden="true"
+                            className="mx-auto h-16 w-16 object-contain"
+                        />
                         <h1 className="text-3xl font-bold tracking-tight text-dark-green sm:text-4xl">
                             {t.tpq.title}
                         </h1>

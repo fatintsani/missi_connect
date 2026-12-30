@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
 import { Edit3, Plus, Trash2 } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
+import { AdminDataTable } from '@/components/ui/AdminDataTable';
+import { AdminPageHeader } from '@/components/ui/AdminPageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { useFeedback } from '@/components/ui/Feedback';
 import { Input, Select, Textarea } from '@/components/ui/FormControls';
 import { Modal } from '@/components/ui/Modal';
@@ -100,42 +101,129 @@ export default function EventsAdmin({ events, programs }: EventsAdminProps) {
             <Head title={`${t.admin.eventsTitle} | MissiConnect Admin`} />
 
             <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                    <p className="text-sm text-grey">{t.admin.eventsDesc}</p>
-                    <Button variant="primary" size="sm" onClick={openCreate}>
-                        <Plus className="h-4 w-4" />
-                        <span>{t.admin.addEvent}</span>
-                    </Button>
-                </div>
+                <AdminPageHeader
+                    title={t.admin.eventsTitle}
+                    description={t.admin.eventsDesc}
+                    actions={
+                        <Button
+                            variant="primary"
+                            size="icon"
+                            onClick={openCreate}
+                            title={t.admin.addEvent}
+                            aria-label={t.admin.addEvent}
+                        >
+                            <Plus className="h-4 w-4" />
+                        </Button>
+                    }
+                />
 
-                <div className="grid gap-4">
-                    {events.map((ev) => (
-                        <Card key={ev.id} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-                            <div className="space-y-1">
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <Badge variant={ev.status === 'published' ? 'soft-green' : 'terracotta'}>
-                                        {ev.status}
-                                    </Badge>
-                                    <Badge variant="outline" className="capitalize">
-                                        {ev.category}
-                                    </Badge>
-                                    <span className="text-xs text-grey">{formatDate(ev.starts_at, locale)}</span>
+                <AdminDataTable
+                    data={events}
+                    getRowKey={(ev) => ev.id}
+                    searchPlaceholder="Cari judul agenda atau pemateri..."
+                    searchValue={(ev) => `${ev.title} ${ev.speaker ?? ''} ${ev.category}`}
+                    filters={[
+                        {
+                            key: 'category',
+                            label: 'Semua Kategori',
+                            options: [
+                                { value: 'kajian', label: 'Kajian' },
+                                { value: 'tpq', label: 'TPQ' },
+                                { value: 'social', label: 'Sosial' },
+                                { value: 'community', label: 'Komunitas' },
+                                { value: 'ramadan', label: 'Ramadan' },
+                            ],
+                            match: (ev, val) => ev.category === val,
+                        },
+                        {
+                            key: 'status',
+                            label: 'Semua Status',
+                            options: [
+                                { value: 'published', label: 'Published' },
+                                { value: 'draft', label: 'Draft' },
+                            ],
+                            match: (ev, val) => ev.status === val,
+                        },
+                    ]}
+                    emptyTitle="Belum ada agenda"
+                    emptyDescription="Tambahkan jadwal kajian atau kegiatan masjid agar tampil di halaman publik."
+                    columns={[
+                        {
+                            key: 'title',
+                            label: 'Agenda & Pemateri',
+                            sortable: true,
+                            sortValue: (ev) => ev.title,
+                            render: (ev) => (
+                                <div className="min-w-[200px]">
+                                    <p className="font-semibold text-dark-green">{ev.title}</p>
+                                    <p className="text-xs text-grey">
+                                        {ev.speaker ? `Pemateri: ${ev.speaker}` : ev.location || 'Masjid Missi Islam'}
+                                    </p>
                                 </div>
-                                <h3 className="text-base font-bold text-dark-green">{ev.title}</h3>
-                                {ev.speaker && <p className="text-xs text-grey">Pemateri: {ev.speaker}</p>}
-                            </div>
-                            <div className="flex items-center gap-2 shrink-0">
-                                <Button variant="outline" size="sm" onClick={() => openEdit(ev)}>
-                                    <Edit3 className="h-3.5 w-3.5" />
-                                    <span>Edit</span>
-                                </Button>
-                                <Button variant="danger" size="sm" onClick={() => destroy(ev)}>
-                                    <Trash2 className="h-3.5 w-3.5" />
-                                </Button>
-                            </div>
-                        </Card>
-                    ))}
-                </div>
+                            ),
+                        },
+                        {
+                            key: 'category',
+                            label: 'Kategori',
+                            sortable: true,
+                            sortValue: (ev) => ev.category,
+                            render: (ev) => (
+                                <span className="text-xs font-medium capitalize text-dark-green/85">
+                                    {ev.category}
+                                </span>
+                            ),
+                        },
+                        {
+                            key: 'starts_at',
+                            label: 'Jadwal',
+                            sortable: true,
+                            sortValue: (ev) => ev.starts_at,
+                            render: (ev) => (
+                                <span className="text-xs text-grey whitespace-nowrap">
+                                    {formatDate(ev.starts_at, locale)}
+                                </span>
+                            ),
+                        },
+                        {
+                            key: 'status',
+                            label: 'Status',
+                            sortable: true,
+                            sortValue: (ev) => ev.status,
+                            render: (ev) => (
+                                <Badge variant={ev.status === 'published' ? 'soft-green' : 'terracotta'}>
+                                    {ev.status}
+                                </Badge>
+                            ),
+                        },
+                        {
+                            key: 'actions',
+                            label: 'Aksi',
+                            align: 'right',
+                            render: (ev) => (
+                                <div className="inline-flex items-center justify-end gap-1.5">
+                                    <Button
+                                        variant="warning"
+                                        size="icon-sm"
+                                        onClick={() => openEdit(ev)}
+                                        title="Edit Agenda"
+                                        aria-label="Edit Agenda"
+                                    >
+                                        <Edit3 className="h-3.5 w-3.5" />
+                                    </Button>
+                                    <Button
+                                        variant="danger"
+                                        size="icon-sm"
+                                        onClick={() => destroy(ev)}
+                                        title="Hapus Agenda"
+                                        aria-label="Hapus Agenda"
+                                    >
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                    </Button>
+                                </div>
+                            ),
+                        },
+                    ]}
+                />
             </div>
 
             <Modal

@@ -85,13 +85,15 @@ class PublicController extends Controller
                 'category' => $category,
                 'search' => $search,
             ],
-            'categories' => array_values(array_unique(array_merge([
-                'Worship and Islamic Activities',
-                'Education',
-                'Social and Humanity',
-                'Youth and Community',
-                'Empowerment',
-            ], Program::query()->published()->whereNotNull('category')->distinct()->pluck('category')->all()))),
+            'categories' => Program::query()
+                ->published()
+                ->whereNotNull('category')
+                ->where('category', '!=', '')
+                ->distinct()
+                ->orderBy('category')
+                ->pluck('category')
+                ->values()
+                ->all(),
         ]);
     }
 
@@ -150,14 +152,15 @@ class PublicController extends Controller
             'filters' => [
                 'category' => $category,
             ],
-            'categories' => array_values(array_unique(array_merge([
-                "Jum'at Berbagi",
-                'Wakaf Jariyah',
-                'DAWWAM',
-                'Pendidikan Masjid',
-                'Operasional Masjid',
-                'Pembangunan Fasilitas',
-            ], Campaign::query()->active()->whereNotNull('category')->distinct()->pluck('category')->all()))),
+            'categories' => Campaign::query()
+                ->active()
+                ->whereNotNull('category')
+                ->where('category', '!=', '')
+                ->distinct()
+                ->orderBy('category')
+                ->pluck('category')
+                ->values()
+                ->all(),
         ]);
     }
 
@@ -210,10 +213,15 @@ class PublicController extends Controller
                 'category' => $category,
                 'type' => $mediaType,
             ],
-            'categories' => array_values(array_unique(array_merge(
-                ['Worship', 'Education', 'Social', 'Community', 'Ramadan', 'Development'],
-                Gallery::query()->published()->whereNotNull('category')->distinct()->pluck('category')->all(),
-            ))),
+            'categories' => Gallery::query()
+                ->published()
+                ->whereNotNull('category')
+                ->where('category', '!=', '')
+                ->distinct()
+                ->orderBy('category')
+                ->pluck('category')
+                ->values()
+                ->all(),
         ]);
     }
 

@@ -22,6 +22,7 @@ use App\Http\Controllers\DonationController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PasskeyController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgramRegistrationController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\TpqPortalController;
@@ -82,6 +83,8 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::post('/passkeys/register/options', [PasskeyController::class, 'registerOptions']);
     Route::post('/passkeys/register', [PasskeyController::class, 'register']);
     Route::delete('/passkeys/{passkey}', [PasskeyController::class, 'destroy']);
@@ -99,6 +102,8 @@ Route::prefix('admin')
     ->group(function () {
         Route::get('/', [AdminDashboardController::class, 'index'])->name('overview');
         Route::get('/roadmap/{module}', [AdminDashboardController::class, 'roadmap'])->name('roadmap');
+        Route::post('/notifications/read', [AdminDashboardController::class, 'markNotificationRead'])->name('notifications.read');
+        Route::post('/notifications/read-all', [AdminDashboardController::class, 'markAllNotificationsRead'])->name('notifications.read-all');
 
         // CMS & Website Management
         Route::get('/cms', [CmsController::class, 'index'])->name('cms.index');

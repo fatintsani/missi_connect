@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
-import { Building2, Edit3, Plus, Search, Trash2 } from 'lucide-react';
+import { Edit3, Plus, Trash2 } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
+import { AdminDataTable } from '@/components/ui/AdminDataTable';
+import { AdminPageHeader } from '@/components/ui/AdminPageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { EmptyState } from '@/components/ui/EmptyState';
 import { useFeedback } from '@/components/ui/Feedback';
 import { Input, Select, Textarea } from '@/components/ui/FormControls';
 import { Modal } from '@/components/ui/Modal';
@@ -110,15 +111,21 @@ export default function FacilitiesAdmin({
             <Head title="Facility Management | MissiConnect Admin" />
 
             <div className="space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-sm text-grey">
-                        Inventarisasi ruangan, kondisi aset, dan pemeliharaan fasilitas masjid.
-                    </p>
-                    <Button variant="primary" size="sm" onClick={openCreate}>
-                        <Plus className="h-4 w-4" />
-                        <span>Tambah Fasilitas</span>
-                    </Button>
-                </div>
+                <AdminPageHeader
+                    title="Manajemen Fasilitas"
+                    description="Inventarisasi ruangan, kondisi aset, dan pemeliharaan fasilitas masjid."
+                    actions={
+                        <Button
+                            variant="primary"
+                            size="icon"
+                            onClick={openCreate}
+                            title="Tambah Fasilitas"
+                            aria-label="Tambah Fasilitas"
+                        >
+                            <Plus className="h-4 w-4" />
+                        </Button>
+                    }
+                />
 
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <Card className="p-4">
@@ -141,95 +148,106 @@ export default function FacilitiesAdmin({
                     </Card>
                 </div>
 
-                <Card className="p-4">
-                    <div className="flex flex-col gap-3 sm:flex-row">
-                        <form
-                            onSubmit={(e) => {
-                                e.preventDefault();
-                                applyFilter({ search });
-                            }}
-                            className="relative flex-1"
-                        >
-                            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-grey" />
-                            <input
-                                type="search"
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                placeholder="Cari kode, nama, atau lokasi fasilitas..."
-                                className="h-10 w-full rounded-xl border border-grey-border bg-white pl-9 pr-3 text-sm text-dark-green"
-                            />
-                        </form>
-                        <Select
-                            value={filters.condition}
-                            onChange={(e) => applyFilter({ condition: e.target.value })}
-                            className="min-w-[170px]"
-                        >
-                            <option value="">Semua Kondisi</option>
-                            <option value="good">Baik (Good)</option>
-                            <option value="needs_maintenance">Perlu Perawatan</option>
-                            <option value="under_repair">Dalam Perbaikan</option>
-                        </Select>
-                    </div>
-                </Card>
-
-                {facilities.length === 0 ? (
-                    <EmptyState
-                        icon={Building2}
-                        title="Belum ada data fasilitas"
-                        description="Tambahkan ruangan atau inventaris masjid untuk memantau kondisinya."
-                    />
-                ) : (
-                    <div className="grid gap-4 md:grid-cols-2">
-                        {facilities.map((fac) => (
-                            <Card key={fac.id} className="p-5 space-y-3">
-                                <div className="flex items-start justify-between gap-3">
-                                    <div className="space-y-1">
-                                        <div className="flex flex-wrap items-center gap-2">
-                                            <span className="font-mono text-xs font-bold text-grey">
-                                                {fac.code}
-                                            </span>
-                                            <Badge
-                                                variant={
-                                                    fac.condition === 'good'
-                                                        ? 'soft-green'
-                                                        : 'terracotta'
-                                                }
-                                            >
-                                                {fac.condition}
-                                            </Badge>
-                                            <Badge variant="outline">{fac.status}</Badge>
-                                        </div>
-                                        <h3 className="text-base font-bold text-dark-green">
-                                            {fac.name}
-                                        </h3>
-                                        <p className="text-xs text-grey">
-                                            {fac.category}
-                                            {fac.location ? ` • ${fac.location}` : ''}
-                                            {fac.capacity ? ` • Kapasitas ${fac.capacity}` : ''}
-                                        </p>
-                                    </div>
-                                    <div className="flex items-center gap-1.5 shrink-0">
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            onClick={() => openEdit(fac)}
-                                        >
-                                            <Edit3 className="h-3.5 w-3.5" />
-                                        </Button>
-                                        <Button
-                                            variant="danger"
-                                            size="sm"
-                                            onClick={() => destroyFac(fac)}
-                                        >
-                                            <Trash2 className="h-3.5 w-3.5" />
-                                        </Button>
-                                    </div>
+                <AdminDataTable
+                    data={facilities}
+                    getRowKey={(f) => f.id}
+                    searchPlaceholder="Cari kode, nama, atau lokasi fasilitas..."
+                    initialSearch={search}
+                    onSearchSubmit={(q) => {
+                        setSearch(q);
+                        applyFilter({ search: q });
+                    }}
+                    filters={[
+                        {
+                            key: 'condition',
+                            label: 'Semua Kondisi',
+                            value: filters.condition,
+                            options: [
+                                { value: 'good', label: 'Baik (Good)' },
+                                { value: 'needs_maintenance', label: 'Perlu Perawatan' },
+                                { value: 'under_repair', label: 'Dalam Perbaikan' },
+                            ],
+                            onChange: (val) => applyFilter({ condition: val }),
+                        },
+                    ]}
+                    emptyTitle="Belum ada data fasilitas"
+                    emptyDescription="Tambahkan ruangan atau inventaris masjid untuk memantau kondisinya."
+                    columns={[
+                        {
+                            key: 'name',
+                            label: 'Fasilitas',
+                            sortable: true,
+                            sortValue: (f) => f.name,
+                            render: (f) => (
+                                <span className="font-semibold text-dark-green">{f.name}</span>
+                            ),
+                        },
+                        {
+                            key: 'category',
+                            label: 'Kategori & Lokasi',
+                            sortable: true,
+                            sortValue: (f) => f.category,
+                            render: (f) => (
+                                <div className="text-xs">
+                                    <p className="font-medium text-dark-green/85">{f.category}</p>
+                                    <p className="text-grey">
+                                        {f.location || '-'}
+                                        {f.capacity ? ` • Kapasitas ${f.capacity}` : ''}
+                                    </p>
                                 </div>
-                                {fac.notes && <p className="text-xs text-grey">{fac.notes}</p>}
-                            </Card>
-                        ))}
-                    </div>
-                )}
+                            ),
+                        },
+                        {
+                            key: 'condition',
+                            label: 'Kondisi',
+                            sortable: true,
+                            sortValue: (f) => f.condition,
+                            render: (f) => (
+                                <Badge variant={f.condition === 'good' ? 'soft-green' : 'terracotta'}>
+                                    {f.condition}
+                                </Badge>
+                            ),
+                        },
+                        {
+                            key: 'status',
+                            label: 'Status',
+                            sortable: true,
+                            sortValue: (f) => f.status,
+                            render: (f) => (
+                                <span className="text-xs font-medium capitalize text-grey">
+                                    {f.status}
+                                </span>
+                            ),
+                        },
+                        {
+                            key: 'actions',
+                            label: 'Aksi',
+                            align: 'right',
+                            render: (f) => (
+                                <div className="inline-flex items-center justify-end gap-1.5">
+                                    <Button
+                                        variant="warning"
+                                        size="icon-sm"
+                                        onClick={() => openEdit(f)}
+                                        title="Edit Fasilitas"
+                                        aria-label="Edit Fasilitas"
+                                    >
+                                        <Edit3 className="h-3.5 w-3.5" />
+                                    </Button>
+                                    <Button
+                                        variant="danger"
+                                        size="icon-sm"
+                                        onClick={() => destroyFac(f)}
+                                        title="Hapus Fasilitas"
+                                        aria-label="Hapus Fasilitas"
+                                    >
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                    </Button>
+                                </div>
+                            ),
+                        },
+                    ]}
+                />
             </div>
 
             <Modal

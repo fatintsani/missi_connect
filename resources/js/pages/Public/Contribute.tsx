@@ -91,7 +91,7 @@ export default function Contribute({
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     {campaigns.length === 0 ? (
                         <EmptyState
-                            icon={HeartHandshake}
+                            variant={filters.category ? 'not-found' : 'empty'}
                             title={t.contribute.emptyTitle}
                             description={t.contribute.emptyDesc}
                             action={

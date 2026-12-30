@@ -49,6 +49,12 @@ export default function Contact() {
             <section className="pt-10 pb-6 lg:pt-12 lg:pb-8">
                 <div className="mx-auto max-w-2xl px-4 text-center sm:px-6">
                     <Reveal>
+                        <img
+                            src="/images/error/KontakdanArahlokasi.png"
+                            alt=""
+                            aria-hidden="true"
+                            className="mx-auto mb-3 h-16 w-16 object-contain"
+                        />
                         <span className="inline-flex items-center rounded-full border border-terracotta/30 bg-terracotta/10 px-3.5 py-1 text-xs font-semibold text-terracotta">
                             {t.contact.pill}
                         </span>

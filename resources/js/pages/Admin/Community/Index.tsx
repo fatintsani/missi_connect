@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
-import { CheckCircle2, Eye, Handshake, Search, Trash2, Users } from 'lucide-react';
+import { CheckCircle2, Eye, Handshake, Trash2, Users } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
+import { AdminDataTable } from '@/components/ui/AdminDataTable';
+import { AdminPageHeader } from '@/components/ui/AdminPageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { EmptyState } from '@/components/ui/EmptyState';
 import { useFeedback } from '@/components/ui/Feedback';
 import { Select, Textarea } from '@/components/ui/FormControls';
 import { Modal } from '@/components/ui/Modal';
@@ -98,6 +99,11 @@ export default function CommunityAdmin({
             <Head title="Community & Volunteers | MissiConnect Admin" />
 
             <div className="space-y-6">
+                <AdminPageHeader
+                    title="Komunitas & Relawan"
+                    description="Kelola pendaftaran relawan per divisi, persetujuan keanggotaan, dan usulan kolaborasi komunitas."
+                />
+
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <Card className="p-4">
                         <p className="text-xs font-medium text-grey">Total Pendaftar</p>
@@ -126,157 +132,199 @@ export default function CommunityAdmin({
                 </div>
 
                 {/* Tabs & Filter */}
-                <Card className="p-4">
-                    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                        <div className="flex gap-2">
-                            <Button
-                                variant={tab === 'volunteers' ? 'primary' : 'outline'}
-                                size="sm"
-                                onClick={() => setTab('volunteers')}
-                            >
-                                <Users className="h-3.5 w-3.5" />
-                                <span>Relawan & Anggota ({volunteers.length})</span>
-                            </Button>
-                            <Button
-                                variant={tab === 'collaborations' ? 'primary' : 'outline'}
-                                size="sm"
-                                onClick={() => setTab('collaborations')}
-                            >
-                                <Handshake className="h-3.5 w-3.5" />
-                                <span>Kolaborasi ({collaborations.length})</span>
-                            </Button>
-                        </div>
-
-                        <div className="flex flex-col gap-2 sm:flex-row">
-                            <form
-                                onSubmit={(e) => {
-                                    e.preventDefault();
-                                    applyFilter({ search });
-                                }}
-                                className="relative"
-                            >
-                                <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-grey" />
-                                <input
-                                    type="search"
-                                    value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
-                                    placeholder="Cari nama, kode, divisi..."
-                                    className="h-9 w-full rounded-xl border border-grey-border bg-white pl-9 pr-3 text-xs text-dark-green focus:border-dark-green focus:outline-none sm:w-56"
-                                />
-                            </form>
-                            {tab === 'volunteers' && (
-                                <Select
-                                    value={filters.status}
-                                    onChange={(e) => applyFilter({ status: e.target.value })}
-                                    className="h-9 min-w-[140px] py-1 text-xs"
-                                >
-                                    <option value="">Semua Status</option>
-                                    <option value="pending">Pending</option>
-                                    <option value="approved">Approved</option>
-                                    <option value="active">Active</option>
-                                    <option value="declined">Declined</option>
-                                </Select>
-                            )}
-                        </div>
-                    </div>
-                </Card>
+                <div className="flex flex-wrap gap-2">
+                    <Button
+                        variant={tab === 'volunteers' ? 'primary' : 'outline'}
+                        size="sm"
+                        onClick={() => setTab('volunteers')}
+                    >
+                        <Users className="h-3.5 w-3.5" />
+                        <span>Relawan & Anggota ({volunteers.length})</span>
+                    </Button>
+                    <Button
+                        variant={tab === 'collaborations' ? 'primary' : 'outline'}
+                        size="sm"
+                        onClick={() => setTab('collaborations')}
+                    >
+                        <Handshake className="h-3.5 w-3.5" />
+                        <span>Kolaborasi ({collaborations.length})</span>
+                    </Button>
+                </div>
 
                 {tab === 'volunteers' ? (
-                    volunteers.length === 0 ? (
-                        <EmptyState
-                            icon={Users}
-                            title="Belum ada pendaftaran relawan"
-                            description="Aplikasi relawan dan komunitas akan tampil di sini."
-                        />
-                    ) : (
-                        <div className="space-y-3">
-                            {volunteers.map((v) => (
-                                <Card
-                                    key={v.id}
-                                    className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"
-                                >
-                                    <div className="space-y-1">
-                                        <div className="flex flex-wrap items-center gap-2">
-                                            <span className="font-mono text-xs font-bold text-dark-green">
-                                                {v.application_code}
-                                            </span>
-                                            <Badge
-                                                variant={
-                                                    v.status === 'active' || v.status === 'approved'
-                                                        ? 'soft-green'
-                                                        : v.status === 'declined'
-                                                          ? 'terracotta'
-                                                          : 'outline'
-                                                }
-                                            >
-                                                {v.status}
-                                            </Badge>
-                                            <Badge variant="dark-green">{v.preferred_division}</Badge>
-                                        </div>
-                                        <h3 className="text-base font-bold text-dark-green">
-                                            {v.full_name}
-                                        </h3>
+                    <AdminDataTable
+                        data={volunteers}
+                        getRowKey={(v) => v.id}
+                        searchPlaceholder="Cari nama, kode, atau divisi..."
+                        initialSearch={search}
+                        onSearchSubmit={(q) => {
+                            setSearch(q);
+                            applyFilter({ search: q });
+                        }}
+                        filters={[
+                            {
+                                key: 'status',
+                                label: 'Semua Status',
+                                value: filters.status,
+                                options: [
+                                    { value: 'pending', label: 'Pending' },
+                                    { value: 'approved', label: 'Approved' },
+                                    { value: 'active', label: 'Active' },
+                                    { value: 'declined', label: 'Declined' },
+                                ],
+                                onChange: (val) => applyFilter({ status: val }),
+                            },
+                        ]}
+                        emptyTitle="Belum ada pendaftaran relawan"
+                        emptyDescription="Aplikasi relawan dan komunitas akan tampil di sini."
+                        columns={[
+                            {
+                                key: 'name',
+                                label: 'Relawan',
+                                sortable: true,
+                                sortValue: (v) => v.full_name,
+                                render: (v) => (
+                                    <div className="min-w-[180px]">
+                                        <p className="font-semibold text-dark-green">{v.full_name}</p>
                                         <p className="text-xs text-grey">
-                                            {v.email} • {v.phone} •{' '}
-                                            {formatDate(v.created_at, locale)}
+                                            {v.email} • {v.phone}
                                         </p>
                                     </div>
-                                    <div className="flex items-center gap-2 shrink-0">
+                                ),
+                            },
+                            {
+                                key: 'division',
+                                label: 'Divisi',
+                                sortable: true,
+                                sortValue: (v) => v.preferred_division,
+                                render: (v) => (
+                                    <span className="text-xs font-medium text-dark-green/85">
+                                        {v.preferred_division}
+                                    </span>
+                                ),
+                            },
+                            {
+                                key: 'created_at',
+                                label: 'Tanggal',
+                                sortable: true,
+                                sortValue: (v) => v.created_at,
+                                render: (v) => (
+                                    <span className="text-xs text-grey whitespace-nowrap">
+                                        {formatDate(v.created_at, locale)}
+                                    </span>
+                                ),
+                            },
+                            {
+                                key: 'status',
+                                label: 'Status',
+                                sortable: true,
+                                sortValue: (v) => v.status,
+                                render: (v) => (
+                                    <Badge
+                                        variant={
+                                            v.status === 'active' || v.status === 'approved'
+                                                ? 'soft-green'
+                                                : v.status === 'declined'
+                                                  ? 'terracotta'
+                                                  : 'outline'
+                                        }
+                                    >
+                                        {v.status}
+                                    </Badge>
+                                ),
+                            },
+                            {
+                                key: 'actions',
+                                label: 'Aksi',
+                                align: 'right',
+                                render: (v) => (
+                                    <div className="inline-flex items-center justify-end gap-1.5">
                                         <Button
-                                            variant="outline"
-                                            size="sm"
+                                            variant="info"
+                                            size="icon-sm"
                                             onClick={() => openVolunteer(v)}
+                                            title="Tinjau Relawan"
+                                            aria-label="Tinjau Relawan"
                                         >
                                             <Eye className="h-3.5 w-3.5" />
-                                            <span>Tinjau</span>
                                         </Button>
                                         <Button
                                             variant="danger"
-                                            size="sm"
+                                            size="icon-sm"
                                             onClick={() => deleteVolunteer(v)}
+                                            title="Hapus Relawan"
+                                            aria-label="Hapus Relawan"
                                         >
                                             <Trash2 className="h-3.5 w-3.5" />
                                         </Button>
                                     </div>
-                                </Card>
-                            ))}
-                        </div>
-                    )
-                ) : collaborations.length === 0 ? (
-                    <EmptyState
-                        icon={Handshake}
-                        title="Belum ada usulan kolaborasi"
-                        description="Pengajuan kerja sama program dari mitra eksternal akan tampil di sini."
+                                ),
+                            },
+                        ]}
                     />
                 ) : (
-                    <div className="space-y-3">
-                        {collaborations.map((c) => (
-                            <Card
-                                key={c.id}
-                                className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"
-                            >
-                                <div className="space-y-1">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <span className="font-mono text-xs font-bold text-dark-green">
-                                            {c.collaboration_code}
-                                        </span>
-                                        <Badge variant="outline">{c.status}</Badge>
-                                        <Badge variant="soft-green">{c.collaboration_type}</Badge>
+                    <AdminDataTable
+                        data={collaborations}
+                        getRowKey={(c) => c.id}
+                        searchPlaceholder="Cari organisasi atau narahubung..."
+                        searchValue={(c) =>
+                            `${c.organization_name} ${c.contact_name} ${c.collaboration_code}`
+                        }
+                        emptyTitle="Belum ada usulan kolaborasi"
+                        emptyDescription="Pengajuan kerja sama program dari mitra eksternal akan tampil di sini."
+                        columns={[
+                            {
+                                key: 'org',
+                                label: 'Organisasi',
+                                sortable: true,
+                                sortValue: (c) => c.organization_name,
+                                render: (c) => (
+                                    <div className="min-w-[190px]">
+                                        <p className="font-semibold text-dark-green">
+                                            {c.organization_name}
+                                        </p>
+                                        <p className="text-xs text-grey">
+                                            {c.contact_name} ({c.phone})
+                                        </p>
                                     </div>
-                                    <h3 className="text-base font-bold text-dark-green">
-                                        {c.organization_name}
-                                    </h3>
-                                    <p className="text-xs text-grey">
-                                        Narahubung: {c.contact_name} ({c.phone})
-                                    </p>
-                                </div>
-                                <Button variant="outline" size="sm" onClick={() => openCollab(c)}>
-                                    <Eye className="h-3.5 w-3.5" />
-                                    <span>Tinjau</span>
-                                </Button>
-                            </Card>
-                        ))}
-                    </div>
+                                ),
+                            },
+                            {
+                                key: 'type',
+                                label: 'Jenis Kolaborasi',
+                                sortable: true,
+                                sortValue: (c) => c.collaboration_type,
+                                render: (c) => (
+                                    <span className="text-xs font-medium text-dark-green/85">
+                                        {c.collaboration_type}
+                                    </span>
+                                ),
+                            },
+                            {
+                                key: 'status',
+                                label: 'Status',
+                                sortable: true,
+                                sortValue: (c) => c.status,
+                                render: (c) => <Badge variant="outline">{c.status}</Badge>,
+                            },
+                            {
+                                key: 'actions',
+                                label: 'Aksi',
+                                align: 'right',
+                                render: (c) => (
+                                    <Button
+                                        variant="info"
+                                        size="icon-sm"
+                                        onClick={() => openCollab(c)}
+                                        title="Tinjau Kolaborasi"
+                                        aria-label="Tinjau Kolaborasi"
+                                    >
+                                        <Eye className="h-3.5 w-3.5" />
+                                    </Button>
+                                ),
+                            },
+                        ]}
+                    />
                 )}
             </div>
 

@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
 import { ArrowLeft, Edit3, Megaphone, Plus, Trash2 } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
+import { AdminDataTable } from '@/components/ui/AdminDataTable';
+import { AdminPageHeader } from '@/components/ui/AdminPageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -135,73 +137,163 @@ export default function CampaignsAdmin({ campaigns, categories }: CampaignsAdmin
             <Head title="Campaign Management | MissiConnect Admin" />
 
             <div className="space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <Button href="/admin/donations" variant="outline" size="sm">
-                        <ArrowLeft className="h-4 w-4" />
-                        <span>Kembali ke Verifikasi Donasi</span>
-                    </Button>
-                    <Button variant="primary" size="sm" onClick={openCreate}>
-                        <Plus className="h-4 w-4" />
-                        <span>Tambah Kampanye</span>
-                    </Button>
-                </div>
+                <AdminPageHeader
+                    title="Manajemen Kampanye Donasi"
+                    description="Kelola kampanye infaq, sedekah, wakaf, target dana, dan kanal QRIS masjid."
+                    actions={
+                        <>
+                            <Button
+                                href="/admin/donations"
+                                variant="outline"
+                                size="icon"
+                                title="Kembali ke Verifikasi Donasi"
+                                aria-label="Kembali ke Verifikasi Donasi"
+                            >
+                                <ArrowLeft className="h-4 w-4" />
+                            </Button>
+                            <Button
+                                variant="primary"
+                                size="icon"
+                                onClick={openCreate}
+                                title="Tambah Kampanye"
+                                aria-label="Tambah Kampanye"
+                            >
+                                <Plus className="h-4 w-4" />
+                            </Button>
+                        </>
+                    }
+                />
 
-                <div className="grid gap-4">
-                    {campaigns.map((camp) => (
-                        <Card
-                            key={camp.id}
-                            className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"
-                        >
-                            <div className="space-y-1.5">
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <Badge
-                                        variant={
-                                            camp.status === 'active' ? 'soft-green' : 'outline'
-                                        }
-                                    >
-                                        {camp.status}
-                                    </Badge>
-                                    <Badge variant="outline">{camp.category}</Badge>
-                                    {camp.is_featured && <Badge variant="dark-green">Featured</Badge>}
+                <AdminDataTable
+                    data={campaigns}
+                    getRowKey={(c) => c.id}
+                    searchPlaceholder="Cari judul atau kategori kampanye..."
+                    searchValue={(c) => `${c.title} ${c.category}`}
+                    filters={[
+                        {
+                            key: 'category',
+                            label: 'Semua Kategori',
+                            options: categories.map((c) => ({ value: c, label: c })),
+                            match: (c, val) => c.category === val,
+                        },
+                        {
+                            key: 'status',
+                            label: 'Semua Status',
+                            options: [
+                                { value: 'active', label: 'Active' },
+                                { value: 'draft', label: 'Draft' },
+                                { value: 'completed', label: 'Completed' },
+                            ],
+                            match: (c, val) => c.status === val,
+                        },
+                    ]}
+                    emptyTitle="Belum ada kampanye"
+                    emptyDescription="Tambahkan kampanye donasi atau wakaf baru untuk mulai menggalang dana."
+                    columns={[
+                        {
+                            key: 'title',
+                            label: 'Kampanye',
+                            sortable: true,
+                            sortValue: (c) => c.title,
+                            render: (c) => (
+                                <div className="flex items-center gap-3 min-w-[230px]">
+                                    <img
+                                        src={c.qris_image || '/images/icon/DonasidanWakaf.png'}
+                                        alt={c.title}
+                                        className="h-11 w-11 shrink-0 rounded-lg border border-grey-border bg-ivory/40 object-contain p-0.5"
+                                    />
+                                    <div className="min-w-0">
+                                        <p className="truncate font-semibold text-dark-green">
+                                            {c.title}
+                                        </p>
+                                        <p className="text-xs text-grey">{c.category}</p>
+                                    </div>
                                 </div>
-                                <h3 className="text-base font-bold text-dark-green">{camp.title}</h3>
-                                <p className="text-xs text-grey">
-                                    Terkumpul Terverifikasi:{' '}
-                                    <strong className="text-dark-green">
-                                        {formatCurrencyIDR(camp.verified_amount)}
-                                    </strong>{' '}
-                                    / Target {formatCurrencyIDR(camp.target_amount)} •{' '}
-                                    {camp.verified_donations_count ?? 0} donasi terverifikasi
-                                </p>
-                            </div>
-                            <div className="flex flex-wrap items-center gap-2 shrink-0">
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => setUpdatesCampaignId(camp.id)}
-                                >
-                                    <Megaphone className="h-3.5 w-3.5" />
-                                    <span>Kabar ({camp.updates?.length ?? 0})</span>
-                                </Button>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => openEdit(camp)}
-                                >
-                                    <Edit3 className="h-3.5 w-3.5" />
-                                    <span>Edit</span>
-                                </Button>
-                                <Button
-                                    variant="danger"
-                                    size="sm"
-                                    onClick={() => destroyCampaign(camp)}
-                                >
-                                    <Trash2 className="h-3.5 w-3.5" />
-                                </Button>
-                            </div>
-                        </Card>
-                    ))}
-                </div>
+                            ),
+                        },
+                        {
+                            key: 'progress',
+                            label: 'Terkumpul / Target',
+                            sortable: true,
+                            sortValue: (c) => c.verified_amount,
+                            render: (c) => {
+                                const pct =
+                                    c.target_amount > 0
+                                        ? Math.min(
+                                              100,
+                                              Math.round((c.verified_amount / c.target_amount) * 100),
+                                          )
+                                        : 0;
+                                return (
+                                    <div className="min-w-[160px] space-y-1">
+                                        <div className="flex items-center justify-between gap-2 text-xs">
+                                            <span className="font-semibold text-dark-green">
+                                                {formatCurrencyIDR(c.verified_amount)}
+                                            </span>
+                                            <span className="text-grey">{pct}%</span>
+                                        </div>
+                                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-ivory-dark">
+                                            <div
+                                                className="h-full rounded-full bg-dark-green"
+                                                style={{ width: `${pct}%` }}
+                                            />
+                                        </div>
+                                        <p className="text-[11px] text-grey">
+                                            Target {formatCurrencyIDR(c.target_amount)}
+                                        </p>
+                                    </div>
+                                );
+                            },
+                        },
+                        {
+                            key: 'status',
+                            label: 'Status',
+                            sortable: true,
+                            sortValue: (c) => c.status,
+                            render: (c) => (
+                                <Badge variant={c.status === 'active' ? 'soft-green' : 'outline'}>
+                                    {c.status}
+                                </Badge>
+                            ),
+                        },
+                        {
+                            key: 'actions',
+                            label: 'Aksi',
+                            align: 'right',
+                            render: (c) => (
+                                <div className="inline-flex items-center justify-end gap-1.5">
+                                    <Button
+                                        variant="info"
+                                        size="icon-sm"
+                                        onClick={() => setUpdatesCampaignId(c.id)}
+                                        title={`Kabar Kampanye (${c.updates?.length ?? 0})`}
+                                        aria-label={`Kabar Kampanye (${c.updates?.length ?? 0})`}
+                                    >
+                                        <Megaphone className="h-3.5 w-3.5" />
+                                    </Button>
+                                    <Button
+                                        variant="warning"
+                                        size="icon-sm"
+                                        onClick={() => openEdit(c)}
+                                        title="Edit Kampanye"
+                                        aria-label="Edit Kampanye"
+                                    >
+                                        <Edit3 className="h-3.5 w-3.5" />
+                                    </Button>
+                                    <Button
+                                        variant="danger"
+                                        size="icon-sm"
+                                        onClick={() => destroyCampaign(c)}
+                                        title="Hapus Kampanye"
+                                        aria-label="Hapus Kampanye"
+                                    >
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                    </Button>
+                                </div>
+                            ),
+                        },
+                    ]}
+                />
             </div>
 
             <Modal

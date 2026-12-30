@@ -22,6 +22,12 @@ export default function About({ profilePage }: { profilePage: CmsPage | null }) 
             <section className="pt-10 pb-8 lg:pt-14 lg:pb-10">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div className="mx-auto max-w-2xl text-center space-y-3">
+                        <img
+                            src="/images/icon/TentangMasjidMissi.png"
+                            alt=""
+                            aria-hidden="true"
+                            className="mx-auto h-16 w-16 object-contain"
+                        />
                         <h1 className="text-3xl font-bold tracking-tight text-dark-green sm:text-4xl">
                             {t.about.title}
                         </h1>
@@ -59,26 +65,26 @@ export default function About({ profilePage }: { profilePage: CmsPage | null }) 
 
                             <div className="space-y-4">
                                 {[
-                                    { icon: Users, title: t.about.managementTitle, desc: t.about.managementDesc },
-                                    { icon: Building2, title: t.about.facilitiesTitle, desc: t.about.facilitiesDesc },
-                                    { icon: Sprout, title: t.about.futureTitle, desc: t.about.futureDesc },
-                                ].map((item) => {
-                                    const HighlightIcon = item.icon;
-                                    return (
-                                        <div key={item.title} className="flex items-start gap-3.5">
-                                            <HighlightIcon
-                                                className="mt-0.5 h-5 w-5 shrink-0 text-terracotta"
-                                                aria-hidden="true"
-                                            />
-                                            <div>
-                                                <h3 className="text-sm font-bold text-dark-green">{item.title}</h3>
-                                                <p className="mt-0.5 text-xs leading-relaxed text-grey sm:text-sm">
-                                                    {item.desc}
-                                                </p>
-                                            </div>
+                                    { image: '/images/icon/KomunitasdanRelawan.png', title: t.about.managementTitle, desc: t.about.managementDesc },
+                                    { image: '/images/icon/MissiWorship.png', title: t.about.facilitiesTitle, desc: t.about.facilitiesDesc },
+                                    { image: '/images/icon/MissiGrow.png', title: t.about.futureTitle, desc: t.about.futureDesc },
+                                ].map((item) => (
+                                    <div key={item.title} className="flex items-start gap-3.5">
+                                        <img
+                                            src={item.image}
+                                            alt=""
+                                            aria-hidden="true"
+                                            loading="lazy"
+                                            className="mt-0.5 h-8 w-8 shrink-0 object-contain"
+                                        />
+                                        <div>
+                                            <h3 className="text-sm font-bold text-dark-green">{item.title}</h3>
+                                            <p className="mt-0.5 text-xs leading-relaxed text-grey sm:text-sm">
+                                                {item.desc}
+                                            </p>
                                         </div>
-                                    );
-                                })}
+                                    </div>
+                                ))}
                             </div>
 
                             <div className="flex flex-wrap gap-3 pt-2">

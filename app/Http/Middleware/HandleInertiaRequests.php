@@ -58,7 +58,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'site' => fn () => $this->getSiteSettings(),
             'navPrograms' => fn () => $this->getNavPrograms(),
-            'adminNotifications' => fn () => $user && $request->is('admin*') ? $this->getAdminNotifications() : null,
+            'adminNotifications' => fn () => $user && $request->is('admin*') ? $this->getAdminNotifications($request) : null,
         ];
     }
 
@@ -67,76 +67,128 @@ class HandleInertiaRequests extends Middleware
      *
      * @return array<string, mixed>
      */
-    protected function getAdminNotifications(): array
+    protected function getAdminNotifications(Request $request): array
     {
-        $messagesCount = Schema::hasTable('contact_messages')
-            ? ContactMessage::query()->where('status', 'new')->count()
-            : 0;
-        $registrationsCount = Schema::hasTable('registrations')
-            ? Registration::query()->where('status', 'pending')->count()
-            : 0;
-        $donationsCount = Schema::hasTable('donations')
-            ? Donation::query()->whereIn('status', ['pending', 'review'])->count()
-            : 0;
-        $volunteersCount = Schema::hasTable('volunteers')
-            ? Volunteer::query()->where('status', 'pending')->count()
-            : 0;
+        $readIds = $request->session()->get('admin_read_notifications', []);
+        $readAllAt = $request->session()->get('admin_read_all_at');
+
+        $isRead = static function (string $id, ?string $createdAt) use ($readIds, $readAllAt): bool {
+            if (in_array($id, $readIds, true)) {
+                return true;
+            }
+            if ($readAllAt && $createdAt && strcmp($createdAt, (string) $readAllAt) <= 0) {
+                return true;
+            }
+
+            return false;
+        };
+
+        $messagesCount = 0;
+        $registrationsCount = 0;
+        $donationsCount = 0;
+        $volunteersCount = 0;
 
         $items = [];
 
         if (Schema::hasTable('contact_messages')) {
-            foreach (ContactMessage::query()->where('status', 'new')->latest()->take(3)->get() as $msg) {
-                $items[] = [
-                    'id' => "msg-{$msg->id}",
-                    'type' => 'message',
-                    'title' => $msg->subject ?: 'Pesan Baru',
-                    'subtitle' => $msg->name,
-                    'href' => '/admin/cms',
-                    'created_at' => $msg->created_at?->toISOString(),
-                ];
+            $messages = ContactMessage::query()->where('status', 'new')->latest()->get();
+            foreach ($messages as $idx => $msg) {
+                $id = "msg-{$msg->id}";
+                $createdAt = $msg->created_at?->toISOString();
+                $read = $isRead($id, $createdAt);
+                if (! $read) {
+                    $messagesCount++;
+                }
+                if ($idx < 5) {
+                    $items[] = [
+                        'id' => $id,
+                        'type' => 'message',
+                        'title' => $msg->subject ?: 'Pesan Baru',
+                        'subtitle' => $msg->name,
+                        'href' => '/admin/cms',
+                        'is_read' => $read,
+                        'created_at' => $createdAt,
+                    ];
+                }
             }
         }
 
         if (Schema::hasTable('donations')) {
-            foreach (Donation::query()->whereIn('status', ['pending', 'review'])->latest()->take(3)->get() as $don) {
-                $items[] = [
-                    'id' => "don-{$don->id}",
-                    'type' => 'donation',
-                    'title' => 'Donasi Menunggu Verifikasi',
-                    'subtitle' => ($don->donor_name ?: 'Hamba Allah').' · Rp '.number_format((int) $don->amount, 0, ',', '.'),
-                    'href' => '/admin/donations',
-                    'created_at' => $don->created_at?->toISOString(),
-                ];
+            $donations = Donation::query()->whereIn('status', ['pending', 'review'])->latest()->get();
+            foreach ($donations as $idx => $don) {
+                $id = "don-{$don->id}";
+                $createdAt = $don->created_at?->toISOString();
+                $read = $isRead($id, $createdAt);
+                if (! $read) {
+                    $donationsCount++;
+                }
+                if ($idx < 5) {
+                    $items[] = [
+                        'id' => $id,
+                        'type' => 'donation',
+                        'title' => 'Donasi Menunggu Verifikasi',
+                        'subtitle' => ($don->donor_name ?: 'Hamba Allah').' · Rp '.number_format((int) $don->amount, 0, ',', '.'),
+                        'href' => '/admin/donations',
+                        'is_read' => $read,
+                        'created_at' => $createdAt,
+                    ];
+                }
             }
         }
 
         if (Schema::hasTable('registrations')) {
-            foreach (Registration::query()->where('status', 'pending')->latest()->take(3)->get() as $reg) {
-                $items[] = [
-                    'id' => "reg-{$reg->id}",
-                    'type' => 'registration',
-                    'title' => 'Pendaftaran Baru',
-                    'subtitle' => $reg->full_name ?? $reg->registration_code ?? 'Peserta',
-                    'href' => '/admin/registrations',
-                    'created_at' => $reg->created_at?->toISOString(),
-                ];
+            $registrations = Registration::query()->where('status', 'pending')->latest()->get();
+            foreach ($registrations as $idx => $reg) {
+                $id = "reg-{$reg->id}";
+                $createdAt = $reg->created_at?->toISOString();
+                $read = $isRead($id, $createdAt);
+                if (! $read) {
+                    $registrationsCount++;
+                }
+                if ($idx < 5) {
+                    $items[] = [
+                        'id' => $id,
+                        'type' => 'registration',
+                        'title' => 'Pendaftaran Baru',
+                        'subtitle' => $reg->full_name ?? $reg->registration_code ?? 'Peserta',
+                        'href' => '/admin/registrations',
+                        'is_read' => $read,
+                        'created_at' => $createdAt,
+                    ];
+                }
             }
         }
 
         if (Schema::hasTable('volunteers')) {
-            foreach (Volunteer::query()->where('status', 'pending')->latest()->take(2)->get() as $vol) {
-                $items[] = [
-                    'id' => "vol-{$vol->id}",
-                    'type' => 'volunteer',
-                    'title' => 'Pendaftaran Relawan',
-                    'subtitle' => $vol->name,
-                    'href' => '/admin/community',
-                    'created_at' => $vol->created_at?->toISOString(),
-                ];
+            $volunteers = Volunteer::query()->where('status', 'pending')->latest()->get();
+            foreach ($volunteers as $idx => $vol) {
+                $id = "vol-{$vol->id}";
+                $createdAt = $vol->created_at?->toISOString();
+                $read = $isRead($id, $createdAt);
+                if (! $read) {
+                    $volunteersCount++;
+                }
+                if ($idx < 4) {
+                    $items[] = [
+                        'id' => $id,
+                        'type' => 'volunteer',
+                        'title' => 'Pendaftaran Relawan',
+                        'subtitle' => $vol->name,
+                        'href' => '/admin/community',
+                        'is_read' => $read,
+                        'created_at' => $createdAt,
+                    ];
+                }
             }
         }
 
-        usort($items, fn (array $a, array $b) => strcmp($b['created_at'] ?? '', $a['created_at'] ?? ''));
+        usort($items, function (array $a, array $b) {
+            if (($a['is_read'] ?? false) !== ($b['is_read'] ?? false)) {
+                return ($a['is_read'] ?? false) ? 1 : -1;
+            }
+
+            return strcmp($b['created_at'] ?? '', $a['created_at'] ?? '');
+        });
 
         return [
             'totalUnread' => $messagesCount + $registrationsCount + $donationsCount + $volunteersCount,

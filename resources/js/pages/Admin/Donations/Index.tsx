@@ -5,16 +5,15 @@ import {
     Download,
     ExternalLink,
     Eye,
-    HeartHandshake,
     Megaphone,
-    Search,
     ShieldCheck,
 } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
+import { AdminDataTable } from '@/components/ui/AdminDataTable';
+import { AdminPageHeader } from '@/components/ui/AdminPageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { EmptyState } from '@/components/ui/EmptyState';
 import { Select, Textarea } from '@/components/ui/FormControls';
 import { Modal } from '@/components/ui/Modal';
 import { useI18n } from '@/i18n';
@@ -127,16 +126,21 @@ export default function DonationsAdmin({
             <Head title="Donations & Verification | MissiConnect Admin" />
 
             <div className="space-y-6">
-                {/* Top Action Bar */}
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-sm text-grey">
-                        Verifikasi konfirmasi donasi dan kelola transparansi dana terkumpul.
-                    </p>
-                    <Button href="/admin/campaigns" variant="primary" size="sm">
-                        <Megaphone className="h-4 w-4" />
-                        <span>Kelola Kampanye & QRIS</span>
-                    </Button>
-                </div>
+                <AdminPageHeader
+                    title="Donasi & Verifikasi"
+                    description="Verifikasi konfirmasi donasi dan kelola transparansi dana terkumpul."
+                    actions={
+                        <Button
+                            href="/admin/campaigns"
+                            variant="info"
+                            size="icon"
+                            title="Kelola Kampanye & QRIS"
+                            aria-label="Kelola Kampanye & QRIS"
+                        >
+                            <Megaphone className="h-4 w-4" />
+                        </Button>
+                    }
+                />
 
                 {/* Stats */}
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -172,182 +176,141 @@ export default function DonationsAdmin({
                     </Card>
                 </div>
 
-                {/* Filter & Export */}
-                <Card className="p-4">
-                    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                        <div className="flex flex-1 flex-col gap-3 sm:flex-row">
-                            <form
-                                onSubmit={(e) => {
-                                    e.preventDefault();
-                                    applyFilters({ search });
-                                }}
-                                className="relative flex-1"
-                            >
-                                <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-grey" />
-                                <input
-                                    type="search"
-                                    value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
-                                    placeholder="Cari kode, donatur, email, atau referensi..."
-                                    className="h-10 w-full rounded-xl border border-grey-border bg-white pl-9 pr-3 text-sm text-dark-green focus:border-dark-green focus:outline-none"
-                                />
-                            </form>
-
-                            <Select
-                                value={filters.campaign_id}
-                                onChange={(e) => applyFilters({ campaign_id: e.target.value })}
-                                className="min-w-[170px]"
-                            >
-                                <option value="">Semua Kampanye</option>
-                                {campaigns.map((c) => (
-                                    <option key={c.id} value={c.id}>
-                                        {c.title}
-                                    </option>
-                                ))}
-                            </Select>
-
-                            <Select
-                                value={filters.status}
-                                onChange={(e) => applyFilters({ status: e.target.value })}
-                                className="min-w-[145px]"
-                            >
-                                <option value="">Semua Status</option>
-                                <option value="pending">Pending</option>
-                                <option value="review">Review</option>
-                                <option value="verified">Verified</option>
-                                <option value="rejected">Rejected</option>
-                            </Select>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                            {(filters.campaign_id ||
-                                filters.status ||
-                                filters.payment_method ||
-                                filters.search) && (
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => {
-                                        setSearch('');
-                                        applyFilters({
-                                            campaign_id: '',
-                                            status: '',
-                                            payment_method: '',
-                                            search: '',
-                                        });
-                                    }}
-                                >
-                                    Reset
-                                </Button>
-                            )}
-                            <a
-                                href={exportHref}
-                                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-dark-green bg-dark-green px-3.5 text-xs font-semibold text-white transition-colors hover:bg-dark-green/90"
-                            >
-                                <Download className="h-3.5 w-3.5" />
-                                <span>Export CSV</span>
-                            </a>
-                        </div>
-                    </div>
-                </Card>
-
-                {/* List */}
-                {donations.data.length === 0 ? (
-                    <EmptyState
-                        icon={HeartHandshake}
-                        title="Belum ada data donasi"
-                        description="Konfirmasi donasi dari halaman publik akan muncul di sini untuk diverifikasi."
-                    />
-                ) : (
-                    <div className="space-y-3">
-                        {donations.data.map((don) => (
-                            <Card
-                                key={don.id}
-                                className="flex flex-col gap-4 p-5 lg:flex-row lg:items-center lg:justify-between"
-                            >
-                                <div className="space-y-1.5">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <span className="font-mono text-xs font-bold text-dark-green">
-                                            {don.donation_code}
-                                        </span>
-                                        <Badge variant={statusBadgeVariant(don.status)}>
-                                            {don.status}
-                                        </Badge>
-                                        <Badge variant="outline" className="uppercase">
-                                            {don.payment_method.replace('_', ' ')}
-                                        </Badge>
-                                        {don.campaign && (
-                                            <Badge variant="soft-green">{don.campaign.title}</Badge>
-                                        )}
-                                    </div>
-                                    <div className="flex flex-wrap items-baseline gap-2">
-                                        <h3 className="text-base font-bold text-dark-green">
-                                            {don.donor_name}
-                                            {don.is_anonymous ? ' (Anonim)' : ''}
-                                        </h3>
-                                        <span className="text-sm font-bold text-terracotta">
-                                            {formatCurrencyIDR(don.amount)}
-                                        </span>
-                                    </div>
-                                    <p className="text-xs text-grey">
-                                        {don.donor_email || 'Tanpa email'}
-                                        {don.donor_phone ? ` • ${don.donor_phone}` : ''}
-                                        {don.payment_reference
-                                            ? ` • Ref: ${don.payment_reference}`
-                                            : ''}
-                                        {` • ${formatDate(don.created_at, locale)}`}
+                <AdminDataTable
+                    data={donations.data}
+                    getRowKey={(d) => d.id}
+                    searchPlaceholder="Cari kode, donatur, email, atau referensi..."
+                    initialSearch={search}
+                    onSearchSubmit={(q) => {
+                        setSearch(q);
+                        applyFilters({ search: q });
+                    }}
+                    filters={[
+                        {
+                            key: 'campaign_id',
+                            label: 'Semua Kampanye',
+                            value: filters.campaign_id,
+                            options: campaigns.map((c) => ({ value: String(c.id), label: c.title })),
+                            onChange: (val) => applyFilters({ campaign_id: val }),
+                        },
+                        {
+                            key: 'status',
+                            label: 'Semua Status',
+                            value: filters.status,
+                            options: [
+                                { value: 'pending', label: 'Pending' },
+                                { value: 'review', label: 'Review' },
+                                { value: 'verified', label: 'Verified' },
+                                { value: 'rejected', label: 'Rejected' },
+                            ],
+                            onChange: (val) => applyFilters({ status: val }),
+                        },
+                    ]}
+                    toolbarRight={
+                        <Button
+                            href={exportHref}
+                            external
+                            variant="info"
+                            size="icon-sm"
+                            title="Export CSV"
+                            aria-label="Export CSV"
+                        >
+                            <Download className="h-3.5 w-3.5" />
+                        </Button>
+                    }
+                    emptyTitle="Belum ada data donasi"
+                    emptyDescription="Konfirmasi donasi dari halaman publik akan muncul di sini untuk diverifikasi."
+                    serverPagination={{
+                        currentPage: donations.current_page,
+                        lastPage: donations.last_page,
+                        total: donations.total,
+                        links: donations.links,
+                    }}
+                    columns={[
+                        {
+                            key: 'date',
+                            label: 'Tanggal',
+                            sortable: true,
+                            sortValue: (d) => d.created_at,
+                            render: (d) => (
+                                <span className="text-xs text-grey whitespace-nowrap">
+                                    {formatDate(d.created_at, locale)}
+                                </span>
+                            ),
+                        },
+                        {
+                            key: 'donor',
+                            label: 'Donatur & Kampanye',
+                            sortable: true,
+                            sortValue: (d) => d.donor_name,
+                            render: (d) => (
+                                <div className="min-w-[180px]">
+                                    <p className="font-semibold text-dark-green">
+                                        {d.donor_name}
+                                        {d.is_anonymous ? ' (Anonim)' : ''}
+                                    </p>
+                                    <p className="truncate text-xs text-grey max-w-xs">
+                                        {d.campaign?.title || 'Donasi Umum'}
                                     </p>
                                 </div>
-
-                                <div className="flex flex-wrap items-center gap-2 shrink-0">
-                                    {don.status !== 'verified' && (
+                            ),
+                        },
+                        {
+                            key: 'amount',
+                            label: 'Nominal',
+                            sortable: true,
+                            sortValue: (d) => d.amount,
+                            render: (d) => (
+                                <div>
+                                    <p className="font-bold text-terracotta tabular-nums">
+                                        {formatCurrencyIDR(d.amount)}
+                                    </p>
+                                    <p className="text-[11px] uppercase text-grey">
+                                        {d.payment_method.replace('_', ' ')}
+                                    </p>
+                                </div>
+                            ),
+                        },
+                        {
+                            key: 'status',
+                            label: 'Status',
+                            sortable: true,
+                            sortValue: (d) => d.status,
+                            render: (d) => (
+                                <Badge variant={statusBadgeVariant(d.status)}>{d.status}</Badge>
+                            ),
+                        },
+                        {
+                            key: 'actions',
+                            label: 'Aksi',
+                            align: 'right',
+                            render: (d) => (
+                                <div className="inline-flex items-center justify-end gap-1.5">
+                                    {d.status !== 'verified' && (
                                         <Button
-                                            variant="primary"
-                                            size="sm"
-                                            onClick={() => quickVerify(don)}
+                                            variant="success"
+                                            size="icon-sm"
+                                            onClick={() => quickVerify(d)}
+                                            title="Verifikasi Donasi"
+                                            aria-label="Verifikasi Donasi"
                                         >
                                             <ShieldCheck className="h-3.5 w-3.5" />
-                                            <span>Verifikasi</span>
                                         </Button>
                                     )}
                                     <Button
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={() => openReview(don)}
+                                        variant="info"
+                                        size="icon-sm"
+                                        onClick={() => openReview(d)}
+                                        title="Detail & Bukti"
+                                        aria-label="Detail & Bukti"
                                     >
                                         <Eye className="h-3.5 w-3.5" />
-                                        <span>Detail & Bukti</span>
                                     </Button>
                                 </div>
-                            </Card>
-                        ))}
-                    </div>
-                )}
-
-                {donations.last_page > 1 && (
-                    <div className="flex items-center justify-between pt-2 text-xs text-grey">
-                        <span>
-                            Halaman {donations.current_page} dari {donations.last_page} (
-                            {donations.total} data)
-                        </span>
-                        <div className="flex gap-1.5">
-                            {donations.links.map((link, idx) => (
-                                <button
-                                    key={idx}
-                                    type="button"
-                                    disabled={!link.url}
-                                    onClick={() => link.url && router.visit(link.url)}
-                                    className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
-                                        link.active
-                                            ? 'border-dark-green bg-dark-green text-white'
-                                            : 'border-grey-border bg-white text-dark-green hover:bg-ivory disabled:opacity-40'
-                                    }`}
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
-                                />
-                            ))}
-                        </div>
-                    </div>
-                )}
+                            ),
+                        },
+                    ]}
+                />
             </div>
 
             <Modal

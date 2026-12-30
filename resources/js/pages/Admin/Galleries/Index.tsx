@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Search, Trash2 } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
+import { AdminPageHeader } from '@/components/ui/AdminPageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { useFeedback } from '@/components/ui/Feedback';
 import { FileUpload, Input, Select, Textarea } from '@/components/ui/FormControls';
 import { Modal } from '@/components/ui/Modal';
@@ -21,6 +23,32 @@ export default function GalleriesAdmin({
     const { locale, t } = useI18n();
     const { confirmDialog } = useFeedback();
     const [open, setOpen] = useState(false);
+    const [search, setSearch] = useState('');
+    const [categoryFilter, setCategoryFilter] = useState('');
+    const [mediaTypeFilter, setMediaTypeFilter] = useState('');
+    const [sortBy, setSortBy] = useState<'newest' | 'title'>('newest');
+
+    const filteredItems = useMemo(() => {
+        let rows = items;
+        if (search.trim()) {
+            const q = search.trim().toLowerCase();
+            rows = rows.filter(
+                (i) =>
+                    i.title.toLowerCase().includes(q) ||
+                    i.category.toLowerCase().includes(q),
+            );
+        }
+        if (categoryFilter) {
+            rows = rows.filter((i) => i.category === categoryFilter);
+        }
+        if (mediaTypeFilter) {
+            rows = rows.filter((i) => i.media_type === mediaTypeFilter);
+        }
+        if (sortBy === 'title') {
+            rows = [...rows].sort((a, b) => a.title.localeCompare(b.title));
+        }
+        return rows;
+    }, [items, search, categoryFilter, mediaTypeFilter, sortBy]);
 
     const form = useForm<{
         title: string;
@@ -74,37 +102,113 @@ export default function GalleriesAdmin({
             <Head title={`${t.admin.galleriesTitle} | MissiConnect Admin`} />
 
             <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                    <p className="text-sm text-grey">{t.admin.galleriesDesc}</p>
-                    <Button variant="primary" size="sm" onClick={() => setOpen(true)}>
-                        <Plus className="h-4 w-4" />
-                        <span>{t.admin.addGallery}</span>
-                    </Button>
+                <AdminPageHeader
+                    title={t.admin.galleriesTitle}
+                    description={t.admin.galleriesDesc}
+                    actions={
+                        <Button
+                            variant="primary"
+                            size="icon"
+                            onClick={() => setOpen(true)}
+                            title={t.admin.addGallery}
+                            aria-label={t.admin.addGallery}
+                        >
+                            <Plus className="h-4 w-4" />
+                        </Button>
+                    }
+                />
+
+                {/* Filter & Search Bar */}
+                <div className="flex flex-col gap-3 rounded-xl border border-grey-border bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="relative w-full sm:w-64">
+                        <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-grey" />
+                        <input
+                            type="search"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder="Cari judul atau kategori..."
+                            className="h-9 w-full rounded-lg border border-grey-border bg-white pr-3 pl-8.5 text-xs text-dark-green focus:border-dark-green focus:outline-none"
+                        />
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <select
+                            aria-label="Filter kategori"
+                            value={categoryFilter}
+                            onChange={(e) => setCategoryFilter(e.target.value)}
+                            className="h-9 cursor-pointer rounded-lg border border-grey-border bg-white px-3 text-xs font-medium text-dark-green focus:border-dark-green focus:outline-none"
+                        >
+                            <option value="">Semua Kategori</option>
+                            {categories.map((c) => (
+                                <option key={c} value={c}>
+                                    {c}
+                                </option>
+                            ))}
+                        </select>
+                        <select
+                            aria-label="Filter tipe media"
+                            value={mediaTypeFilter}
+                            onChange={(e) => setMediaTypeFilter(e.target.value)}
+                            className="h-9 cursor-pointer rounded-lg border border-grey-border bg-white px-3 text-xs font-medium text-dark-green focus:border-dark-green focus:outline-none"
+                        >
+                            <option value="">Semua Media</option>
+                            <option value="photo">Photo</option>
+                            <option value="video">Video</option>
+                        </select>
+                        <select
+                            aria-label="Urutkan"
+                            value={sortBy}
+                            onChange={(e) => setSortBy(e.target.value as 'newest' | 'title')}
+                            className="h-9 cursor-pointer rounded-lg border border-grey-border bg-white px-3 text-xs font-medium text-dark-green focus:border-dark-green focus:outline-none"
+                        >
+                            <option value="newest">Terbaru</option>
+                            <option value="title">Judul (A–Z)</option>
+                        </select>
+                    </div>
                 </div>
 
-                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                    {items.map((item) => (
-                        <Card key={item.id} className="overflow-hidden">
-                            <img
-                                src={item.thumbnail_url || item.media_url}
-                                alt={item.title}
-                                className="aspect-[16/10] w-full object-cover"
-                            />
-                            <div className="p-4 space-y-2">
-                                <div className="flex items-center justify-between">
-                                    <Badge variant="soft-green">{item.category}</Badge>
-                                    <Badge variant="outline">{item.media_type}</Badge>
+                {filteredItems.length === 0 ? (
+                    <EmptyState
+                        variant={search || categoryFilter || mediaTypeFilter ? 'not-found' : 'empty'}
+                        title="Belum ada dokumentasi galeri"
+                        description="Unggah foto atau video kegiatan Masjid Missi Islam."
+                    />
+                ) : (
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                        {filteredItems.map((item) => (
+                            <Card key={item.id} className="group overflow-hidden">
+                                <div className="relative overflow-hidden">
+                                    <img
+                                        src={item.thumbnail_url || item.media_url}
+                                        alt={item.title}
+                                        className="aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                    />
+                                    <div className="absolute top-2.5 right-2.5">
+                                        <Button
+                                            variant="danger"
+                                            size="icon-sm"
+                                            onClick={() => destroy(item)}
+                                            title="Hapus Galeri"
+                                            aria-label="Hapus Galeri"
+                                        >
+                                            <Trash2 className="h-3.5 w-3.5" />
+                                        </Button>
+                                    </div>
                                 </div>
-                                <h3 className="text-sm font-bold text-dark-green">{item.title}</h3>
-                                <div className="flex justify-end pt-2">
-                                    <Button variant="danger" size="sm" onClick={() => destroy(item)}>
-                                        <Trash2 className="h-3.5 w-3.5" />
-                                    </Button>
+                                <div className="p-3.5 space-y-1.5">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <Badge variant="soft-green">{item.category}</Badge>
+                                        <span className="text-[11px] uppercase text-grey">
+                                            {item.media_type}
+                                        </span>
+                                    </div>
+                                    <h3 className="truncate text-sm font-bold text-dark-green">
+                                        {item.title}
+                                    </h3>
                                 </div>
-                            </div>
-                        </Card>
-                    ))}
-                </div>
+                            </Card>
+                        ))}
+                    </div>
+                )}
             </div>
 
             <Modal open={open} onClose={() => setOpen(false)} title="Tambah Dokumentasi Galeri">

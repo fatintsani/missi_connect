@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
-import { Camera, Plus, Search, ShieldCheck, Trash2 } from 'lucide-react';
+import { Camera, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
+import { AdminDataTable } from '@/components/ui/AdminDataTable';
+import { AdminPageHeader } from '@/components/ui/AdminPageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -128,15 +130,21 @@ export default function UsersRolesAdmin({ users, roles, filters }: UsersRolesAdm
             <Head title="Users & Roles | MissiConnect Admin" />
 
             <div className="space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-sm text-grey">
-                        Pengelolaan akun pengurus, pengajar TPQ, wali santri, dan hak akses peran.
-                    </p>
-                    <Button variant="primary" size="sm" onClick={() => setCreateModal(true)}>
-                        <Plus className="h-4 w-4" />
-                        <span>Tambah Pengguna</span>
-                    </Button>
-                </div>
+                <AdminPageHeader
+                    title="Pengguna & Hak Akses"
+                    description="Pengelolaan akun pengurus, pengajar TPQ, wali santri, dan hak akses peran."
+                    actions={
+                        <Button
+                            variant="primary"
+                            size="icon"
+                            onClick={() => setCreateModal(true)}
+                            title="Tambah Pengguna"
+                            aria-label="Tambah Pengguna"
+                        >
+                            <Plus className="h-4 w-4" />
+                        </Button>
+                    }
+                />
 
                 {/* Role Overview */}
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -150,106 +158,120 @@ export default function UsersRolesAdmin({ users, roles, filters }: UsersRolesAdm
                 </div>
 
                 {/* Filter */}
-                <Card className="p-4">
-                    <div className="flex flex-col gap-3 sm:flex-row">
-                        <form
-                            onSubmit={(e) => {
-                                e.preventDefault();
-                                applyFilter({ search });
-                            }}
-                            className="relative flex-1"
-                        >
-                            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-grey" />
-                            <input
-                                type="search"
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                placeholder="Cari nama, username, atau email..."
-                                className="h-10 w-full rounded-xl border border-grey-border bg-white pl-9 pr-3 text-sm text-dark-green"
-                            />
-                        </form>
-                        <Select
-                            value={filters.role}
-                            onChange={(e) => applyFilter({ role: e.target.value })}
-                            className="min-w-[160px]"
-                        >
-                            <option value="">Semua Peran</option>
-                            {roles.map((r) => (
-                                <option key={r.id} value={r.slug}>
-                                    {r.name}
-                                </option>
-                            ))}
-                        </Select>
-                    </div>
-                </Card>
-
-                <div className="space-y-3">
-                    {users.map((u) => (
-                        <Card
-                            key={u.id}
-                            className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"
-                        >
-                            <div className="flex items-center gap-3.5">
-                                {u.avatar ? (
-                                    <img
-                                        src={u.avatar}
-                                        alt={u.name}
-                                        referrerPolicy="no-referrer"
-                                        className="h-11 w-11 shrink-0 rounded-full border border-grey-border object-cover"
-                                    />
-                                ) : (
-                                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-dark-green text-xs font-bold text-ivory">
-                                        {u.name
-                                            .split(' ')
-                                            .map((p) => p[0])
-                                            .join('')
-                                            .slice(0, 2)
-                                            .toUpperCase()}
-                                    </span>
-                                )}
-                                <div className="space-y-1">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        {u.roles.map((r) => (
-                                            <Badge key={r.id} variant="soft-green">
-                                                {r.name}
-                                            </Badge>
-                                        ))}
+                <AdminDataTable
+                    data={users}
+                    getRowKey={(u) => u.id}
+                    searchPlaceholder="Cari nama, username, atau email..."
+                    initialSearch={search}
+                    onSearchSubmit={(q) => {
+                        setSearch(q);
+                        applyFilter({ search: q });
+                    }}
+                    filters={[
+                        {
+                            key: 'role',
+                            label: 'Semua Peran',
+                            value: filters.role,
+                            options: roles.map((r) => ({ value: r.slug, label: r.name })),
+                            onChange: (val) => applyFilter({ role: val }),
+                        },
+                    ]}
+                    emptyTitle="Belum ada pengguna"
+                    emptyDescription="Tambahkan akun pengurus, pengajar TPQ, atau wali santri."
+                    columns={[
+                        {
+                            key: 'user',
+                            label: 'Pengguna',
+                            sortable: true,
+                            sortValue: (u) => u.name,
+                            render: (u) => (
+                                <div className="flex items-center gap-3 min-w-[220px]">
+                                    {u.avatar ? (
+                                        <img
+                                            src={u.avatar}
+                                            alt={u.name}
+                                            referrerPolicy="no-referrer"
+                                            className="h-10 w-10 shrink-0 rounded-full border border-grey-border object-cover"
+                                        />
+                                    ) : (
+                                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-dark-green text-xs font-bold text-ivory">
+                                            {u.name
+                                                .split(' ')
+                                                .map((p) => p[0])
+                                                .join('')
+                                                .slice(0, 2)
+                                                .toUpperCase()}
+                                        </span>
+                                    )}
+                                    <div className="min-w-0">
+                                        <p className="truncate font-semibold text-dark-green">
+                                            {u.name}
+                                        </p>
+                                        <p className="truncate text-xs text-grey">
+                                            {u.email}
+                                            {u.username ? ` • @${u.username}` : ''}
+                                        </p>
                                     </div>
-                                    <h3 className="text-base font-bold text-dark-green">{u.name}</h3>
-                                    <p className="text-xs text-grey">
-                                        {u.email}
-                                        {u.username ? ` • @${u.username}` : ''}
-                                    </p>
                                 </div>
-                            </div>
-                            <div className="flex flex-wrap items-center gap-2 shrink-0">
-                                <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-grey-border bg-white px-3 text-xs font-semibold text-dark-green transition-colors hover:bg-ivory">
-                                    <Camera className="h-3.5 w-3.5" />
-                                    <span>Foto Profil</span>
-                                    <input
-                                        type="file"
-                                        accept="image/png,image/jpeg,image/webp"
-                                        className="hidden"
-                                        onChange={(e) =>
-                                            handleAvatarUpload(u.id, e.target.files?.[0] ?? null)
-                                        }
-                                    />
-                                </label>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => openEditRoles(u)}
-                                >
-                                    <ShieldCheck className="h-3.5 w-3.5" />
-                                    <span>Atur Peran</span>
-                                </Button>
-                                <Button variant="danger" size="sm" onClick={() => deleteUser(u)}>
-                                    <Trash2 className="h-3.5 w-3.5" />
-                                </Button>
-                            </div>
-                        </Card>
-                    ))}
-                </div>
+                            ),
+                        },
+                        {
+                            key: 'roles',
+                            label: 'Peran',
+                            render: (u) => (
+                                <div className="flex flex-wrap gap-1">
+                                    {u.roles.map((r) => (
+                                        <Badge key={r.id} variant="soft-green">
+                                            {r.name}
+                                        </Badge>
+                                    ))}
+                                </div>
+                            ),
+                        },
+                        {
+                            key: 'actions',
+                            label: 'Aksi',
+                            align: 'right',
+                            render: (u) => (
+                                <div className="inline-flex items-center justify-end gap-1.5">
+                                    <label
+                                        title="Upload Foto Profil"
+                                        aria-label="Upload Foto Profil"
+                                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] border border-grey-border bg-white text-dark-green transition-colors hover:bg-ivory"
+                                    >
+                                        <Camera className="h-3.5 w-3.5" />
+                                        <input
+                                            type="file"
+                                            accept="image/png,image/jpeg,image/webp"
+                                            className="hidden"
+                                            onChange={(e) =>
+                                                handleAvatarUpload(u.id, e.target.files?.[0] ?? null)
+                                            }
+                                        />
+                                    </label>
+                                    <Button
+                                        variant="warning"
+                                        size="icon-sm"
+                                        onClick={() => openEditRoles(u)}
+                                        title="Atur Peran"
+                                        aria-label="Atur Peran"
+                                    >
+                                        <ShieldCheck className="h-3.5 w-3.5" />
+                                    </Button>
+                                    <Button
+                                        variant="danger"
+                                        size="icon-sm"
+                                        onClick={() => deleteUser(u)}
+                                        title="Hapus Pengguna"
+                                        aria-label="Hapus Pengguna"
+                                    >
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                    </Button>
+                                </div>
+                            ),
+                        },
+                    ]}
+                />
             </div>
 
             <Modal

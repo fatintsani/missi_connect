@@ -380,6 +380,7 @@ export interface AdminNotificationItem {
     title: string;
     subtitle: string;
     href: string;
+    is_read?: boolean;
     created_at: string | null;
 }
 

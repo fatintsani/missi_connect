@@ -5,15 +5,14 @@ import {
     ClipboardCheck,
     Download,
     Eye,
-    Search,
     Trash2,
-    Users,
 } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
+import { AdminDataTable } from '@/components/ui/AdminDataTable';
+import { AdminPageHeader } from '@/components/ui/AdminPageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { EmptyState } from '@/components/ui/EmptyState';
 import { useFeedback } from '@/components/ui/Feedback';
 import { Checkbox, Select, Textarea } from '@/components/ui/FormControls';
 import { Modal } from '@/components/ui/Modal';
@@ -153,6 +152,11 @@ export default function RegistrationsAdmin({
             <Head title="Registrations Management | MissiConnect Admin" />
 
             <div className="space-y-6">
+                <AdminPageHeader
+                    title="Manajemen Pendaftaran"
+                    description="Verifikasi pendaftaran peserta program, pantau kuota, daftar tunggu, dan status check-in."
+                />
+
                 {/* Summary Stats */}
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
                     <Card className="p-4">
@@ -177,184 +181,159 @@ export default function RegistrationsAdmin({
                     </Card>
                 </div>
 
-                {/* Filter & Export Bar */}
-                <Card className="p-4">
-                    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                        <div className="flex flex-1 flex-col gap-3 sm:flex-row">
-                            <form
-                                onSubmit={(e) => {
-                                    e.preventDefault();
-                                    applyFilters({ search });
-                                }}
-                                className="relative flex-1"
-                            >
-                                <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-grey" />
-                                <input
-                                    type="search"
-                                    value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
-                                    placeholder="Cari kode, nama, email, atau telepon..."
-                                    className="h-10 w-full rounded-xl border border-grey-border bg-white pl-9 pr-3 text-sm text-dark-green focus:border-dark-green focus:outline-none"
-                                />
-                            </form>
-
-                            <Select
-                                value={filters.program_id}
-                                onChange={(e) => applyFilters({ program_id: e.target.value })}
-                                className="min-w-[170px]"
-                            >
-                                <option value="">Semua Program</option>
-                                {programs.map((p) => (
-                                    <option key={p.id} value={p.id}>
-                                        {p.title}
-                                    </option>
-                                ))}
-                            </Select>
-
-                            <Select
-                                value={filters.status}
-                                onChange={(e) => applyFilters({ status: e.target.value })}
-                                className="min-w-[145px]"
-                            >
-                                <option value="">Semua Status</option>
-                                <option value="pending">Pending</option>
-                                <option value="confirmed">Confirmed</option>
-                                <option value="waitlisted">Waitlisted</option>
-                                <option value="cancelled">Cancelled</option>
-                            </Select>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                            {(filters.program_id || filters.status || filters.search) && (
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => {
-                                        setSearch('');
-                                        applyFilters({ program_id: '', status: '', search: '' });
-                                    }}
-                                >
-                                    Reset
-                                </Button>
-                            )}
-                            <a
-                                href={exportHref}
-                                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-dark-green bg-dark-green px-3.5 text-xs font-semibold text-white transition-colors hover:bg-dark-green/90"
-                            >
-                                <Download className="h-3.5 w-3.5" />
-                                <span>Export CSV</span>
-                            </a>
-                        </div>
-                    </div>
-                </Card>
-
-                {/* Registrations List */}
-                {registrations.data.length === 0 ? (
-                    <EmptyState
-                        icon={Users}
-                        title="Belum ada data pendaftaran"
-                        description="Pendaftaran peserta program akan tampil di sini secara otomatis."
-                    />
-                ) : (
-                    <div className="space-y-3">
-                        {registrations.data.map((reg) => (
-                            <Card
-                                key={reg.id}
-                                className="flex flex-col gap-4 p-5 lg:flex-row lg:items-center lg:justify-between"
-                            >
-                                <div className="space-y-1.5">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <span className="font-mono text-xs font-bold text-dark-green">
-                                            {reg.registration_code}
-                                        </span>
-                                        <Badge variant={statusBadgeVariant(reg.status)}>
-                                            {reg.status}
-                                        </Badge>
-                                        {reg.checked_in_at && (
-                                            <Badge variant="soft-green">Checked-In</Badge>
-                                        )}
-                                        {reg.program && (
-                                            <Badge variant="outline">{reg.program.title}</Badge>
-                                        )}
-                                    </div>
-                                    <h3 className="text-base font-bold text-dark-green">
-                                        {reg.participant_name}
-                                    </h3>
+                <AdminDataTable
+                    data={registrations.data}
+                    getRowKey={(r) => r.id}
+                    searchPlaceholder="Cari kode, nama, email, atau telepon..."
+                    initialSearch={search}
+                    onSearchSubmit={(q) => {
+                        setSearch(q);
+                        applyFilters({ search: q });
+                    }}
+                    filters={[
+                        {
+                            key: 'program_id',
+                            label: 'Semua Program',
+                            value: filters.program_id,
+                            options: programs.map((p) => ({ value: String(p.id), label: p.title })),
+                            onChange: (val) => applyFilters({ program_id: val }),
+                        },
+                        {
+                            key: 'status',
+                            label: 'Semua Status',
+                            value: filters.status,
+                            options: [
+                                { value: 'pending', label: 'Pending' },
+                                { value: 'confirmed', label: 'Confirmed' },
+                                { value: 'waitlisted', label: 'Waitlisted' },
+                                { value: 'cancelled', label: 'Cancelled' },
+                            ],
+                            onChange: (val) => applyFilters({ status: val }),
+                        },
+                    ]}
+                    toolbarRight={
+                        <Button
+                            href={exportHref}
+                            external
+                            variant="info"
+                            size="icon-sm"
+                            title="Export CSV"
+                            aria-label="Export CSV"
+                        >
+                            <Download className="h-3.5 w-3.5" />
+                        </Button>
+                    }
+                    emptyTitle="Belum ada data pendaftaran"
+                    emptyDescription="Pendaftaran peserta program akan tampil di sini secara otomatis."
+                    serverPagination={{
+                        currentPage: registrations.current_page,
+                        lastPage: registrations.last_page,
+                        total: registrations.total,
+                        links: registrations.links,
+                    }}
+                    columns={[
+                        {
+                            key: 'date',
+                            label: 'Tanggal',
+                            sortable: true,
+                            sortValue: (r) => r.created_at,
+                            render: (r) => (
+                                <span className="text-xs text-grey whitespace-nowrap">
+                                    {formatDate(r.created_at, locale)}
+                                </span>
+                            ),
+                        },
+                        {
+                            key: 'participant',
+                            label: 'Peserta',
+                            sortable: true,
+                            sortValue: (r) => r.participant_name,
+                            render: (r) => (
+                                <div className="min-w-[170px]">
+                                    <p className="font-semibold text-dark-green">
+                                        {r.participant_name}
+                                    </p>
                                     <p className="text-xs text-grey">
-                                        {reg.participant_email}
-                                        {reg.participant_phone ? ` • ${reg.participant_phone}` : ''}
-                                        {reg.event ? ` • Agenda: ${reg.event.title}` : ''}
-                                        {` • ${formatDate(reg.created_at, locale)}`}
+                                        {r.participant_email}
+                                        {r.participant_phone ? ` • ${r.participant_phone}` : ''}
                                     </p>
                                 </div>
-
-                                <div className="flex flex-wrap items-center gap-2 shrink-0">
-                                    {reg.status !== 'confirmed' && (
+                            ),
+                        },
+                        {
+                            key: 'program',
+                            label: 'Program / Agenda',
+                            sortable: true,
+                            sortValue: (r) => r.program?.title || '',
+                            render: (r) => (
+                                <div className="text-xs">
+                                    <p className="font-medium text-dark-green/85">
+                                        {r.program?.title || '-'}
+                                    </p>
+                                    {r.event && <p className="text-grey">{r.event.title}</p>}
+                                </div>
+                            ),
+                        },
+                        {
+                            key: 'status',
+                            label: 'Status',
+                            sortable: true,
+                            sortValue: (r) => r.status,
+                            render: (r) => (
+                                <Badge variant={statusBadgeVariant(r.status)}>
+                                    {r.checked_in_at ? `${r.status} • Checked-In` : r.status}
+                                </Badge>
+                            ),
+                        },
+                        {
+                            key: 'actions',
+                            label: 'Aksi',
+                            align: 'right',
+                            render: (r) => (
+                                <div className="inline-flex items-center justify-end gap-1.5">
+                                    {r.status !== 'confirmed' && (
                                         <Button
-                                            variant="primary"
-                                            size="sm"
-                                            onClick={() => quickConfirm(reg)}
+                                            variant="success"
+                                            size="icon-sm"
+                                            onClick={() => quickConfirm(r)}
+                                            title="Konfirmasi Pendaftaran"
+                                            aria-label="Konfirmasi Pendaftaran"
                                         >
                                             <CheckCircle2 className="h-3.5 w-3.5" />
-                                            <span>Konfirmasi</span>
                                         </Button>
                                     )}
                                     <Button
-                                        variant={reg.checked_in_at ? 'outline' : 'secondary'}
-                                        size="sm"
-                                        onClick={() => toggleCheckIn(reg)}
+                                        variant={r.checked_in_at ? 'warning' : 'secondary'}
+                                        size="icon-sm"
+                                        onClick={() => toggleCheckIn(r)}
+                                        title={r.checked_in_at ? 'Batal Check-In' : 'Check-In'}
+                                        aria-label={r.checked_in_at ? 'Batal Check-In' : 'Check-In'}
                                     >
                                         <ClipboardCheck className="h-3.5 w-3.5" />
-                                        <span>
-                                            {reg.checked_in_at ? 'Batal Check-In' : 'Check-In'}
-                                        </span>
                                     </Button>
                                     <Button
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={() => openReview(reg)}
+                                        variant="info"
+                                        size="icon-sm"
+                                        onClick={() => openReview(r)}
+                                        title="Detail Pendaftaran"
+                                        aria-label="Detail Pendaftaran"
                                     >
                                         <Eye className="h-3.5 w-3.5" />
-                                        <span>Detail</span>
                                     </Button>
                                     <Button
                                         variant="danger"
-                                        size="sm"
-                                        onClick={() => destroyRegistration(reg)}
+                                        size="icon-sm"
+                                        onClick={() => destroyRegistration(r)}
+                                        title="Hapus Pendaftaran"
+                                        aria-label="Hapus Pendaftaran"
                                     >
                                         <Trash2 className="h-3.5 w-3.5" />
                                     </Button>
                                 </div>
-                            </Card>
-                        ))}
-                    </div>
-                )}
-
-                {/* Pagination */}
-                {registrations.last_page > 1 && (
-                    <div className="flex items-center justify-between pt-2 text-xs text-grey">
-                        <span>
-                            Halaman {registrations.current_page} dari {registrations.last_page} (
-                            {registrations.total} data)
-                        </span>
-                        <div className="flex gap-1.5">
-                            {registrations.links.map((link, idx) => (
-                                <button
-                                    key={idx}
-                                    type="button"
-                                    disabled={!link.url}
-                                    onClick={() => link.url && router.visit(link.url)}
-                                    className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
-                                        link.active
-                                            ? 'border-dark-green bg-dark-green text-white'
-                                            : 'border-grey-border bg-white text-dark-green hover:bg-ivory disabled:opacity-40'
-                                    }`}
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
-                                />
-                            ))}
-                        </div>
-                    </div>
-                )}
+                            ),
+                        },
+                    ]}
+                />
             </div>
 
             <Modal

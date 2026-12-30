@@ -81,10 +81,16 @@ export default function RegistrationConfirmation({
                     <Reveal>
                         <div className="rounded-2xl border border-grey-border bg-white p-6 sm:p-10">
                             <div className="flex flex-col items-start justify-between gap-4 border-b border-grey-border pb-6 sm:flex-row sm:items-center">
-                                <div className="flex items-center gap-3">
-                                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-soft-green/35 text-dark-green">
-                                        <CheckCircle2 className="h-6 w-6" />
-                                    </div>
+                                <div className="flex items-center gap-3.5">
+                                    <img
+                                        src={
+                                            registration.status === 'cancelled'
+                                                ? '/images/error/gagal.png'
+                                                : '/images/error/berhasil.png'
+                                        }
+                                        alt={badge.label}
+                                        className="h-14 w-14 shrink-0 object-contain"
+                                    />
                                     <div>
                                         <p className="text-xs font-semibold uppercase tracking-wider text-grey">
                                             {isId

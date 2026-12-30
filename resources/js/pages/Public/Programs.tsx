@@ -104,7 +104,7 @@ export default function Programs({ programs, events, filters, categories }: Prog
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     {programs.length === 0 ? (
                         <EmptyState
-                            icon={Compass}
+                            variant={filters.category || filters.search ? 'not-found' : 'empty'}
                             title={t.programs.emptyTitle}
                             description={t.programs.emptyDesc}
                             action={

@@ -76,19 +76,23 @@ export default function DonationConfirmation({ donation }: DonationConfirmationP
                 title={`${isId ? 'Status Donasi' : 'Donation Status'} - ${donation.donation_code}`}
             />
 
-            <section className="py-10 lg:py-14">
+            <section className="pt-2 pb-10 lg:pt-4 lg:pb-12">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <Reveal>
                         <div className="rounded-2xl border border-grey-border bg-white p-6 sm:p-10">
                             <div className="flex flex-col items-start justify-between gap-4 border-b border-grey-border pb-6 sm:flex-row sm:items-center">
-                                <div className="flex items-center gap-3">
-                                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-soft-green/35 text-dark-green">
-                                        {donation.status === 'verified' ? (
-                                            <ShieldCheck className="h-6 w-6" />
-                                        ) : (
-                                            <CheckCircle2 className="h-6 w-6" />
-                                        )}
-                                    </div>
+                                <div className="flex items-center gap-3.5">
+                                    <img
+                                        src={
+                                            donation.status === 'rejected'
+                                                ? '/images/error/gagal.png'
+                                                : donation.status === 'pending'
+                                                  ? '/images/error/pembayarandiperlukan.png'
+                                                  : '/images/error/berhasil.png'
+                                        }
+                                        alt={badge.label}
+                                        className="h-14 w-14 shrink-0 object-contain"
+                                    />
                                     <div>
                                         <p className="text-xs font-semibold uppercase tracking-wider text-grey">
                                             {isId
@@ -194,27 +198,62 @@ export default function DonationConfirmation({ donation }: DonationConfirmationP
                                     <p className="text-xs font-semibold uppercase tracking-wider text-grey">
                                         {isId ? 'Riwayat Verifikasi' : 'Verification Timeline'}
                                     </p>
-                                    <div className="space-y-2">
-                                        {donation.verifications.map((item) => (
-                                            <div
-                                                key={item.id}
-                                                className="flex items-start justify-between gap-3 rounded-xl border border-grey-border bg-ivory/40 px-4 py-3 text-xs"
-                                            >
-                                                <div>
-                                                    <p className="font-semibold text-dark-green uppercase">
-                                                        {item.to_status}
-                                                    </p>
-                                                    {item.notes && (
-                                                        <p className="mt-0.5 text-grey">
-                                                            {item.notes}
-                                                        </p>
-                                                    )}
+                                    <div className="space-y-2.5">
+                                        {donation.verifications.map((item) => {
+                                            const statusStyle: Record<
+                                                string,
+                                                { card: string; badge: string; label: string }
+                                            > = {
+                                                pending: {
+                                                    card: 'border-amber-200 bg-amber-50/75',
+                                                    badge: 'bg-amber-100 text-amber-800 border border-amber-300/70',
+                                                    label: isId ? 'Pending' : 'Pending',
+                                                },
+                                                review: {
+                                                    card: 'border-sky-200 bg-sky-50/75',
+                                                    badge: 'bg-sky-100 text-sky-800 border border-sky-300/70',
+                                                    label: isId ? 'Sedang Ditinjau' : 'In Review',
+                                                },
+                                                verified: {
+                                                    card: 'border-emerald-200 bg-emerald-50/75',
+                                                    badge: 'bg-emerald-100 text-emerald-800 border border-emerald-300/70',
+                                                    label: isId ? 'Disetujui / Terverifikasi' : 'Verified',
+                                                },
+                                                rejected: {
+                                                    card: 'border-red-200 bg-red-50/75',
+                                                    badge: 'bg-red-100 text-red-800 border border-red-300/70',
+                                                    label: isId ? 'Ditolak' : 'Rejected',
+                                                },
+                                            };
+                                            const st = statusStyle[item.to_status] ?? {
+                                                card: 'border-grey-border bg-ivory/40',
+                                                badge: 'bg-white text-dark-green border border-grey-border',
+                                                label: item.to_status,
+                                            };
+
+                                            return (
+                                                <div
+                                                    key={item.id}
+                                                    className={`flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${st.card}`}
+                                                >
+                                                    <div>
+                                                        <span
+                                                            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${st.badge}`}
+                                                        >
+                                                            {st.label}
+                                                        </span>
+                                                        {item.notes && (
+                                                            <p className="mt-1.5 text-dark-green/85">
+                                                                {item.notes}
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                    <span className="shrink-0 text-grey">
+                                                        {formatDate(item.created_at, locale)}
+                                                    </span>
                                                 </div>
-                                                <span className="shrink-0 text-grey">
-                                                    {formatDate(item.created_at, locale)}
-                                                </span>
-                                            </div>
-                                        ))}
+                                            );
+                                        })}
                                     </div>
                                 </div>
                             )}

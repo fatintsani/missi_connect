@@ -1,9 +1,15 @@
 import React from 'react';
 import { Link } from '@inertiajs/react';
-import { ArrowRight, BookOpen, HeartHandshake, MoonStar, Sprout, Users } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useI18n } from '@/i18n';
 
-const pillarIcons = [MoonStar, BookOpen, HeartHandshake, Users, Sprout];
+const pillarImages = [
+    '/images/icon/MissiWorship.png',
+    '/images/icon/MissiLearn.png',
+    '/images/icon/MissiCare.png',
+    '/images/icon/MissiCommunity.png',
+    '/images/icon/MissiGrow.png',
+];
 
 export function PillarsGrid() {
     const { locale, t } = useI18n();
@@ -65,7 +71,7 @@ export function PillarsGrid() {
     return (
         <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {pillars.map((pillar, index) => {
-                const Icon = pillarIcons[index % pillarIcons.length];
+                const pillarImage = pillarImages[index % pillarImages.length];
                 const theme = pillarThemes[index % pillarThemes.length];
                 return (
                     <Link
@@ -75,7 +81,7 @@ export function PillarsGrid() {
                             index === 4 ? 'sm:col-span-2 lg:col-span-4' : ''
                         }`}
                     >
-                        <div className="relative z-10 max-w-[88%] space-y-3">
+                        <div className="relative z-10 max-w-[78%] space-y-3">
                             <span
                                 className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${theme.badgeBg}`}
                             >
@@ -98,10 +104,11 @@ export function PillarsGrid() {
                             />
                         </div>
 
-                        <Icon
-                            className={`pointer-events-none absolute -right-3 -bottom-3 h-28 w-28 opacity-15 transition-transform duration-300 group-hover:scale-105 ${theme.iconColor}`}
-                            strokeWidth={1.5}
-                            aria-hidden="true"
+                        <img
+                            src={pillarImage}
+                            alt={pillar.name}
+                            loading="lazy"
+                            className="pointer-events-none absolute -right-2 -bottom-2 h-24 w-24 object-contain opacity-95 drop-shadow-md transition-transform duration-300 group-hover:scale-110 sm:h-28 sm:w-28"
                         />
                     </Link>
                 );

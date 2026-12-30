@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
 import { ClipboardList, Edit3, ListChecks, Plus, Trash2 } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
+import { AdminDataTable } from '@/components/ui/AdminDataTable';
+import { AdminPageHeader } from '@/components/ui/AdminPageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -220,61 +222,151 @@ export default function ProgramsAdmin({ programs, categories }: ProgramsAdminPro
             <Head title={`${t.admin.programsTitle} | MissiConnect Admin`} />
 
             <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                    <p className="text-sm text-grey">{t.admin.programsDesc}</p>
-                    <Button variant="primary" size="sm" onClick={openCreate}>
-                        <Plus className="h-4 w-4" />
-                        <span>{t.admin.addProgram}</span>
-                    </Button>
-                </div>
+                <AdminPageHeader
+                    title={t.admin.programsTitle}
+                    description={t.admin.programsDesc}
+                    actions={
+                        <Button
+                            variant="primary"
+                            size="icon"
+                            onClick={openCreate}
+                            title={t.admin.addProgram}
+                            aria-label={t.admin.addProgram}
+                        >
+                            <Plus className="h-4 w-4" />
+                        </Button>
+                    }
+                />
 
-                <div className="grid gap-4">
-                    {programs.map((program) => (
-                        <Card key={program.id} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-                            <div className="space-y-1">
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <Badge variant={program.status === 'published' ? 'soft-green' : 'terracotta'}>
-                                        {program.status}
-                                    </Badge>
-                                    <Badge variant="outline">{program.category}</Badge>
-                                    {program.is_featured && <Badge variant="dark-green">Featured</Badge>}
-                                    {program.quota && (
-                                        <span className="text-xs text-grey">
-                                            Kuota: {program.registrations_count ?? 0}/{program.quota}
-                                        </span>
-                                    )}
+                <AdminDataTable
+                    data={programs}
+                    getRowKey={(p) => p.id}
+                    searchPlaceholder="Cari nama atau ringkasan program..."
+                    searchValue={(p) => `${p.title} ${p.summary} ${p.category}`}
+                    filters={[
+                        {
+                            key: 'category',
+                            label: 'Semua Kategori',
+                            options: categories.map((c) => ({ value: c, label: c })),
+                            match: (p, val) => p.category === val,
+                        },
+                        {
+                            key: 'status',
+                            label: 'Semua Status',
+                            options: [
+                                { value: 'published', label: 'Published' },
+                                { value: 'draft', label: 'Draft' },
+                            ],
+                            match: (p, val) => p.status === val,
+                        },
+                    ]}
+                    emptyTitle="Belum ada program"
+                    emptyDescription="Tambahkan program masjid untuk mulai menerima pendaftaran jamaah."
+                    columns={[
+                        {
+                            key: 'title',
+                            label: 'Program',
+                            sortable: true,
+                            sortValue: (p) => p.title,
+                            render: (p) => (
+                                <div className="flex items-center gap-3 min-w-[240px]">
+                                    <img
+                                        src={p.cover_image || '/images/main.jpeg'}
+                                        alt={p.title}
+                                        className="h-11 w-14 shrink-0 rounded-lg border border-grey-border object-cover"
+                                    />
+                                    <div className="min-w-0">
+                                        <p className="truncate font-semibold text-dark-green">
+                                            {p.title}
+                                        </p>
+                                        <p className="truncate text-xs text-grey max-w-xs">
+                                            {p.summary}
+                                        </p>
+                                    </div>
                                 </div>
-                                <h3 className="text-base font-bold text-dark-green">{program.title}</h3>
-                                <p className="text-xs text-grey">{program.summary}</p>
-                            </div>
-                            <div className="flex flex-wrap items-center gap-2 shrink-0">
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => openFieldBuilder(program)}
-                                >
-                                    <ListChecks className="h-3.5 w-3.5" />
-                                    <span>Formulir ({program.form_fields_count ?? 0})</span>
-                                </Button>
-                                <Button
-                                    href={`/admin/registrations?program_id=${program.id}`}
-                                    variant="outline"
-                                    size="sm"
-                                >
-                                    <ClipboardList className="h-3.5 w-3.5" />
-                                    <span>Peserta ({program.registrations_count ?? 0})</span>
-                                </Button>
-                                <Button variant="outline" size="sm" onClick={() => openEdit(program)}>
-                                    <Edit3 className="h-3.5 w-3.5" />
-                                    <span>Edit</span>
-                                </Button>
-                                <Button variant="danger" size="sm" onClick={() => deleteProgram(program)}>
-                                    <Trash2 className="h-3.5 w-3.5" />
-                                </Button>
-                            </div>
-                        </Card>
-                    ))}
-                </div>
+                            ),
+                        },
+                        {
+                            key: 'category',
+                            label: 'Kategori',
+                            sortable: true,
+                            sortValue: (p) => p.category,
+                            render: (p) => (
+                                <span className="text-xs font-medium text-dark-green/85">
+                                    {p.category}
+                                </span>
+                            ),
+                        },
+                        {
+                            key: 'quota',
+                            label: 'Peserta / Kuota',
+                            sortable: true,
+                            sortValue: (p) => p.registrations_count ?? 0,
+                            render: (p) => (
+                                <span className="text-xs font-medium text-grey tabular-nums">
+                                    {p.registrations_count ?? 0}
+                                    {p.quota ? ` / ${p.quota}` : ''}
+                                </span>
+                            ),
+                        },
+                        {
+                            key: 'status',
+                            label: 'Status',
+                            sortable: true,
+                            sortValue: (p) => p.status,
+                            render: (p) => (
+                                <Badge variant={p.status === 'published' ? 'soft-green' : 'terracotta'}>
+                                    {p.status}
+                                </Badge>
+                            ),
+                        },
+                        {
+                            key: 'actions',
+                            label: 'Aksi',
+                            align: 'right',
+                            render: (p) => (
+                                <div className="inline-flex items-center justify-end gap-1.5">
+                                    <Button
+                                        variant="secondary"
+                                        size="icon-sm"
+                                        onClick={() => openFieldBuilder(p)}
+                                        title={`Formulir (${p.form_fields_count ?? 0})`}
+                                        aria-label={`Formulir (${p.form_fields_count ?? 0})`}
+                                    >
+                                        <ListChecks className="h-3.5 w-3.5" />
+                                    </Button>
+                                    <Button
+                                        href={`/admin/registrations?program_id=${p.id}`}
+                                        variant="info"
+                                        size="icon-sm"
+                                        title={`Peserta (${p.registrations_count ?? 0})`}
+                                        aria-label={`Peserta (${p.registrations_count ?? 0})`}
+                                    >
+                                        <ClipboardList className="h-3.5 w-3.5" />
+                                    </Button>
+                                    <Button
+                                        variant="warning"
+                                        size="icon-sm"
+                                        onClick={() => openEdit(p)}
+                                        title="Edit Program"
+                                        aria-label="Edit Program"
+                                    >
+                                        <Edit3 className="h-3.5 w-3.5" />
+                                    </Button>
+                                    <Button
+                                        variant="danger"
+                                        size="icon-sm"
+                                        onClick={() => deleteProgram(p)}
+                                        title="Hapus Program"
+                                        aria-label="Hapus Program"
+                                    >
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                    </Button>
+                                </div>
+                            ),
+                        },
+                    ]}
+                />
             </div>
 
             <Modal

@@ -10,6 +10,8 @@ import {
     Users,
 } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
+import { AdminDataTable } from '@/components/ui/AdminDataTable';
+import { AdminPageHeader } from '@/components/ui/AdminPageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -132,6 +134,11 @@ export default function TpqAdmin({
             <Head title="TPQ Management | MissiConnect Admin" />
 
             <div className="space-y-6">
+                <AdminPageHeader
+                    title="Manajemen TPQ Missi Islam"
+                    description="Kelola data santri, kelas belajar, daftar pengajar, dan pengumuman portal TPQ."
+                />
+
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <Card className="p-4">
                         <p className="text-xs font-medium text-grey">Santri Aktif</p>
@@ -204,21 +211,23 @@ export default function TpqAdmin({
                             {tab === 'classes' && (
                                 <Button
                                     variant="primary"
-                                    size="sm"
+                                    size="icon"
                                     onClick={() => setClassModal(true)}
+                                    title="Tambah Kelas"
+                                    aria-label="Tambah Kelas"
                                 >
-                                    <Plus className="h-3.5 w-3.5" />
-                                    <span>Tambah Kelas</span>
+                                    <Plus className="h-4 w-4" />
                                 </Button>
                             )}
                             {tab === 'teachers' && (
                                 <Button
                                     variant="primary"
-                                    size="sm"
+                                    size="icon"
                                     onClick={() => setTeacherModal(true)}
+                                    title="Tambah Pengajar"
+                                    aria-label="Tambah Pengajar"
                                 >
-                                    <Plus className="h-3.5 w-3.5" />
-                                    <span>Tambah Pengajar</span>
+                                    <Plus className="h-4 w-4" />
                                 </Button>
                             )}
                         </div>
@@ -226,49 +235,94 @@ export default function TpqAdmin({
                 </Card>
 
                 {tab === 'students' && (
-                    <div className="space-y-3">
-                        {students.map((s) => (
-                            <Card
-                                key={s.id}
-                                className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"
-                            >
-                                <div className="space-y-1">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <span className="font-mono text-xs font-bold text-dark-green">
-                                            {s.student_code}
-                                        </span>
-                                        <Badge
-                                            variant={
-                                                s.status === 'active' ? 'soft-green' : 'terracotta'
-                                            }
-                                        >
-                                            {s.status}
-                                        </Badge>
-                                        <Badge variant="outline">{s.level}</Badge>
-                                        {s.classes && s.classes[0] && (
-                                            <Badge variant="dark-green">{s.classes[0].name}</Badge>
-                                        )}
-                                    </div>
-                                    <h3 className="text-base font-bold text-dark-green">
+                    <AdminDataTable
+                        data={students}
+                        getRowKey={(s) => s.id}
+                        searchPlaceholder="Cari nama santri atau kode..."
+                        searchValue={(s) => `${s.full_name} ${s.student_code} ${s.level}`}
+                        filters={[
+                            {
+                                key: 'status',
+                                label: 'Semua Status',
+                                options: [
+                                    { value: 'active', label: 'Active' },
+                                    { value: 'pending', label: 'Pending' },
+                                ],
+                                match: (s, val) => s.status === val,
+                            },
+                        ]}
+                        emptyTitle="Belum ada data santri"
+                        emptyDescription="Pendaftaran santri TPQ akan muncul di sini."
+                        columns={[
+                            {
+                                key: 'student',
+                                label: 'Santri',
+                                sortable: true,
+                                sortValue: (s) => s.full_name,
+                                render: (s) => (
+                                    <span className="font-semibold text-dark-green">
                                         {s.full_name}
-                                    </h3>
-                                    {s.parents && s.parents[0] && (
-                                        <p className="text-xs text-grey">
-                                            Wali: {s.parents[0].full_name} ({s.parents[0].phone})
+                                    </span>
+                                ),
+                            },
+                            {
+                                key: 'class',
+                                label: 'Jenjang & Kelas',
+                                sortable: true,
+                                sortValue: (s) => s.level,
+                                render: (s) => (
+                                    <div className="text-xs">
+                                        <p className="font-medium text-dark-green/85">{s.level}</p>
+                                        <p className="text-grey">
+                                            {s.classes && s.classes[0]
+                                                ? s.classes[0].name
+                                                : 'Belum ditempatkan'}
                                         </p>
-                                    )}
-                                </div>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => openStudentEdit(s)}
-                                >
-                                    <Edit3 className="h-3.5 w-3.5" />
-                                    <span>Kelola & Tempatkan Kelas</span>
-                                </Button>
-                            </Card>
-                        ))}
-                    </div>
+                                    </div>
+                                ),
+                            },
+                            {
+                                key: 'parent',
+                                label: 'Wali Santri',
+                                render: (s) => (
+                                    <span className="text-xs text-grey">
+                                        {s.parents && s.parents[0]
+                                            ? `${s.parents[0].full_name} (${s.parents[0].phone})`
+                                            : '-'}
+                                    </span>
+                                ),
+                            },
+                            {
+                                key: 'status',
+                                label: 'Status',
+                                sortable: true,
+                                sortValue: (s) => s.status,
+                                render: (s) => (
+                                    <Badge
+                                        variant={s.status === 'active' ? 'soft-green' : 'terracotta'}
+                                    >
+                                        {s.status}
+                                    </Badge>
+                                ),
+                            },
+                            {
+                                key: 'actions',
+                                label: 'Aksi',
+                                align: 'right',
+                                render: (s) => (
+                                    <Button
+                                        variant="warning"
+                                        size="icon-sm"
+                                        onClick={() => openStudentEdit(s)}
+                                        title="Kelola & Tempatkan Kelas"
+                                        aria-label="Kelola & Tempatkan Kelas"
+                                    >
+                                        <Edit3 className="h-3.5 w-3.5" />
+                                    </Button>
+                                ),
+                            },
+                        ]}
+                    />
                 )}
 
                 {tab === 'classes' && (
@@ -329,14 +383,16 @@ export default function TpqAdmin({
                                     </div>
                                     <Button
                                         variant="danger"
-                                        size="sm"
+                                        size="icon"
+                                        title="Hapus Pengumuman"
+                                        aria-label="Hapus Pengumuman"
                                         onClick={() =>
                                             router.delete(`/admin/tpq/announcements/${ann.id}`, {
                                                 preserveScroll: true,
                                             })
                                         }
                                     >
-                                        <Trash2 className="h-3.5 w-3.5" />
+                                        <Trash2 className="h-4 w-4" />
                                     </Button>
                                 </Card>
                             ))}
