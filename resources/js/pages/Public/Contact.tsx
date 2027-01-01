@@ -51,7 +51,7 @@ export default function Contact() {
                 <div className="mx-auto max-w-2xl px-4 text-center sm:px-6">
                     <Reveal>
                         <img
-                            src="/images/error/KontakdanArahlokasi.png"
+                            src="/images/error/KontakdanArahlokasi.svg"
                             alt=""
                             aria-hidden="true"
                             className="mx-auto mb-3 h-16 w-16 object-contain"

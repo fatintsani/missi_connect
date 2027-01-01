@@ -11,6 +11,7 @@ import {
     Tag,
     X,
 } from 'lucide-react';
+import { RichTextContent } from '@/components/ui/RichTextContent';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 import type { MosqueEvent } from '@/types';
@@ -171,6 +172,15 @@ export function AgendaList({ events }: { events: MosqueEvent[] }) {
                             className="flex cursor-pointer flex-col gap-3.5 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-5"
                         >
                             <div className="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center sm:gap-4">
+                                {/* Event Photo Thumbnail */}
+                                <div className="h-12 w-16 shrink-0 overflow-hidden rounded-xl border border-grey-border bg-ivory-dark sm:h-14 sm:w-20">
+                                    <img
+                                        src={ev.cover_image || '/images/main.jpeg'}
+                                        alt={ev.title}
+                                        className="h-full w-full object-cover"
+                                    />
+                                </div>
+
                                 {/* Compact Calendar Date Tile */}
                                 <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl border border-grey-border bg-ivory text-center">
                                     <span className="text-[10px] font-semibold uppercase tracking-wider text-terracotta">
@@ -285,9 +295,10 @@ export function AgendaList({ events }: { events: MosqueEvent[] }) {
                                 </div>
 
                                 {ev.description && (
-                                    <p className="text-sm leading-relaxed text-grey">
-                                        {ev.description}
-                                    </p>
+                                    <RichTextContent
+                                        html={ev.description}
+                                        className="text-sm leading-relaxed text-grey"
+                                    />
                                 )}
 
                                 {/* Bottom RSVP + Calendar Bar */}

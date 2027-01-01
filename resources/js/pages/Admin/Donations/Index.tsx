@@ -6,6 +6,7 @@ import {
     ExternalLink,
     Eye,
     Megaphone,
+    Printer,
     ShieldCheck,
     Upload,
 } from 'lucide-react';
@@ -75,12 +76,14 @@ export default function DonationsAdmin({
         );
     };
 
-    const exportHref = `/admin/donations/export?${new URLSearchParams({
+    const exportQuery = new URLSearchParams({
         ...(filters.campaign_id ? { campaign_id: filters.campaign_id } : {}),
         ...(filters.status ? { status: filters.status } : {}),
         ...(filters.payment_method ? { payment_method: filters.payment_method } : {}),
         ...(filters.search ? { search: filters.search } : {}),
-    }).toString()}`;
+    }).toString();
+    const exportHref = `/admin/donations/export?${exportQuery}`;
+    const letterHref = `/admin/donations/letter?${exportQuery}`;
 
     const openReview = (donation: Donation) => {
         setSelected(donation);
@@ -230,6 +233,17 @@ export default function DonationsAdmin({
                                 aria-label={t.admin.actions.exportCsv}
                             >
                                 <Download className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button
+                                href={letterHref}
+                                external
+                                target="_blank"
+                                variant="outline"
+                                size="icon-sm"
+                                title="Cetak / Simpan PDF Surat"
+                                aria-label="Cetak / Simpan PDF Surat"
+                            >
+                                <Printer className="h-3.5 w-3.5" />
                             </Button>
                         </div>
                     }

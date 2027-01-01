@@ -138,7 +138,7 @@ export default function ProgramDetail({ program, relatedEvents, galleries }: Pro
                                     <div className="flex items-center gap-3">
                                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#173F35] p-1.5">
                                             <img
-                                                src="/images/logo/logo_main_white.png"
+                                                src="/images/logo/logo_main_white.svg"
                                                 alt="Masjid Missi Islam"
                                                 className="h-full w-full object-contain"
                                             />

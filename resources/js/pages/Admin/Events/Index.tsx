@@ -7,7 +7,7 @@ import { AdminPageHeader } from '@/components/ui/AdminPageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { useFeedback } from '@/components/ui/Feedback';
-import { Input, Select, Textarea } from '@/components/ui/FormControls';
+import { Checkbox, FileUpload, Input, Select, Textarea } from '@/components/ui/FormControls';
 import { Modal } from '@/components/ui/Modal';
 import { useI18n } from '@/i18n';
 import { formatDate } from '@/lib/utils';
@@ -24,7 +24,23 @@ export default function EventsAdmin({ events, programs }: EventsAdminProps) {
     const [modalOpen, setModalOpen] = useState(false);
     const [editing, setEditing] = useState<MosqueEvent | null>(null);
 
-    const form = useForm({
+    const form = useForm<{
+        program_id: string;
+        title: string;
+        category: string;
+        description: string;
+        speaker: string;
+        location: string;
+        starts_at: string;
+        registration_status: 'open' | 'closed' | 'info_only';
+        quota: string;
+        registration_deadline: string;
+        is_featured: boolean;
+        status: 'draft' | 'published';
+        cover_image: string;
+        cover_image_file: File | null;
+        remove_cover_image: boolean;
+    }>({
         program_id: '',
         title: '',
         category: 'kajian',
@@ -32,11 +48,14 @@ export default function EventsAdmin({ events, programs }: EventsAdminProps) {
         speaker: '',
         location: 'Masjid Missi Islam Majalengka',
         starts_at: '',
-        registration_status: 'open' as 'open' | 'closed' | 'info_only',
+        registration_status: 'open',
         quota: '',
         registration_deadline: '',
         is_featured: true,
-        status: 'published' as 'draft' | 'published',
+        status: 'published',
+        cover_image: '',
+        cover_image_file: null,
+        remove_cover_image: false,
     });
 
     const openCreate = () => {
@@ -62,6 +81,9 @@ export default function EventsAdmin({ events, programs }: EventsAdminProps) {
                 : '',
             is_featured: ev.is_featured,
             status: ev.status,
+            cover_image: ev.cover_image || '',
+            cover_image_file: null,
+            remove_cover_image: false,
         });
         setModalOpen(true);
     };
@@ -69,12 +91,18 @@ export default function EventsAdmin({ events, programs }: EventsAdminProps) {
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
         if (editing) {
-            form.put(`/admin/events/${editing.id}`, {
-                preserveScroll: true,
-                onSuccess: () => setModalOpen(false),
-            });
+            router.post(
+                `/admin/events/${editing.id}`,
+                { _method: 'put', ...form.data },
+                {
+                    forceFormData: true,
+                    preserveScroll: true,
+                    onSuccess: () => setModalOpen(false),
+                },
+            );
         } else {
             form.post('/admin/events', {
+                forceFormData: true,
                 preserveScroll: true,
                 onSuccess: () => setModalOpen(false),
             });
@@ -154,11 +182,18 @@ export default function EventsAdmin({ events, programs }: EventsAdminProps) {
                             sortable: true,
                             sortValue: (ev) => ev.title,
                             render: (ev) => (
-                                <div className="min-w-[200px]">
-                                    <p className="font-semibold text-dark-green">{ev.title}</p>
-                                    <p className="text-xs text-grey">
-                                        {ev.speaker ? `Pemateri: ${ev.speaker}` : ev.location || 'Masjid Missi Islam'}
-                                    </p>
+                                <div className="flex items-center gap-3 min-w-[220px]">
+                                    <img
+                                        src={ev.cover_image || '/images/main.jpeg'}
+                                        alt={ev.title}
+                                        className="h-11 w-14 shrink-0 rounded-lg border border-grey-border object-cover"
+                                    />
+                                    <div className="min-w-0">
+                                        <p className="font-semibold text-dark-green">{ev.title}</p>
+                                        <p className="text-xs text-grey">
+                                            {ev.speaker ? `Pemateri: ${ev.speaker}` : ev.location || 'Masjid Missi Islam'}
+                                        </p>
+                                    </div>
                                 </div>
                             ),
                         },
@@ -335,6 +370,36 @@ export default function EventsAdmin({ events, programs }: EventsAdminProps) {
                             <option value="published">Published</option>
                             <option value="draft">Draft</option>
                         </Select>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <FileUpload
+                            label="Foto Agenda / Kajian (JPG/PNG/WEBP maks 4MB)"
+                            accept="image/jpeg,image/png,image/webp"
+                            file={form.data.cover_image_file}
+                            onChange={(file) => {
+                                form.setData('cover_image_file', file);
+                                if (file) form.setData('remove_cover_image', false);
+                            }}
+                            placeholder="Pilih foto agenda"
+                        />
+                        <div className="space-y-2">
+                            <Input
+                                label="Atau URL Foto (Opsional)"
+                                placeholder="/images/main.jpeg atau https://..."
+                                value={form.data.cover_image}
+                                onChange={(e) => {
+                                    form.setData('cover_image', e.target.value);
+                                    if (e.target.value) form.setData('remove_cover_image', false);
+                                }}
+                            />
+                            {editing?.cover_image && (
+                                <Checkbox
+                                    label="Kembalikan ke gambar default"
+                                    checked={form.data.remove_cover_image}
+                                    onChange={(checked) => form.setData('remove_cover_image', checked)}
+                                />
+                            )}
+                        </div>
                     </div>
                     <div className="flex justify-end gap-2 pt-2">
                         <Button type="button" variant="outline" onClick={() => setModalOpen(false)}>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
-import { Download, ShieldAlert } from 'lucide-react';
+import { Download, Printer, ShieldAlert } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { AdminDataTable } from '@/components/ui/AdminDataTable';
 import { AdminPageHeader } from '@/components/ui/AdminPageHeader';
@@ -57,16 +57,29 @@ export default function ReportsAdmin({ summary, logs, filters }: ReportsAdminPro
                     title={t.admin.pagesMeta.reportsTitle}
                     description={t.admin.pagesMeta.reportsDesc}
                     actions={
-                        <Button
-                            href="/admin/reports/export"
-                            external
-                            variant="info"
-                            size="icon"
-                            title={t.admin.actions.exportCsv}
-                            aria-label={t.admin.actions.exportCsv}
-                        >
-                            <Download className="h-4 w-4" />
-                        </Button>
+                        <div className="flex items-center gap-2">
+                            <Button
+                                href="/admin/reports/letter"
+                                external
+                                target="_blank"
+                                variant="outline"
+                                size="icon"
+                                title="Cetak / Simpan PDF Laporan Terpadu"
+                                aria-label="Cetak / Simpan PDF Laporan Terpadu"
+                            >
+                                <Printer className="h-4 w-4" />
+                            </Button>
+                            <Button
+                                href="/admin/reports/export"
+                                external
+                                variant="info"
+                                size="icon"
+                                title={t.admin.actions.exportCsv}
+                                aria-label={t.admin.actions.exportCsv}
+                            >
+                                <Download className="h-4 w-4" />
+                            </Button>
+                        </div>
                     }
                 />
 

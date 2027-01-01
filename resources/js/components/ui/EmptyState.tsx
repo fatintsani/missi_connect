@@ -24,8 +24,8 @@ export function EmptyState({
     const resolvedImage =
         image ??
         (variant === 'not-found'
-            ? '/images/error/datatidakditemukan.png'
-            : '/images/error/belumadadata.png');
+            ? '/images/error/datatidakditemukan.svg'
+            : '/images/error/belumadadata.svg');
 
     return (
         <div

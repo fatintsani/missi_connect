@@ -1,6 +1,7 @@
 import React from 'react';
 import { HeartHandshake } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { stripHtmlToText } from '@/components/ui/RichTextContent';
 import { useI18n } from '@/i18n';
 import { formatCurrencyIDR } from '@/lib/utils';
 import type { Campaign } from '@/types';
@@ -23,7 +24,7 @@ export function CampaignCard({ campaign, href, onSelect }: CampaignCardProps) {
             {/* Default State: Image + Summary */}
             <div className="relative h-52 w-full shrink-0 overflow-hidden bg-ivory-dark">
                 <img
-                    src="/images/main.jpeg"
+                    src={campaign.cover_image || '/images/main.jpeg'}
                     alt={campaign.title}
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
@@ -69,7 +70,7 @@ export function CampaignCard({ campaign, href, onSelect }: CampaignCardProps) {
                         {campaign.title}
                     </h3>
                     <p className="text-xs leading-relaxed text-white/85 line-clamp-4">
-                        {campaign.description || campaign.summary}
+                        {stripHtmlToText(campaign.description || campaign.summary)}
                     </p>
                 </div>
 

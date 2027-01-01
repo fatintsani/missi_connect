@@ -97,7 +97,7 @@ export function DesktopNavigationMenu({ currentUrl }: { currentUrl: string }) {
                                 className="col-span-5 flex flex-col justify-between rounded-lg border border-white/10 bg-white/5 p-4 transition-colors hover:bg-white/10"
                             >
                                 <img
-                                    src="/images/logo/logo_main_white.png"
+                                    src="/images/logo/logo_main_white.svg"
                                     alt="Masjid Missi Islam"
                                     className="h-9 w-9 object-contain"
                                 />
@@ -116,7 +116,7 @@ export function DesktopNavigationMenu({ currentUrl }: { currentUrl: string }) {
                                     className="flex items-start gap-3 rounded-lg p-3 transition-colors hover:bg-white/8"
                                 >
                                     <img
-                                        src="/images/icon/MissiWorship.png"
+                                        src="/images/icon/MissiWorship.svg"
                                         alt=""
                                         aria-hidden="true"
                                         className="mt-0.5 h-7 w-7 shrink-0 object-contain"
@@ -132,7 +132,7 @@ export function DesktopNavigationMenu({ currentUrl }: { currentUrl: string }) {
                                     className="flex items-start gap-3 rounded-lg p-3 transition-colors hover:bg-white/8"
                                 >
                                     <img
-                                        src="/images/icon/TentangMasjidMissi.png"
+                                        src="/images/icon/TentangMasjidMissi.svg"
                                         alt=""
                                         aria-hidden="true"
                                         className="mt-0.5 h-7 w-7 shrink-0 object-contain"
@@ -148,7 +148,7 @@ export function DesktopNavigationMenu({ currentUrl }: { currentUrl: string }) {
                                     className="flex items-start gap-3 rounded-lg p-3 transition-colors hover:bg-white/8"
                                 >
                                     <img
-                                        src="/images/error/KontakdanArahlokasi.png"
+                                        src="/images/error/KontakdanArahlokasi.svg"
                                         alt=""
                                         aria-hidden="true"
                                         className="mt-0.5 h-7 w-7 shrink-0 object-contain"
@@ -274,12 +274,12 @@ export function DesktopNavigationMenu({ currentUrl }: { currentUrl: string }) {
                     >
                         <div className="space-y-1">
                             {[
-                                { label: t.nav.svcCommunity, href: '/community', image: '/images/icon/KomunitasdanRelawan.png' },
-                                { label: t.nav.svcTpq, href: '/tpq', image: '/images/icon/TPQMissiIslam.png' },
-                                { label: t.nav.svcGallery, href: '/gallery', image: '/images/icon/GaleriFotodanVideo.png' },
-                                { label: t.nav.svcContribute, href: '/contribute', image: '/images/icon/DonasidanWakaf.png' },
-                                { label: t.nav.svcAbout, href: '/about', image: '/images/icon/TentangMasjidMissi.png' },
-                                { label: t.nav.svcContact, href: '/contact', image: '/images/error/KontakdanArahlokasi.png' },
+                                { label: t.nav.svcCommunity, href: '/community', image: '/images/icon/KomunitasdanRelawan.svg' },
+                                { label: t.nav.svcTpq, href: '/tpq', image: '/images/icon/TPQMissiIslam.svg' },
+                                { label: t.nav.svcGallery, href: '/gallery', image: '/images/icon/GaleriFotodanVideo.svg' },
+                                { label: t.nav.svcContribute, href: '/contribute', image: '/images/icon/DonasidanWakaf.svg' },
+                                { label: t.nav.svcAbout, href: '/about', image: '/images/icon/TentangMasjidMissi.svg' },
+                                { label: t.nav.svcContact, href: '/contact', image: '/images/error/KontakdanArahlokasi.svg' },
                             ].map((item) => (
                                 <Link
                                     key={item.href + item.label}

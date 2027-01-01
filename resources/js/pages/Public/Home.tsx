@@ -378,34 +378,34 @@ export default function Home({
                     locale === 'id'
                         ? [
                               {
-                                  image: '/images/icon/MissiWorship.png',
+                                  image: '/images/icon/MissiWorship.svg',
                                   title: 'Ibadah yang Khusyuk & Terbuka',
                                   desc: 'Ruang shalat utama berarsitektur terbuka yang nyaman bagi keluarga, pelajar, dan musafir.',
                               },
                               {
-                                  image: '/images/icon/TPQMissiIslam.png',
+                                  image: '/images/icon/TPQMissiIslam.svg',
                                   title: 'Pendidikan Al-Qur\'an Terstruktur',
                                   desc: 'Kelas TPQ sore untuk anak dan pembinaan tahsin rutin bagi jamaah dewasa.',
                               },
                               {
-                                  image: '/images/icon/DonasidanWakaf.png',
+                                  image: '/images/icon/DonasidanWakaf.svg',
                                   title: 'Gotong Royong & Aksi Sosial',
                                   desc: 'Digerakkan oleh kepedulian jamaah melalui program Jum\'at Berbagi dan pemberdayaan.',
                               },
                           ]
                         : [
                               {
-                                  image: '/images/icon/MissiWorship.png',
+                                  image: '/images/icon/MissiWorship.svg',
                                   title: 'Welcoming Space for Worship',
                                   desc: 'An open-air prayer hall designed for families, students, and travelers in Majalengka.',
                               },
                               {
-                                  image: '/images/icon/TPQMissiIslam.png',
+                                  image: '/images/icon/TPQMissiIslam.svg',
                                   title: 'Structured Qur\'an Learning',
                                   desc: 'Afternoon TPQ classes for children alongside regular adult study circles.',
                               },
                               {
-                                  image: '/images/icon/DonasidanWakaf.png',
+                                  image: '/images/icon/DonasidanWakaf.svg',
                                   title: 'Community Care & Mutual Support',
                                   desc: 'Powered by congregational solidarity through weekly meals and neighborhood outreach.',
                               },
@@ -417,7 +417,7 @@ export default function Home({
                             <Reveal>
                                 <div className="mx-auto max-w-2xl text-center space-y-3">
                                     <img
-                                        src="/images/icon/TentangMasjidMissi.png"
+                                        src="/images/icon/TentangMasjidMissi.svg"
                                         alt=""
                                         aria-hidden="true"
                                         loading="lazy"
@@ -567,7 +567,7 @@ export default function Home({
                                 ) : (
                                     <div className="mt-10">
                                         <EmptyState
-                                            image="/images/icon/ProgramUnggulan.png"
+                                            image="/images/icon/ProgramUnggulan.svg"
                                             title={locale === 'en' ? 'No Featured Programs Yet' : 'Belum Ada Program Unggulan'}
                                             description={
                                                 locale === 'en'
@@ -603,7 +603,7 @@ export default function Home({
                                         <AgendaList events={upcomingEvents} />
                                     ) : (
                                         <EmptyState
-                                            image="/images/icon/MissiWorship.png"
+                                            image="/images/icon/MissiWorship.svg"
                                             title={locale === 'en' ? 'No Upcoming Events Yet' : 'Belum Ada Agenda & Kajian'}
                                             description={
                                                 locale === 'en'
@@ -643,7 +643,7 @@ export default function Home({
                                 ) : (
                                     <div className="mt-10">
                                         <EmptyState
-                                            image="/images/icon/DonasidanWakaf.png"
+                                            image="/images/icon/DonasidanWakaf.svg"
                                             title={locale === 'en' ? 'No Active Campaigns Yet' : 'Belum Ada Kampanye Donasi'}
                                             description={
                                                 locale === 'en'
@@ -700,7 +700,7 @@ export default function Home({
                                 ) : (
                                     <div className="mt-8">
                                         <EmptyState
-                                            image="/images/icon/GaleriFotodanVideo.png"
+                                            image="/images/icon/GaleriFotodanVideo.svg"
                                             title={locale === 'en' ? 'No Activity Documentation Yet' : 'Belum Ada Dokumentasi Kegiatan'}
                                             description={
                                                 locale === 'en'
@@ -725,7 +725,7 @@ export default function Home({
                                 <div className="flex flex-col justify-between gap-6 rounded-2xl border border-dark-green bg-dark-green p-8 text-ivory lg:flex-row lg:items-center lg:p-12">
                                     <div className="flex max-w-2xl items-start gap-5">
                                         <img
-                                            src="/images/icon/KomunitasdanRelawan.png"
+                                            src="/images/icon/KomunitasdanRelawan.svg"
                                             alt=""
                                             aria-hidden="true"
                                             loading="lazy"

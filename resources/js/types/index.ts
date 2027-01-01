@@ -102,6 +102,7 @@ export interface Campaign {
     description: string;
     target_amount: number;
     verified_amount: number;
+    cover_image: string | null;
     qris_image: string | null;
     bank_info: {
         bank_name?: string;

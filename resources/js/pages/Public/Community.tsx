@@ -59,7 +59,7 @@ export default function Community({ communityPrograms }: { communityPrograms: Pr
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div className="mx-auto max-w-2xl space-y-3 text-center">
                         <img
-                            src="/images/icon/KomunitasdanRelawan.png"
+                            src="/images/icon/KomunitasdanRelawan.svg"
                             alt=""
                             aria-hidden="true"
                             className="mx-auto h-16 w-16 object-contain"
@@ -100,9 +100,9 @@ export default function Community({ communityPrograms }: { communityPrograms: Pr
                             <div className="space-y-4 border-t border-grey-border pt-4">
                                 {t.community.divisions.slice(0, 3).map((div, idx) => {
                                     const divImages = [
-                                        '/images/icon/MissiCommunity.png',
-                                        '/images/icon/KomunitasdanRelawan.png',
-                                        '/images/icon/MissiCare.png',
+                                        '/images/icon/MissiCommunity.svg',
+                                        '/images/icon/KomunitasdanRelawan.svg',
+                                        '/images/icon/MissiCare.svg',
                                     ];
                                     return (
                                         <div key={div.name} className="flex items-start gap-3.5">

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
-import { Download, Edit3, Plus, Trash2, Upload } from 'lucide-react';
+import { Download, Edit3, Plus, Printer, Trash2, Upload } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { AdminDataTable } from '@/components/ui/AdminDataTable';
 import { AdminPageHeader } from '@/components/ui/AdminPageHeader';
@@ -66,11 +66,13 @@ export default function FinanceAdmin({
         );
     };
 
-    const exportHref = `/admin/finance/export?${new URLSearchParams({
+    const exportQuery = new URLSearchParams({
         ...(filters.type ? { type: filters.type } : {}),
         ...(filters.category ? { category: filters.category } : {}),
         ...(filters.search ? { search: filters.search } : {}),
-    }).toString()}`;
+    }).toString();
+    const exportHref = `/admin/finance/export?${exportQuery}`;
+    const letterHref = `/admin/finance/letter?${exportQuery}`;
 
     const openCreate = () => {
         setEditing(null);
@@ -215,6 +217,17 @@ export default function FinanceAdmin({
                                 aria-label={t.admin.actions.exportCsv}
                             >
                                 <Download className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button
+                                href={letterHref}
+                                external
+                                target="_blank"
+                                variant="outline"
+                                size="icon-sm"
+                                title="Cetak / Simpan PDF Surat"
+                                aria-label="Cetak / Simpan PDF Surat"
+                            >
+                                <Printer className="h-3.5 w-3.5" />
                             </Button>
                         </div>
                     }

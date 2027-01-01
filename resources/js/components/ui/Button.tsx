@@ -62,6 +62,8 @@ type ButtonAsButton = BaseProps &
 type ButtonAsLink = BaseProps & {
     href: string;
     external?: boolean;
+    target?: string;
+    rel?: string;
 };
 
 export type ButtonProps = ButtonAsButton | ButtonAsLink;
@@ -77,10 +79,16 @@ export function Button(props: ButtonProps) {
     );
 
     if ('href' in props && props.href !== undefined) {
-        const { href, external, ...linkRest } = rest as Omit<ButtonAsLink, keyof BaseProps>;
+        const { href, external, target, rel, ...linkRest } = rest as Omit<ButtonAsLink, keyof BaseProps>;
         if (external) {
             return (
-                <a href={href} target="_blank" rel="noopener noreferrer" className={classes} {...linkRest}>
+                <a
+                    href={href}
+                    target={target ?? '_blank'}
+                    rel={rel ?? 'noopener noreferrer'}
+                    className={classes}
+                    {...linkRest}
+                >
                     {children}
                 </a>
             );

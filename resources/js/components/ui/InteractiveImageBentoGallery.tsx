@@ -125,7 +125,7 @@ function SplitPreviewModal({
                             <div className="flex items-center gap-2.5">
                                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#173F35] p-1.5">
                                     <img
-                                        src="/images/logo/logo_main_white.png"
+                                        src="/images/logo/logo_main_white.svg"
                                         alt="Masjid Missi Islam"
                                         className="h-full w-full object-contain"
                                     />

@@ -46,6 +46,12 @@ class CampaignAdminController extends Controller
             $slug .= '-'.Str::random(4);
         }
 
+        $coverImagePath = ! empty($validated['cover_image']) ? $validated['cover_image'] : null;
+        if ($request->hasFile('cover_image_file')) {
+            $storedCover = $request->file('cover_image_file')->store('campaigns', 'public');
+            $coverImagePath = Storage::url($storedCover);
+        }
+
         $qrisPath = null;
         if ($request->hasFile('qris_file')) {
             $stored = $request->file('qris_file')->store('qris', 'public');
@@ -60,6 +66,7 @@ class CampaignAdminController extends Controller
             'description' => $validated['description'],
             'target_amount' => (int) $validated['target_amount'],
             'verified_amount' => 0,
+            'cover_image' => $coverImagePath,
             'qris_image' => $qrisPath,
             'bank_info' => [
                 'bank_name' => $validated['bank_name'] ?? 'Bank Syariah Indonesia (BSI)',
@@ -88,6 +95,16 @@ class CampaignAdminController extends Controller
     {
         $validated = $this->validateCampaign($request);
 
+        $coverImagePath = $campaign->cover_image;
+        if ($request->boolean('remove_cover_image')) {
+            $coverImagePath = null;
+        } elseif ($request->hasFile('cover_image_file')) {
+            $storedCover = $request->file('cover_image_file')->store('campaigns', 'public');
+            $coverImagePath = Storage::url($storedCover);
+        } elseif (array_key_exists('cover_image', $validated) && $validated['cover_image'] !== null && $validated['cover_image'] !== '') {
+            $coverImagePath = $validated['cover_image'];
+        }
+
         $qrisPath = $campaign->qris_image;
         if ($request->hasFile('qris_file')) {
             $stored = $request->file('qris_file')->store('qris', 'public');
@@ -100,6 +117,7 @@ class CampaignAdminController extends Controller
             'summary' => $validated['summary'],
             'description' => $validated['description'],
             'target_amount' => (int) $validated['target_amount'],
+            'cover_image' => $coverImagePath,
             'qris_image' => $qrisPath,
             'bank_info' => [
                 'bank_name' => $validated['bank_name'] ?? 'Bank Syariah Indonesia (BSI)',
@@ -204,6 +222,9 @@ class CampaignAdminController extends Controller
             'bank_name' => ['nullable', 'string', 'max:120'],
             'account_number' => ['nullable', 'string', 'max:80'],
             'account_name' => ['nullable', 'string', 'max:160'],
+            'cover_image' => ['nullable', 'string', 'max:255'],
+            'cover_image_file' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:4096'],
+            'remove_cover_image' => ['nullable', 'boolean'],
             'qris_file' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:2048'],
         ]);
     }

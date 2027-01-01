@@ -141,7 +141,7 @@ export default function Login({ initialMode = 'login' }: { initialMode?: 'login'
                     {/* Brand Header (links to home) */}
                     <Link href="/" className="inline-flex items-center gap-2.5">
                         <img
-                            src="/images/logo/logo_main.png"
+                            src="/images/logo/logo_main.svg"
                             alt="Masjid Missi Islam"
                             className="h-8 w-8 object-contain"
                         />

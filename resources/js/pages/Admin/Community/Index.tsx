@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
-import { CheckCircle2, Download, Eye, Handshake, Trash2, Upload, Users } from 'lucide-react';
+import { CheckCircle2, Download, Eye, Handshake, Printer, Trash2, Upload, Users } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { AdminDataTable } from '@/components/ui/AdminDataTable';
 import { AdminPageHeader } from '@/components/ui/AdminPageHeader';
@@ -203,6 +203,17 @@ export default function CommunityAdmin({
                                 >
                                     <Download className="h-3.5 w-3.5" />
                                 </Button>
+                                <Button
+                                    href="/admin/community/volunteers/letter"
+                                    external
+                                    target="_blank"
+                                    variant="outline"
+                                    size="icon-sm"
+                                    title="Cetak / Simpan PDF Surat"
+                                    aria-label="Cetak / Simpan PDF Surat"
+                                >
+                                    <Printer className="h-3.5 w-3.5" />
+                                </Button>
                             </div>
                         }
                         emptyTitle={t.table.emptyTitle}
@@ -321,6 +332,17 @@ export default function CommunityAdmin({
                                     aria-label={t.admin.actions.exportCsv}
                                 >
                                     <Download className="h-3.5 w-3.5" />
+                                </Button>
+                                <Button
+                                    href="/admin/community/collaborations/letter"
+                                    external
+                                    target="_blank"
+                                    variant="outline"
+                                    size="icon-sm"
+                                    title="Cetak / Simpan PDF Surat"
+                                    aria-label="Cetak / Simpan PDF Surat"
+                                >
+                                    <Printer className="h-3.5 w-3.5" />
                                 </Button>
                             </div>
                         }

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\BulkDataAdminController;
+use App\Http\Controllers\Admin\LetterExportAdminController;
 use App\Http\Controllers\Admin\CampaignAdminController;
 use App\Http\Controllers\Admin\CmsController;
 use App\Http\Controllers\Admin\CommunityAdminController;
@@ -126,6 +127,7 @@ Route::prefix('admin')
         // Registrations Management
         Route::get('/registrations', [RegistrationAdminController::class, 'index'])->name('registrations.index');
         Route::get('/registrations/export', [RegistrationAdminController::class, 'export'])->name('registrations.export');
+        Route::get('/registrations/letter', [LetterExportAdminController::class, 'registrations'])->name('registrations.letter');
         Route::get('/registrations/template', [BulkDataAdminController::class, 'templateRegistrations'])->name('registrations.template');
         Route::post('/registrations/import', [BulkDataAdminController::class, 'importRegistrations'])->name('registrations.import');
         Route::put('/registrations/{registration}', [RegistrationAdminController::class, 'update'])->name('registrations.update');
@@ -141,6 +143,7 @@ Route::prefix('admin')
 
         Route::get('/donations', [DonationAdminController::class, 'index'])->name('donations.index');
         Route::get('/donations/export', [DonationAdminController::class, 'export'])->name('donations.export');
+        Route::get('/donations/letter', [LetterExportAdminController::class, 'donations'])->name('donations.letter');
         Route::get('/donations/template', [BulkDataAdminController::class, 'templateDonations'])->name('donations.template');
         Route::post('/donations/import', [BulkDataAdminController::class, 'importDonations'])->name('donations.import');
         Route::put('/donations/{donation}/verify', [DonationAdminController::class, 'verify'])->name('donations.verify');
@@ -149,9 +152,11 @@ Route::prefix('admin')
         // Community & Volunteers Management
         Route::get('/community', [CommunityAdminController::class, 'index'])->name('community.index');
         Route::get('/community/volunteers/export', [BulkDataAdminController::class, 'exportVolunteers'])->name('community.volunteers.export');
+        Route::get('/community/volunteers/letter', [LetterExportAdminController::class, 'volunteers'])->name('community.volunteers.letter');
         Route::get('/community/volunteers/template', [BulkDataAdminController::class, 'templateVolunteers'])->name('community.volunteers.template');
         Route::post('/community/volunteers/import', [BulkDataAdminController::class, 'importVolunteers'])->name('community.volunteers.import');
         Route::get('/community/collaborations/export', [BulkDataAdminController::class, 'exportCollaborations'])->name('community.collaborations.export');
+        Route::get('/community/collaborations/letter', [LetterExportAdminController::class, 'collaborations'])->name('community.collaborations.letter');
         Route::get('/community/collaborations/template', [BulkDataAdminController::class, 'templateCollaborations'])->name('community.collaborations.template');
         Route::post('/community/collaborations/import', [BulkDataAdminController::class, 'importCollaborations'])->name('community.collaborations.import');
         Route::put('/community/volunteers/{volunteer}', [CommunityAdminController::class, 'updateVolunteer'])->name('community.volunteers.update');
@@ -161,18 +166,21 @@ Route::prefix('admin')
         // TPQ Management
         Route::get('/tpq', [TpqAdminController::class, 'index'])->name('tpq.index');
         Route::get('/tpq/students/export', [BulkDataAdminController::class, 'exportStudents'])->name('tpq.students.export');
+        Route::get('/tpq/students/letter', [LetterExportAdminController::class, 'students'])->name('tpq.students.letter');
         Route::get('/tpq/students/template', [BulkDataAdminController::class, 'templateStudents'])->name('tpq.students.template');
         Route::post('/tpq/students/import', [BulkDataAdminController::class, 'importStudents'])->name('tpq.students.import');
         Route::post('/tpq/students', [TpqAdminController::class, 'storeStudent'])->name('tpq.students.store');
         Route::put('/tpq/students/{student}', [TpqAdminController::class, 'updateStudent'])->name('tpq.students.update');
         Route::delete('/tpq/students/{student}', [TpqAdminController::class, 'destroyStudent'])->name('tpq.students.destroy');
         Route::get('/tpq/classes/export', [BulkDataAdminController::class, 'exportClasses'])->name('tpq.classes.export');
+        Route::get('/tpq/classes/letter', [LetterExportAdminController::class, 'classes'])->name('tpq.classes.letter');
         Route::get('/tpq/classes/template', [BulkDataAdminController::class, 'templateClasses'])->name('tpq.classes.template');
         Route::post('/tpq/classes/import', [BulkDataAdminController::class, 'importClasses'])->name('tpq.classes.import');
         Route::post('/tpq/classes', [TpqAdminController::class, 'storeClass'])->name('tpq.classes.store');
         Route::put('/tpq/classes/{tpqClass}', [TpqAdminController::class, 'updateClass'])->name('tpq.classes.update');
         Route::delete('/tpq/classes/{tpqClass}', [TpqAdminController::class, 'destroyClass'])->name('tpq.classes.destroy');
         Route::get('/tpq/teachers/export', [BulkDataAdminController::class, 'exportTeachers'])->name('tpq.teachers.export');
+        Route::get('/tpq/teachers/letter', [LetterExportAdminController::class, 'teachers'])->name('tpq.teachers.letter');
         Route::get('/tpq/teachers/template', [BulkDataAdminController::class, 'templateTeachers'])->name('tpq.teachers.template');
         Route::post('/tpq/teachers/import', [BulkDataAdminController::class, 'importTeachers'])->name('tpq.teachers.import');
         Route::post('/tpq/teachers', [TpqAdminController::class, 'storeTeacher'])->name('tpq.teachers.store');
@@ -185,6 +193,7 @@ Route::prefix('admin')
         // Finance Management
         Route::get('/finance', [FinanceAdminController::class, 'index'])->name('finance.index');
         Route::get('/finance/export', [FinanceAdminController::class, 'export'])->name('finance.export');
+        Route::get('/finance/letter', [LetterExportAdminController::class, 'finance'])->name('finance.letter');
         Route::get('/finance/template', [BulkDataAdminController::class, 'templateFinance'])->name('finance.template');
         Route::post('/finance/import', [BulkDataAdminController::class, 'importFinance'])->name('finance.import');
         Route::post('/finance', [FinanceAdminController::class, 'store'])->name('finance.store');
@@ -194,6 +203,7 @@ Route::prefix('admin')
         // Facility Management
         Route::get('/facilities', [FacilityAdminController::class, 'index'])->name('facilities.index');
         Route::get('/facilities/export', [BulkDataAdminController::class, 'exportFacilities'])->name('facilities.export');
+        Route::get('/facilities/letter', [LetterExportAdminController::class, 'facilities'])->name('facilities.letter');
         Route::get('/facilities/template', [BulkDataAdminController::class, 'templateFacilities'])->name('facilities.template');
         Route::post('/facilities/import', [BulkDataAdminController::class, 'importFacilities'])->name('facilities.import');
         Route::post('/facilities', [FacilityAdminController::class, 'store'])->name('facilities.store');
@@ -203,10 +213,12 @@ Route::prefix('admin')
         // Reports & Audit Logs
         Route::get('/reports', [ReportsAdminController::class, 'index'])->name('reports.index');
         Route::get('/reports/export', [ReportsAdminController::class, 'export'])->name('reports.export');
+        Route::get('/reports/letter', [LetterExportAdminController::class, 'summaryReport'])->name('reports.letter');
 
         // Users & Roles Management
         Route::get('/users-roles', [UserRoleAdminController::class, 'index'])->name('users-roles.index');
         Route::get('/users-roles/export', [BulkDataAdminController::class, 'exportUsers'])->name('users-roles.export');
+        Route::get('/users-roles/letter', [LetterExportAdminController::class, 'users'])->name('users-roles.letter');
         Route::get('/users-roles/template', [BulkDataAdminController::class, 'templateUsers'])->name('users-roles.template');
         Route::post('/users-roles/import', [BulkDataAdminController::class, 'importUsers'])->name('users-roles.import');
         Route::post('/users-roles', [UserRoleAdminController::class, 'store'])->name('users-roles.store');

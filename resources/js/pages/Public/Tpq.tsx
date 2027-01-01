@@ -91,7 +91,7 @@ export default function Tpq({
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div className="mx-auto max-w-2xl space-y-3 text-center">
                         <img
-                            src="/images/icon/TPQMissiIslam.png"
+                            src="/images/icon/TPQMissiIslam.svg"
                             alt=""
                             aria-hidden="true"
                             className="mx-auto h-16 w-16 object-contain"

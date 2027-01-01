@@ -23,7 +23,7 @@ const QUOTES_AND_VERSES: QuoteEntry[] = [
         authorEn: 'Surah Al-Baqarah: 261',
         sourceId: 'Al-Qur\'an Al-Karim',
         sourceEn: 'The Noble Qur\'an',
-        badgeImage: '/images/icon/DonasidanWakaf.png',
+        badgeImage: '/images/icon/DonasidanWakaf.svg',
     },
     {
         id: 'rad-28',
@@ -33,7 +33,7 @@ const QUOTES_AND_VERSES: QuoteEntry[] = [
         authorEn: 'Surah Ar-Ra\'d: 28',
         sourceId: 'Al-Qur\'an Al-Karim',
         sourceEn: 'The Noble Qur\'an',
-        badgeImage: '/images/icon/MissiWorship.png',
+        badgeImage: '/images/icon/MissiWorship.svg',
     },
     {
         id: 'insyirah-5-6',
@@ -43,7 +43,7 @@ const QUOTES_AND_VERSES: QuoteEntry[] = [
         authorEn: 'Surah Ash-Sharh: 5–6',
         sourceId: 'Al-Qur\'an Al-Karim',
         sourceEn: 'The Noble Qur\'an',
-        badgeImage: '/images/icon/MissiGrow.png',
+        badgeImage: '/images/icon/MissiGrow.svg',
     },
     {
         id: 'imran-139',
@@ -53,7 +53,7 @@ const QUOTES_AND_VERSES: QuoteEntry[] = [
         authorEn: 'Surah Ali \'Imran: 139',
         sourceId: 'Al-Qur\'an Al-Karim',
         sourceEn: 'The Noble Qur\'an',
-        badgeImage: '/images/icon/MissiWorship.png',
+        badgeImage: '/images/icon/MissiWorship.svg',
     },
     {
         id: 'ibrahim-7',
@@ -63,7 +63,7 @@ const QUOTES_AND_VERSES: QuoteEntry[] = [
         authorEn: 'Surah Ibrahim: 7',
         sourceId: 'Al-Qur\'an Al-Karim',
         sourceEn: 'The Noble Qur\'an',
-        badgeImage: '/images/icon/MissiCare.png',
+        badgeImage: '/images/icon/MissiCare.svg',
     },
     {
         id: 'hasyr-18',
@@ -73,7 +73,7 @@ const QUOTES_AND_VERSES: QuoteEntry[] = [
         authorEn: 'Surah Al-Hashr: 18',
         sourceId: 'Al-Qur\'an Al-Karim',
         sourceEn: 'The Noble Qur\'an',
-        badgeImage: '/images/icon/MissiLearn.png',
+        badgeImage: '/images/icon/MissiLearn.svg',
     },
     {
         id: 'hadith-bermanfaat',
@@ -83,7 +83,7 @@ const QUOTES_AND_VERSES: QuoteEntry[] = [
         authorEn: 'Prophet Muhammad ﷺ',
         sourceId: 'HR. Ahmad & Ath-Thabrani',
         sourceEn: 'Narrated by Ahmad & At-Tabarani',
-        badgeImage: '/images/icon/KomunitasdanRelawan.png',
+        badgeImage: '/images/icon/KomunitasdanRelawan.svg',
     },
     {
         id: 'hadith-sedekah',
@@ -93,7 +93,7 @@ const QUOTES_AND_VERSES: QuoteEntry[] = [
         authorEn: 'Prophet Muhammad ﷺ',
         sourceId: 'HR. Muslim No. 2588',
         sourceEn: 'Sahih Muslim 2588',
-        badgeImage: '/images/icon/DonasidanWakaf.png',
+        badgeImage: '/images/icon/DonasidanWakaf.svg',
     },
     {
         id: 'hadith-niat',
@@ -103,7 +103,7 @@ const QUOTES_AND_VERSES: QuoteEntry[] = [
         authorEn: 'Prophet Muhammad ﷺ',
         sourceId: 'HR. Bukhari & Muslim',
         sourceEn: 'Sahih Al-Bukhari & Muslim',
-        badgeImage: '/images/icon/TPQMissiIslam.png',
+        badgeImage: '/images/icon/TPQMissiIslam.svg',
     },
     {
         id: 'imam-syafii-ilmu',
@@ -113,7 +113,7 @@ const QUOTES_AND_VERSES: QuoteEntry[] = [
         authorEn: 'Imam Ash-Shafi\'i',
         sourceId: 'Diwan Al-Imam Asy-Syafi\'i',
         sourceEn: 'Diwan Al-Imam Ash-Shafi\'i',
-        badgeImage: '/images/icon/MissiLearn.png',
+        badgeImage: '/images/icon/MissiLearn.svg',
     },
 ];
 
@@ -181,7 +181,7 @@ export function QuoteShowcaseSection() {
                 >
                     <div className="mx-auto flex w-full max-w-3xl flex-col items-center">
                         <motion.img
-                            src="/images/logo/logo_name.png"
+                            src="/images/logo/logo_name.svg"
                             alt="MissiConnect"
                             initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}

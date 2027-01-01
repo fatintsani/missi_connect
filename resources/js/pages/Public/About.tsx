@@ -24,7 +24,7 @@ export default function About({ profilePage }: { profilePage: CmsPage | null }) 
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div className="mx-auto max-w-2xl text-center space-y-3">
                         <img
-                            src="/images/icon/TentangMasjidMissi.png"
+                            src="/images/icon/TentangMasjidMissi.svg"
                             alt=""
                             aria-hidden="true"
                             className="mx-auto h-16 w-16 object-contain"
@@ -69,9 +69,9 @@ export default function About({ profilePage }: { profilePage: CmsPage | null }) 
 
                             <div className="space-y-4">
                                 {[
-                                    { image: '/images/icon/KomunitasdanRelawan.png', title: t.about.managementTitle, desc: t.about.managementDesc },
-                                    { image: '/images/icon/MissiWorship.png', title: t.about.facilitiesTitle, desc: t.about.facilitiesDesc },
-                                    { image: '/images/icon/MissiGrow.png', title: t.about.futureTitle, desc: t.about.futureDesc },
+                                    { image: '/images/icon/KomunitasdanRelawan.svg', title: t.about.managementTitle, desc: t.about.managementDesc },
+                                    { image: '/images/icon/MissiWorship.svg', title: t.about.facilitiesTitle, desc: t.about.facilitiesDesc },
+                                    { image: '/images/icon/MissiGrow.svg', title: t.about.futureTitle, desc: t.about.futureDesc },
                                 ].map((item) => (
                                     <div key={item.title} className="flex items-start gap-3.5">
                                         <img

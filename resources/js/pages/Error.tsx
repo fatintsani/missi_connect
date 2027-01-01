@@ -19,7 +19,7 @@ export default function Error({ status }: ErrorPageProps) {
         }
     > = {
         400: {
-            image: '/images/error/permintaantidakvalid.png',
+            image: '/images/error/permintaantidakvalid.svg',
             title: {
                 id: 'Permintaan Tidak Valid',
                 en: 'Bad Request',
@@ -30,7 +30,7 @@ export default function Error({ status }: ErrorPageProps) {
             },
         },
         401: {
-            image: '/images/error/masukuntukmelanjutkan.png',
+            image: '/images/error/masukuntukmelanjutkan.svg',
             title: {
                 id: 'Masuk untuk Melanjutkan',
                 en: 'Authentication Required',
@@ -41,7 +41,7 @@ export default function Error({ status }: ErrorPageProps) {
             },
         },
         402: {
-            image: '/images/error/pembayarandiperlukan.png',
+            image: '/images/error/pembayarandiperlukan.svg',
             title: {
                 id: 'Pembayaran Diperlukan',
                 en: 'Payment Required',
@@ -52,7 +52,7 @@ export default function Error({ status }: ErrorPageProps) {
             },
         },
         403: {
-            image: '/images/error/aksesditolak.png',
+            image: '/images/error/aksesditolak.svg',
             title: {
                 id: 'Akses Ditolak',
                 en: 'Access Forbidden',
@@ -63,7 +63,7 @@ export default function Error({ status }: ErrorPageProps) {
             },
         },
         404: {
-            image: '/images/icon/halamantidakditemukan.png',
+            image: '/images/icon/halamantidakditemukan.svg',
             title: {
                 id: 'Ups! Halaman tidak ditemukan',
                 en: 'Oops! Page not found',
@@ -74,7 +74,7 @@ export default function Error({ status }: ErrorPageProps) {
             },
         },
         408: {
-            image: '/images/error/terlalulamamerespon.png',
+            image: '/images/error/terlalulamamerespon.svg',
             title: {
                 id: 'Waktu Permintaan Habis',
                 en: 'Request Timeout',
@@ -85,7 +85,7 @@ export default function Error({ status }: ErrorPageProps) {
             },
         },
         419: {
-            image: '/images/error/sesiberakhir.png',
+            image: '/images/error/sesiberakhir.svg',
             title: {
                 id: 'Sesi Telah Kedaluwarsa',
                 en: 'Page Expired',
@@ -96,7 +96,7 @@ export default function Error({ status }: ErrorPageProps) {
             },
         },
         429: {
-            image: '/images/error/terlalubanyakpercobaan.png',
+            image: '/images/error/terlalubanyakpercobaan.svg',
             title: {
                 id: 'Terlalu Banyak Permintaan',
                 en: 'Too Many Requests',
@@ -107,7 +107,7 @@ export default function Error({ status }: ErrorPageProps) {
             },
         },
         500: {
-            image: '/images/error/terjadikesalahanserver.png',
+            image: '/images/error/terjadikesalahanserver.svg',
             title: {
                 id: 'Terjadi Gangguan Server',
                 en: 'Server Error',
@@ -118,7 +118,7 @@ export default function Error({ status }: ErrorPageProps) {
             },
         },
         502: {
-            image: '/images/icon/gangguankoneksiserver.png',
+            image: '/images/icon/gangguankoneksiserver.svg',
             title: {
                 id: 'Gangguan Koneksi Server',
                 en: 'Bad Gateway',
@@ -129,7 +129,7 @@ export default function Error({ status }: ErrorPageProps) {
             },
         },
         503: {
-            image: '/images/error/pemeliharaanserver.png',
+            image: '/images/error/pemeliharaanserver.svg',
             title: {
                 id: 'Sedang Dalam Pemeliharaan',
                 en: 'Service Unavailable',
@@ -140,7 +140,7 @@ export default function Error({ status }: ErrorPageProps) {
             },
         },
         504: {
-            image: '/images/error/terlalulamamerespon.png',
+            image: '/images/error/terlalulamamerespon.svg',
             title: {
                 id: 'Server Terlalu Lama Merespons',
                 en: 'Gateway Timeout',
@@ -153,7 +153,7 @@ export default function Error({ status }: ErrorPageProps) {
     };
 
     const meta = copy[status] ?? {
-        image: '/images/error/gagal.png',
+        image: '/images/error/gagal.svg',
         title: {
             id: 'Terjadi Kesalahan',
             en: 'Something went wrong',

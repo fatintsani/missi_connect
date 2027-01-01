@@ -193,7 +193,7 @@ export default function TpqPortal({
                             <h2 className="text-lg font-bold text-dark-green flex items-center gap-2">
                                 <GraduationCap className="h-5 w-5 text-terracotta" />
                                 <span>
-                                    {isId ? 'Perkembangan Santri Anda' : 'Your Children Progress'}
+                                    {isId ? 'Perkembangan Anak Anda' : 'Your Children Progress'}
                                 </span>
                             </h2>
 

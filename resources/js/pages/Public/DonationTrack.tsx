@@ -26,7 +26,7 @@ export default function DonationTrack() {
                     <div className="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
                         <div className="space-y-4 lg:col-span-5">
                             <img
-                                src="/images/icon/DonasidanWakaf.png"
+                                src="/images/icon/DonasidanWakaf.svg"
                                 alt=""
                                 aria-hidden="true"
                                 className="h-14 w-14 object-contain"

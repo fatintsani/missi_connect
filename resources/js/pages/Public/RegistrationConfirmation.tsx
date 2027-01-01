@@ -85,8 +85,8 @@ export default function RegistrationConfirmation({
                                     <img
                                         src={
                                             registration.status === 'cancelled'
-                                                ? '/images/error/gagal.png'
-                                                : '/images/error/berhasil.png'
+                                                ? '/images/error/gagal.svg'
+                                                : '/images/error/berhasil.svg'
                                         }
                                         alt={badge.label}
                                         className="h-14 w-14 shrink-0 object-contain"

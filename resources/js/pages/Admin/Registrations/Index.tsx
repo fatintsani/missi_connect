@@ -5,6 +5,7 @@ import {
     ClipboardCheck,
     Download,
     Eye,
+    Printer,
     Trash2,
     Upload,
 } from 'lucide-react';
@@ -74,11 +75,13 @@ export default function RegistrationsAdmin({
         );
     };
 
-    const exportHref = `/admin/registrations/export?${new URLSearchParams({
+    const exportQuery = new URLSearchParams({
         ...(filters.program_id ? { program_id: filters.program_id } : {}),
         ...(filters.status ? { status: filters.status } : {}),
         ...(filters.search ? { search: filters.search } : {}),
-    }).toString()}`;
+    }).toString();
+    const exportHref = `/admin/registrations/export?${exportQuery}`;
+    const letterHref = `/admin/registrations/letter?${exportQuery}`;
 
     const openReview = (reg: Registration) => {
         setSelected(reg);
@@ -235,6 +238,17 @@ export default function RegistrationsAdmin({
                                 aria-label={t.admin.actions.exportCsv}
                             >
                                 <Download className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button
+                                href={letterHref}
+                                external
+                                target="_blank"
+                                variant="outline"
+                                size="icon-sm"
+                                title="Cetak / Simpan PDF Surat"
+                                aria-label="Cetak / Simpan PDF Surat"
+                            >
+                                <Printer className="h-3.5 w-3.5" />
                             </Button>
                         </div>
                     }

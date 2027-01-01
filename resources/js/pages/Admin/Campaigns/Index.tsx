@@ -46,6 +46,9 @@ export default function CampaignsAdmin({ campaigns, categories }: CampaignsAdmin
         bank_name: string;
         account_number: string;
         account_name: string;
+        cover_image: string;
+        cover_image_file: File | null;
+        remove_cover_image: boolean;
         qris_file: File | null;
     }>({
         title: '',
@@ -58,6 +61,9 @@ export default function CampaignsAdmin({ campaigns, categories }: CampaignsAdmin
         bank_name: 'Bank Syariah Indonesia (BSI)',
         account_number: '',
         account_name: 'Yayasan Masjid Missi Islam Majalengka',
+        cover_image: '',
+        cover_image_file: null,
+        remove_cover_image: false,
         qris_file: null,
     });
 
@@ -86,6 +92,9 @@ export default function CampaignsAdmin({ campaigns, categories }: CampaignsAdmin
             account_number: campaign.bank_info?.account_number || '',
             account_name:
                 campaign.bank_info?.account_name || 'Yayasan Masjid Missi Islam Majalengka',
+            cover_image: campaign.cover_image || '',
+            cover_image_file: null,
+            remove_cover_image: false,
             qris_file: null,
         });
         setModalOpen(true);
@@ -199,9 +208,9 @@ export default function CampaignsAdmin({ campaigns, categories }: CampaignsAdmin
                             render: (c) => (
                                 <div className="flex items-center gap-3 min-w-[230px]">
                                     <img
-                                        src={c.qris_image || '/images/icon/DonasidanWakaf.png'}
+                                        src={c.cover_image || c.qris_image || '/images/main.jpeg'}
                                         alt={c.title}
-                                        className="h-11 w-11 shrink-0 rounded-lg border border-grey-border bg-ivory/40 object-contain p-0.5"
+                                        className="h-11 w-14 shrink-0 rounded-lg border border-grey-border bg-ivory/40 object-cover"
                                     />
                                     <div className="min-w-0">
                                         <p className="truncate font-semibold text-dark-green">
@@ -388,13 +397,45 @@ export default function CampaignsAdmin({ campaigns, categories }: CampaignsAdmin
                             onChange={(e) => form.setData('account_name', e.target.value)}
                         />
                     </div>
-                    <FileUpload
-                        label="Gambar QRIS (Opsional, JPG/PNG/WEBP maks 2MB)"
-                        accept="image/jpeg,image/png,image/webp"
-                        file={form.data.qris_file}
-                        onChange={(file) => form.setData('qris_file', file)}
-                        placeholder="Pilih gambar QRIS"
-                    />
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <FileUpload
+                            label="Foto Sampul Kampanye (JPG/PNG/WEBP maks 4MB)"
+                            accept="image/jpeg,image/png,image/webp"
+                            file={form.data.cover_image_file}
+                            onChange={(file) => {
+                                form.setData('cover_image_file', file);
+                                if (file) form.setData('remove_cover_image', false);
+                            }}
+                            placeholder="Pilih gambar kampanye"
+                        />
+                        <FileUpload
+                            label="Gambar QRIS (Opsional, JPG/PNG/WEBP maks 2MB)"
+                            accept="image/jpeg,image/png,image/webp"
+                            file={form.data.qris_file}
+                            onChange={(file) => form.setData('qris_file', file)}
+                            placeholder="Pilih gambar QRIS"
+                        />
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2 sm:items-end">
+                        <Input
+                            label="Atau URL Gambar Kampanye (Opsional)"
+                            placeholder="/images/main.jpeg atau https://..."
+                            value={form.data.cover_image}
+                            onChange={(e) => {
+                                form.setData('cover_image', e.target.value);
+                                if (e.target.value) form.setData('remove_cover_image', false);
+                            }}
+                        />
+                        {editing?.cover_image && (
+                            <div className="pb-2">
+                                <Checkbox
+                                    label="Hapus gambar sampul saat ini"
+                                    checked={form.data.remove_cover_image}
+                                    onChange={(checked) => form.setData('remove_cover_image', checked)}
+                                />
+                            </div>
+                        )}
+                    </div>
                     <div className="flex justify-end gap-2 pt-2">
                         <Button type="button" variant="outline" onClick={() => setModalOpen(false)}>
                             Batal

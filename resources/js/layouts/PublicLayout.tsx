@@ -132,7 +132,7 @@ export function PublicLayout({
                     <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
                         <Link href="/" className="flex items-center gap-2.5 shrink-0">
                             <img
-                                src="/images/logo/logo_main_white.png"
+                                src="/images/logo/logo_main_white.svg"
                                 alt={mosqueName}
                                 className="h-9 w-9 object-contain"
                             />
@@ -221,7 +221,7 @@ export function PublicLayout({
                                 className="flex items-center gap-2.5"
                             >
                                 <img
-                                    src="/images/logo/logo_main_white.png"
+                                    src="/images/logo/logo_main_white.svg"
                                     alt={mosqueName}
                                     className="h-9 w-9 object-contain"
                                 />
@@ -386,7 +386,7 @@ export function PublicLayout({
                                     <div className="space-y-4">
                                         <Link href="/" className="inline-flex items-center gap-2.5">
                                             <img
-                                                src="/images/logo/logo_main_white.png"
+                                                src="/images/logo/logo_main_white.svg"
                                                 alt={mosqueName}
                                                 className="h-9 w-9 object-contain"
                                             />

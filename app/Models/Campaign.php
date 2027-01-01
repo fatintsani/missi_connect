@@ -19,6 +19,7 @@ class Campaign extends Model
         'description',
         'target_amount',
         'verified_amount',
+        'cover_image',
         'qris_image',
         'bank_info',
         'status',

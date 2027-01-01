@@ -85,10 +85,10 @@ export default function DonationConfirmation({ donation }: DonationConfirmationP
                                     <img
                                         src={
                                             donation.status === 'rejected'
-                                                ? '/images/error/gagal.png'
+                                                ? '/images/error/gagal.svg'
                                                 : donation.status === 'pending'
-                                                  ? '/images/error/pembayarandiperlukan.png'
-                                                  : '/images/error/berhasil.png'
+                                                  ? '/images/error/pembayarandiperlukan.svg'
+                                                  : '/images/error/berhasil.svg'
                                         }
                                         alt={badge.label}
                                         className="h-14 w-14 shrink-0 object-contain"

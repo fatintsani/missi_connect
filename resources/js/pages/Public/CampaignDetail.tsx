@@ -112,6 +112,16 @@ export default function CampaignDetail({ campaign, recentDonors }: CampaignDetai
                                         {campaign.title}
                                     </h1>
 
+                                    {campaign.cover_image && (
+                                        <div className="overflow-hidden rounded-2xl border border-grey-border bg-ivory-dark">
+                                            <img
+                                                src={campaign.cover_image}
+                                                alt={campaign.title}
+                                                className="aspect-[16/9] w-full object-cover"
+                                            />
+                                        </div>
+                                    )}
+
                                     <RichTextContent
                                         html={campaign.summary}
                                         className="text-base leading-relaxed text-dark-green/90"

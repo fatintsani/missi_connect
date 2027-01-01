@@ -572,7 +572,7 @@ export const id: DeepString<typeof en> = {
         headTitle: 'Portal TPQ Missi Islam',
         eyebrow: 'Portal TPQ Missi Islam',
         title: 'Dashboard Pengajar & Wali Santri',
-        subtitle: 'Masuk sebagai {name}. Kelola presensi kelas, catatan hafalan/mengaji, dan pengumuman TPQ.',
+        subtitle: 'Masuk sebagai {name}. Pantau presensi kelas, catatan hafalan/mengaji, dan pengumuman TPQ.',
         editProfile: 'Profil Akun',
         backToTpq: 'Info TPQ',
         teacherSectionTitle: 'Kelas Mengajar TPQ',

@@ -4,11 +4,11 @@ import { ArrowRight } from 'lucide-react';
 import { useI18n } from '@/i18n';
 
 const pillarImages = [
-    '/images/icon/MissiWorship.png',
-    '/images/icon/MissiLearn.png',
-    '/images/icon/MissiCare.png',
-    '/images/icon/MissiCommunity.png',
-    '/images/icon/MissiGrow.png',
+    '/images/icon/MissiWorship.svg',
+    '/images/icon/MissiLearn.svg',
+    '/images/icon/MissiCare.svg',
+    '/images/icon/MissiCommunity.svg',
+    '/images/icon/MissiGrow.svg',
 ];
 
 export function PillarsGrid() {

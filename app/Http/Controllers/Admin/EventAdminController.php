@@ -8,6 +8,7 @@ use App\Models\Event;
 use App\Models\Program;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -42,6 +43,8 @@ class EventAdminController extends Controller
             'registration_deadline' => ['nullable', 'date'],
             'is_featured' => ['boolean'],
             'status' => ['required', 'in:draft,published'],
+            'cover_image' => ['nullable', 'string', 'max:255'],
+            'cover_image_file' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:4096'],
         ]);
 
         $slug = Str::slug($validated['title']);
@@ -49,10 +52,18 @@ class EventAdminController extends Controller
             $slug .= '-'.Str::random(4);
         }
 
+        $coverImagePath = ! empty($validated['cover_image']) ? $validated['cover_image'] : '/images/main.jpeg';
+        if ($request->hasFile('cover_image_file')) {
+            $stored = $request->file('cover_image_file')->store('events', 'public');
+            $coverImagePath = Storage::url($stored);
+        }
+
+        unset($validated['cover_image_file']);
+
         $event = Event::query()->create([
             ...$validated,
             'slug' => $slug,
-            'cover_image' => '/images/main.jpeg',
+            'cover_image' => $coverImagePath,
         ]);
 
         ActivityLog::query()->create([
@@ -83,7 +94,23 @@ class EventAdminController extends Controller
             'registration_deadline' => ['nullable', 'date'],
             'is_featured' => ['boolean'],
             'status' => ['required', 'in:draft,published'],
+            'cover_image' => ['nullable', 'string', 'max:255'],
+            'cover_image_file' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:4096'],
+            'remove_cover_image' => ['nullable', 'boolean'],
         ]);
+
+        $coverImagePath = $event->cover_image;
+        if ($request->boolean('remove_cover_image')) {
+            $coverImagePath = '/images/main.jpeg';
+        } elseif ($request->hasFile('cover_image_file')) {
+            $stored = $request->file('cover_image_file')->store('events', 'public');
+            $coverImagePath = Storage::url($stored);
+        } elseif (array_key_exists('cover_image', $validated) && $validated['cover_image'] !== null && $validated['cover_image'] !== '') {
+            $coverImagePath = $validated['cover_image'];
+        }
+
+        unset($validated['cover_image_file'], $validated['remove_cover_image']);
+        $validated['cover_image'] = $coverImagePath;
 
         $event->update($validated);
 

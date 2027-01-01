@@ -268,7 +268,7 @@ export function AdminLayout({ title, headerActions, children }: AdminLayoutProps
                         {!sidebarCollapsed || isMobile ? (
                             <motion.img
                                 key="logo-name"
-                                src="/images/logo/logo_name.png"
+                                src="/images/logo/logo_name.svg"
                                 alt="MissiConnect"
                                 initial={{ opacity: 0, x: -6 }}
                                 animate={{ opacity: 1, x: 0 }}
@@ -279,7 +279,7 @@ export function AdminLayout({ title, headerActions, children }: AdminLayoutProps
                         ) : (
                             <motion.img
                                 key="logo-icon"
-                                src="/images/logo/logo_main_white.png"
+                                src="/images/logo/logo_main_white.svg"
                                 alt="Logo Masjid Missi Islam"
                                 initial={{ opacity: 0, scale: 0.85 }}
                                 animate={{ opacity: 1, scale: 1 }}

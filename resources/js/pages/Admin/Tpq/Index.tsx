@@ -7,6 +7,7 @@ import {
     GraduationCap,
     Megaphone,
     Plus,
+    Printer,
     Trash2,
     Upload,
     Users,
@@ -366,6 +367,16 @@ export default function TpqAdmin({
                                     >
                                         <Download className="h-3.5 w-3.5" />
                                         <span>Export CSV</span>
+                                    </Button>
+                                    <Button
+                                        href={`/admin/tpq/${tab}/letter`}
+                                        external
+                                        target="_blank"
+                                        variant="outline"
+                                        size="sm"
+                                    >
+                                        <Printer className="h-3.5 w-3.5" />
+                                        <span>Cetak / PDF</span>
                                     </Button>
                                 </>
                             )}
