@@ -307,6 +307,7 @@ export interface TpqStudent {
     full_name: string;
     nickname: string | null;
     gender: string;
+    birth_date?: string | null;
     level: string;
     status: string;
     notes: string | null;

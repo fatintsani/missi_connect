@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Campaign;
 use App\Models\Donation;
 use App\Models\DonationVerification;
+use App\Services\MailNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -95,6 +96,8 @@ class DonationController extends Controller
 
             return $donation;
         });
+
+        app(MailNotificationService::class)->sendDonationSubmitted($donation);
 
         return redirect()
             ->route('donations.show', $donation->donation_code)

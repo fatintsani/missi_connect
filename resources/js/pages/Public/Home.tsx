@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/Badge';
 import { AgendaList } from '@/components/ui/AgendaList';
 import { Button } from '@/components/ui/Button';
 import { CampaignCard } from '@/components/ui/CampaignCard';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { FaqSection } from '@/components/ui/FaqSection';
 import { useImagePreview } from '@/components/ui/ImagePreview';
 import {
@@ -14,6 +15,8 @@ import {
     type BentoGalleryItem,
 } from '@/components/ui/InteractiveImageBentoGallery';
 import { PillarsGrid } from '@/components/ui/PillarsGrid';
+import { QuoteShowcaseSection } from '@/components/ui/QuoteShowcaseSection';
+import { RichTextContent } from '@/components/ui/RichTextContent';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { ShowcaseCard } from '@/components/ui/ShowcaseCard';
 import { useI18n } from '@/i18n';
@@ -41,6 +44,134 @@ interface HomeProps {
     latestGalleries: GalleryItem[];
     demoNotice?: string | null;
 }
+
+const DEFAULT_SECTION_ORDER = [
+    'hero',
+    'prayer_info',
+    'about_missi',
+    'ecosystem',
+    'featured_programs',
+    'upcoming_events',
+    'contribution',
+    'latest_activities',
+    'join_community',
+];
+
+const DEFAULT_SECTIONS: Record<string, HomepageSection> = {
+    hero: {
+        id: 0,
+        key: 'hero',
+        title: 'More Than a Mosque, A Place to Grow.',
+        subtitle: 'Ekosistem Digital Masjid Missi Islam Majalengka',
+        content: {
+            eyebrow: 'Masjid Missi Islam Majalengka',
+            description:
+                'Ruang ibadah yang hangat, pusat pembelajaran Al-Qur\'an, gerakan kepedulian sosial, dan rumah bertumbuh bagi generasi muda Majalengka.',
+            image: '/images/main.jpeg',
+            secondary_cta_label: 'Explore Missi',
+            secondary_cta_href: '/programs',
+        },
+        is_enabled: true,
+        sort_order: 1,
+        cta_label: 'Support Missi',
+        cta_href: '/contribute',
+    },
+    prayer_info: {
+        id: 0,
+        key: 'prayer_info',
+        title: 'Jadwal Ibadah & Kajian Terdekat',
+        subtitle: 'Informasi waktu shalat berjamaah dan majelis ilmu',
+        content: {},
+        is_enabled: true,
+        sort_order: 2,
+        cta_label: 'Lihat Semua Agenda',
+        cta_href: '/programs',
+    },
+    about_missi: {
+        id: 0,
+        key: 'about_missi',
+        title: 'Menghadirkan Masjid sebagai Pusat Peradaban yang Ramah & Terbuka',
+        subtitle: 'Tentang Masjid Missi Islam Majalengka',
+        content: {
+            description:
+                'Berdiri di tengah masyarakat Majalengka dengan arsitektur terbuka dan hangat, Masjid Missi Islam memadukan kekhusyukan ibadah, pendidikan TPQ, pemberdayaan pemuda, dan aksi sosial yang terukur.',
+            image: '/images/main.jpeg',
+        },
+        is_enabled: true,
+        sort_order: 3,
+        cta_label: 'Tentang Kami',
+        cta_href: '/about',
+    },
+    ecosystem: {
+        id: 0,
+        key: 'ecosystem',
+        title: 'Ekosistem Missi: Lima Pilar Pelayanan',
+        subtitle: 'ONE ECOSYSTEM. MULTIPLE SERVICES. ONE PURPOSE.',
+        content: {},
+        is_enabled: true,
+        sort_order: 4,
+        cta_label: 'Jelajahi Pilar',
+        cta_href: '/about',
+    },
+    featured_programs: {
+        id: 0,
+        key: 'featured_programs',
+        title: 'Program Unggulan Ekosistem',
+        subtitle: 'Dirancang untuk menghadirkan manfaat nyata bagi seluruh lapisan jamaah.',
+        content: {},
+        is_enabled: true,
+        sort_order: 5,
+        cta_label: 'Explore Programs',
+        cta_href: '/programs',
+    },
+    upcoming_events: {
+        id: 0,
+        key: 'upcoming_events',
+        title: 'Agenda & Kajian Mendatang',
+        subtitle: 'Ikuti kajian rutin, pelatihan, dan kegiatan komunitas di Masjid Missi Islam.',
+        content: {},
+        is_enabled: true,
+        sort_order: 6,
+        cta_label: 'Lihat Semua Program',
+        cta_href: '/programs',
+    },
+    contribution: {
+        id: 0,
+        key: 'contribution',
+        title: 'Berbagi Kebaikan Bersama Masjid Missi',
+        subtitle: 'Setiap kontribusi terverifikasi disalurkan secara transparan untuk program umat.',
+        content: {},
+        is_enabled: true,
+        sort_order: 7,
+        cta_label: 'Contribute Now',
+        cta_href: '/contribute',
+    },
+    latest_activities: {
+        id: 0,
+        key: 'latest_activities',
+        title: 'Dokumentasi Kegiatan Terbaru',
+        subtitle: 'Potret kebersamaan jamaah, santri TPQ, dan relawan di Masjid Missi Islam.',
+        content: {},
+        is_enabled: true,
+        sort_order: 8,
+        cta_label: 'Buka Galeri',
+        cta_href: '/gallery',
+    },
+    join_community: {
+        id: 0,
+        key: 'join_community',
+        title: 'Bertumbuh Bersama Komunitas Missi',
+        subtitle: 'Ambil bagian sebagai relawan, pengajar muda, atau mitra kolaborasi kebaikan.',
+        content: {
+            description:
+                'Masjid yang hidup digerakkan oleh jamaah yang peduli. Bergabunglah dalam tim relawan media, kepanitiaan kajian, logistik Jum\'at Berbagi, atau pendampingan TPQ.',
+        },
+        is_enabled: true,
+        sort_order: 9,
+        cta_label: 'Join Community',
+        cta_href: '/community',
+    },
+};
 
 function formatPrayerCountdown(
     prayerName: string,
@@ -100,8 +231,11 @@ export default function Home({
         const timer = window.setInterval(() => setNow(new Date()), 30000);
         return () => window.clearInterval(timer);
     }, []);
+    const useDefaultSections = orderedSectionKeys.length === 0;
+    const effectiveOrderedKeys = useDefaultSections ? DEFAULT_SECTION_ORDER : orderedSectionKeys;
+
     const renderSection = (key: string) => {
-        const sec = sections[key];
+        const sec = sections[key] ?? (useDefaultSections ? DEFAULT_SECTIONS[key] : undefined);
         if (!sec) return null;
 
         switch (key) {
@@ -133,9 +267,10 @@ export default function Home({
                                     {t.home.heroHeadline}
                                 </h1>
 
-                                <p className="mx-auto max-w-2xl text-base leading-relaxed text-white/85 sm:text-xl">
-                                    {locale === 'en' ? t.home.heroDescription : content.description || t.home.heroDescription}
-                                </p>
+                                <RichTextContent
+                                    html={locale === 'en' ? t.home.heroDescription : content.description || t.home.heroDescription}
+                                    className="mx-auto max-w-2xl text-base leading-relaxed text-white/85 sm:text-xl"
+                                />
 
                                 <div className="flex flex-col items-center justify-center gap-3 pt-3 sm:flex-row sm:gap-4">
                                     <Button href={sec.cta_href || '/contribute'} variant="terracotta" size="lg" className="w-full sm:w-auto sm:min-w-44">
@@ -291,9 +426,10 @@ export default function Home({
                                     <h2 className="text-3xl font-bold tracking-tight text-dark-green sm:text-4xl">
                                         {locale === 'en' ? t.about.title : 'Tentang Masjid Missi Islam'}
                                     </h2>
-                                    <p className="text-sm leading-relaxed text-grey sm:text-base">
-                                        {locale === 'en' ? t.about.defaultContent : content.description}
-                                    </p>
+                                    <RichTextContent
+                                        html={locale === 'en' ? t.about.defaultContent : content.description}
+                                        className="text-sm leading-relaxed text-grey sm:text-base"
+                                    />
                                 </div>
 
                                 <div className="mt-12 grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
@@ -408,25 +544,39 @@ export default function Home({
                                     }
                                 />
 
-                                <div className="mt-10 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-                                    {featuredPrograms.map((program, idx) => (
-                                        <ShowcaseCard
-                                            key={program.id}
-                                            href={`/programs/${program.slug}`}
-                                            image={program.cover_image || '/images/main.jpeg'}
-                                            imageAlt={program.title}
-                                            topPill={program.registration_status.toUpperCase()}
-                                            title={program.title}
-                                            description={program.summary}
-                                            tags={[
-                                                program.category,
-                                                program.schedule_text || 'Masjid Missi',
-                                            ]}
-                                            featured={idx === 1}
-                                            surfaceBg="ivory"
+                                {featuredPrograms.length > 0 ? (
+                                    <div className="mt-10 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+                                        {featuredPrograms.map((program, idx) => (
+                                            <ShowcaseCard
+                                                key={program.id}
+                                                href={`/programs/${program.slug}`}
+                                                image={program.cover_image || '/images/main.jpeg'}
+                                                imageAlt={program.title}
+                                                topPill={program.registration_status.toUpperCase()}
+                                                title={program.title}
+                                                description={program.summary}
+                                                tags={[
+                                                    program.category,
+                                                    program.schedule_text || 'Masjid Missi',
+                                                ]}
+                                                featured={idx === 1}
+                                                surfaceBg="ivory"
+                                            />
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <div className="mt-10">
+                                        <EmptyState
+                                            image="/images/icon/ProgramUnggulan.png"
+                                            title={locale === 'en' ? 'No Featured Programs Yet' : 'Belum Ada Program Unggulan'}
+                                            description={
+                                                locale === 'en'
+                                                    ? 'Featured mosque programs will appear here once published by the administrator.'
+                                                    : 'Data program unggulan Masjid Missi Islam belum tersedia saat ini.'
+                                            }
                                         />
-                                    ))}
-                                </div>
+                                    </div>
+                                )}
                             </Reveal>
                         </div>
                     </section>
@@ -449,7 +599,19 @@ export default function Home({
                                 />
 
                                 <div className="mt-8">
-                                    <AgendaList events={upcomingEvents} />
+                                    {upcomingEvents.length > 0 ? (
+                                        <AgendaList events={upcomingEvents} />
+                                    ) : (
+                                        <EmptyState
+                                            image="/images/icon/MissiWorship.png"
+                                            title={locale === 'en' ? 'No Upcoming Events Yet' : 'Belum Ada Agenda & Kajian'}
+                                            description={
+                                                locale === 'en'
+                                                    ? 'Upcoming lectures and community events will appear here once scheduled.'
+                                                    : 'Data agenda dan kajian mendatang belum tersedia saat ini.'
+                                            }
+                                        />
+                                    )}
                                 </div>
                             </Reveal>
                         </div>
@@ -472,11 +634,25 @@ export default function Home({
                                     }
                                 />
 
-                                <div className="mt-10 grid gap-6 md:grid-cols-3">
-                                    {featuredCampaigns.map((camp) => (
-                                        <CampaignCard key={camp.id} campaign={camp} href="/contribute" />
-                                    ))}
-                                </div>
+                                {featuredCampaigns.length > 0 ? (
+                                    <div className="mt-10 grid gap-6 md:grid-cols-3">
+                                        {featuredCampaigns.map((camp) => (
+                                            <CampaignCard key={camp.id} campaign={camp} href="/contribute" />
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <div className="mt-10">
+                                        <EmptyState
+                                            image="/images/icon/DonasidanWakaf.png"
+                                            title={locale === 'en' ? 'No Active Campaigns Yet' : 'Belum Ada Kampanye Donasi'}
+                                            description={
+                                                locale === 'en'
+                                                    ? 'Verified donation and waqf campaigns will appear here once published.'
+                                                    : 'Data kampanye donasi dan wakaf belum tersedia saat ini.'
+                                            }
+                                        />
+                                    </div>
+                                )}
                             </Reveal>
                         </div>
                     </section>
@@ -517,9 +693,23 @@ export default function Home({
                                     }
                                 />
 
-                                <div className="-mx-4 mt-8 sm:-mx-6 lg:-mx-8">
-                                    <InteractiveImageBentoGallery imageItems={galleryBentoItems} />
-                                </div>
+                                {latestGalleries.length > 0 ? (
+                                    <div className="-mx-4 mt-8 sm:-mx-6 lg:-mx-8">
+                                        <InteractiveImageBentoGallery imageItems={galleryBentoItems} />
+                                    </div>
+                                ) : (
+                                    <div className="mt-8">
+                                        <EmptyState
+                                            image="/images/icon/GaleriFotodanVideo.png"
+                                            title={locale === 'en' ? 'No Activity Documentation Yet' : 'Belum Ada Dokumentasi Kegiatan'}
+                                            description={
+                                                locale === 'en'
+                                                    ? 'Photos and videos from mosque activities will appear here once uploaded.'
+                                                    : 'Data dokumentasi kegiatan terbaru belum tersedia saat ini.'
+                                            }
+                                        />
+                                    </div>
+                                )}
                             </Reveal>
                         </div>
                     </section>
@@ -545,9 +735,10 @@ export default function Home({
                                             <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
                                                 {locale === 'en' ? t.home.communityTitle : sec.title}
                                             </h2>
-                                            <p className="text-sm leading-relaxed text-ivory/85 sm:text-base">
-                                                {locale === 'en' ? t.home.communityDescription : (content.description || sec.subtitle)}
-                                            </p>
+                                            <RichTextContent
+                                                html={locale === 'en' ? t.home.communityDescription : (content.description || sec.subtitle)}
+                                                className="text-sm leading-relaxed text-ivory/85 sm:text-base"
+                                            />
                                         </div>
                                     </div>
                                     <div className="flex flex-wrap gap-3 shrink-0">
@@ -571,7 +762,8 @@ export default function Home({
     return (
         <PublicLayout transparentHeader>
             <Head title={t.home.headTitle} />
-            {orderedSectionKeys.map((key) => renderSection(key))}
+            <QuoteShowcaseSection />
+            {effectiveOrderedKeys.map((key) => renderSection(key))}
             <FaqSection />
         </PublicLayout>
     );

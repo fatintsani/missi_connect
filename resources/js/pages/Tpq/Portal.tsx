@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input, Select, Textarea } from '@/components/ui/FormControls';
+import { RichTextContent } from '@/components/ui/RichTextContent';
 import { useI18n } from '@/i18n';
 import { formatDate } from '@/lib/utils';
 import type {
@@ -160,13 +161,6 @@ export default function TpqPortal({
                         </div>
                     </div>
 
-                    {flash.success && (
-                        <div className="flex items-center gap-2.5 rounded-xl border border-soft-green bg-soft-green/20 p-4 text-sm font-medium text-dark-green">
-                            <CheckCircle2 className="h-5 w-5 shrink-0" />
-                            <span>{flash.success}</span>
-                        </div>
-                    )}
-
                     {/* Announcements */}
                     {announcements.length > 0 && (
                         <Card className="p-6 space-y-3">
@@ -183,9 +177,10 @@ export default function TpqPortal({
                                         <p className="text-sm font-bold text-dark-green">
                                             {ann.title}
                                         </p>
-                                        <p className="text-xs leading-relaxed text-grey">
-                                            {ann.content}
-                                        </p>
+                                        <RichTextContent
+                                            html={ann.content}
+                                            className="text-xs leading-relaxed text-grey"
+                                        />
                                     </div>
                                 ))}
                             </div>

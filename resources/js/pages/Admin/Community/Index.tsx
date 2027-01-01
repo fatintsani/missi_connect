@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
-import { CheckCircle2, Eye, Handshake, Trash2, Users } from 'lucide-react';
+import { CheckCircle2, Download, Eye, Handshake, Trash2, Upload, Users } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { AdminDataTable } from '@/components/ui/AdminDataTable';
 import { AdminPageHeader } from '@/components/ui/AdminPageHeader';
 import { Badge } from '@/components/ui/Badge';
+import { BulkImportModal } from '@/components/ui/BulkImportModal';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useFeedback } from '@/components/ui/Feedback';
@@ -38,6 +39,7 @@ export default function CommunityAdmin({
     const [search, setSearch] = useState(filters.search || '');
     const [selectedVolunteer, setSelectedVolunteer] = useState<VolunteerItem | null>(null);
     const [selectedCollab, setSelectedCollab] = useState<CollaborationItem | null>(null);
+    const [importTarget, setImportTarget] = useState<'volunteers' | 'collaborations' | null>(null);
 
     const volForm = useForm({ status: 'pending', admin_notes: '' });
     const colForm = useForm({ status: 'pending', admin_notes: '' });
@@ -179,6 +181,30 @@ export default function CommunityAdmin({
                                 onChange: (val) => applyFilter({ status: val }),
                             },
                         ]}
+                        toolbarRight={
+                            <div className="flex items-center gap-2">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="icon-sm"
+                                    onClick={() => setImportTarget('volunteers')}
+                                    title="Import Relawan CSV"
+                                    aria-label="Import Relawan CSV"
+                                >
+                                    <Upload className="h-3.5 w-3.5" />
+                                </Button>
+                                <Button
+                                    href="/admin/community/volunteers/export"
+                                    external
+                                    variant="info"
+                                    size="icon-sm"
+                                    title={t.admin.actions.exportCsv}
+                                    aria-label={t.admin.actions.exportCsv}
+                                >
+                                    <Download className="h-3.5 w-3.5" />
+                                </Button>
+                            </div>
+                        }
                         emptyTitle={t.table.emptyTitle}
                         emptyDescription={t.table.emptyDescription}
                         columns={[
@@ -273,6 +299,30 @@ export default function CommunityAdmin({
                         searchPlaceholder={t.table.searchPlaceholder}
                         searchValue={(c) =>
                             `${c.organization_name} ${c.contact_name} ${c.collaboration_code}`
+                        }
+                        toolbarRight={
+                            <div className="flex items-center gap-2">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="icon-sm"
+                                    onClick={() => setImportTarget('collaborations')}
+                                    title="Import Kolaborasi CSV"
+                                    aria-label="Import Kolaborasi CSV"
+                                >
+                                    <Upload className="h-3.5 w-3.5" />
+                                </Button>
+                                <Button
+                                    href="/admin/community/collaborations/export"
+                                    external
+                                    variant="info"
+                                    size="icon-sm"
+                                    title={t.admin.actions.exportCsv}
+                                    aria-label={t.admin.actions.exportCsv}
+                                >
+                                    <Download className="h-3.5 w-3.5" />
+                                </Button>
+                            </div>
                         }
                         emptyTitle={t.table.emptyTitle}
                         emptyDescription={t.table.emptyDescription}
@@ -440,6 +490,46 @@ export default function CommunityAdmin({
                     </form>
                 )}
             </Modal>
+
+            <BulkImportModal
+                open={importTarget === 'volunteers'}
+                onClose={() => setImportTarget(null)}
+                title="Import Data Relawan & Anggota"
+                description="Unggah file CSV untuk menambahkan banyak data relawan/anggota komunitas sekaligus."
+                importUrl="/admin/community/volunteers/import"
+                templateUrl="/admin/community/volunteers/template"
+                columnsHint={[
+                    'type',
+                    'full_name',
+                    'email',
+                    'phone',
+                    'age',
+                    'occupation',
+                    'preferred_division',
+                    'availability',
+                    'motivation',
+                    'status',
+                ]}
+            />
+
+            <BulkImportModal
+                open={importTarget === 'collaborations'}
+                onClose={() => setImportTarget(null)}
+                title="Import Data Kolaborasi"
+                description="Unggah file CSV untuk menambahkan banyak pengajuan kolaborasi sekaligus."
+                importUrl="/admin/community/collaborations/import"
+                templateUrl="/admin/community/collaborations/template"
+                columnsHint={[
+                    'organization_name',
+                    'contact_name',
+                    'email',
+                    'phone',
+                    'collaboration_type',
+                    'preferred_date',
+                    'proposal_summary',
+                    'status',
+                ]}
+            />
         </AdminLayout>
     );
 }

@@ -36,7 +36,8 @@ export default function Contact() {
     const emailAddress = site.email || 'salam@missiconnect.id';
     const whatsappNumber = site.whatsapp || '6281234567890';
     const addressText =
-        site.address || '583M+PJ9, Garawastu, Kec. Sindang, Kabupaten Majalengka, Jawa Barat 45471';
+        site.address ||
+        'Jl. Sinom Rahayu, Garawastu, Kec. Sindang, Kabupaten Majalengka, Jawa Barat 45471, Indonesia';
     const mapsUrl = site.maps_url || 'https://maps.app.goo.gl/SBvcVkSGyPN2ebGJA';
 
     const labelStyle = 'text-[11px] font-semibold uppercase tracking-wider text-grey';

@@ -46,6 +46,36 @@ export function useFeedback() {
     return useContext(FeedbackContext);
 }
 
+export function useFlashToasts(flash?: { success?: string | null; error?: string | null }) {
+    const { showToast } = useFeedback();
+    const { locale } = useStandaloneI18n();
+    const lastShownRef = useRef<{ success?: string | null; error?: string | null }>({});
+
+    useEffect(() => {
+        if (flash?.success && flash.success !== lastShownRef.current.success) {
+            lastShownRef.current.success = flash.success;
+            showToast({
+                type: 'success',
+                title: locale === 'id' ? 'Berhasil' : 'Success',
+                message: flash.success,
+            });
+        } else if (!flash?.success) {
+            lastShownRef.current.success = null;
+        }
+
+        if (flash?.error && flash.error !== lastShownRef.current.error) {
+            lastShownRef.current.error = flash.error;
+            showToast({
+                type: 'error',
+                title: locale === 'id' ? 'Terjadi Kesalahan' : 'Error',
+                message: flash.error,
+            });
+        } else if (!flash?.error) {
+            lastShownRef.current.error = null;
+        }
+    }, [flash?.success, flash?.error, locale, showToast]);
+}
+
 const alertMeta: Record<
     AlertType,
     {
@@ -228,6 +258,7 @@ export function FeedbackProvider({ children }: { children: React.ReactNode }) {
                                 title={toast.title}
                                 message={toast.message || ''}
                                 onClose={() => dismissToast(toast.id)}
+                                className="shadow-lg"
                             />
                         </motion.div>
                     ))}

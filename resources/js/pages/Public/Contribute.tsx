@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { CampaignCard } from '@/components/ui/CampaignCard';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Modal } from '@/components/ui/Modal';
+import { RichTextContent } from '@/components/ui/RichTextContent';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useI18n } from '@/i18n';
 import type { Campaign } from '@/types';
@@ -122,7 +123,10 @@ export default function Contribute({
             >
                 {selectedCampaign && (
                     <div className="space-y-5">
-                        <p className="text-sm leading-relaxed text-grey">{selectedCampaign.description}</p>
+                        <RichTextContent
+                            html={selectedCampaign.description}
+                            className="text-sm leading-relaxed text-grey"
+                        />
 
                         <div className="rounded-xl border border-grey-border bg-ivory/60 p-4 space-y-2">
                             <div className="flex items-center gap-2 text-sm font-semibold text-dark-green">

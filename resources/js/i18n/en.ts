@@ -127,7 +127,7 @@ export const en = {
             },
             {
                 q: 'Where is Masjid Missi Islam Majalengka located?',
-                a: 'Masjid Missi Islam is located at 583M+PJ9, Garawastu, Sindang, Majalengka Regency, West Java 45471. The mosque is open daily for congregational prayers, students, and travelers.',
+                a: 'Masjid Missi Islam is located at Jl. Sinom Rahayu, Garawastu, Kec. Sindang, Kabupaten Majalengka, Jawa Barat 45471, Indonesia. The mosque is open daily for congregational prayers, students, and travelers.',
             },
             {
                 q: 'How do I register for a mosque program or study circle?',

@@ -10,6 +10,7 @@ import { Card } from '@/components/ui/Card';
 import { useFeedback } from '@/components/ui/Feedback';
 import { Checkbox, FileUpload, Input, Select, Textarea } from '@/components/ui/FormControls';
 import { Modal } from '@/components/ui/Modal';
+import { stripHtmlToText } from '@/components/ui/RichTextContent';
 import { useI18n } from '@/i18n';
 import type { FormField, FormFieldType, Program } from '@/types';
 
@@ -280,7 +281,7 @@ export default function ProgramsAdmin({ programs, categories }: ProgramsAdminPro
                                             {p.title}
                                         </p>
                                         <p className="truncate text-xs text-grey max-w-xs">
-                                            {p.summary}
+                                            {stripHtmlToText(p.summary)}
                                         </p>
                                     </div>
                                 </div>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Role;
 use App\Models\User;
+use App\Services\MailNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -144,6 +145,8 @@ class AuthController extends Controller
             ['name' => 'Community Member', 'description' => 'Registered MissiConnect member']
         );
         $user->roles()->syncWithoutDetaching([$memberRole->id]);
+
+        app(MailNotificationService::class)->sendWelcomeAccount($user, null, [$memberRole->name]);
 
         $request->session()->flash('success', __('messages.auth_registered', ['name' => $user->name]));
 

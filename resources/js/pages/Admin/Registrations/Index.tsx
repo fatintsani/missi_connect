@@ -6,11 +6,13 @@ import {
     Download,
     Eye,
     Trash2,
+    Upload,
 } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { AdminDataTable } from '@/components/ui/AdminDataTable';
 import { AdminPageHeader } from '@/components/ui/AdminPageHeader';
 import { Badge } from '@/components/ui/Badge';
+import { BulkImportModal } from '@/components/ui/BulkImportModal';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useFeedback } from '@/components/ui/Feedback';
@@ -47,6 +49,7 @@ export default function RegistrationsAdmin({
     const { confirmDialog } = useFeedback();
     const [search, setSearch] = useState(filters.search || '');
     const [selected, setSelected] = useState<Registration | null>(null);
+    const [importModalOpen, setImportModalOpen] = useState(false);
 
     const reviewForm = useForm<{
         status: RegistrationStatus;
@@ -212,16 +215,28 @@ export default function RegistrationsAdmin({
                         },
                     ]}
                     toolbarRight={
-                        <Button
-                            href={exportHref}
-                            external
-                            variant="info"
-                            size="icon-sm"
-                            title={t.admin.actions.exportCsv}
-                            aria-label={t.admin.actions.exportCsv}
-                        >
-                            <Download className="h-3.5 w-3.5" />
-                        </Button>
+                        <div className="flex items-center gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="icon-sm"
+                                onClick={() => setImportModalOpen(true)}
+                                title="Import CSV"
+                                aria-label="Import CSV"
+                            >
+                                <Upload className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button
+                                href={exportHref}
+                                external
+                                variant="info"
+                                size="icon-sm"
+                                title={t.admin.actions.exportCsv}
+                                aria-label={t.admin.actions.exportCsv}
+                            >
+                                <Download className="h-3.5 w-3.5" />
+                            </Button>
+                        </div>
                     }
                     emptyTitle={t.table.emptyTitle}
                     emptyDescription={t.table.emptyDescription}
@@ -469,6 +484,24 @@ export default function RegistrationsAdmin({
                     </div>
                 )}
             </Modal>
+
+            <BulkImportModal
+                open={importModalOpen}
+                onClose={() => setImportModalOpen(false)}
+                title="Import Data Pendaftaran Program"
+                description="Unggah file CSV untuk menambahkan banyak peserta program sekaligus."
+                importUrl="/admin/registrations/import"
+                templateUrl="/admin/registrations/template"
+                columnsHint={[
+                    'program_slug',
+                    'participant_name',
+                    'participant_email',
+                    'participant_phone',
+                    'status',
+                    'notes',
+                    'admin_notes',
+                ]}
+            />
         </AdminLayout>
     );
 }

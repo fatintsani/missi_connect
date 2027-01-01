@@ -139,13 +139,6 @@ export default function CommunityApply({ mode: initialMode, divisions }: Communi
 
                         {/* Right Column: Full-Width Form */}
                         <div className="lg:col-span-8">
-                            {flash.success && (
-                                <div className="mb-6 flex items-start gap-3 rounded-xl border border-soft-green bg-soft-green/20 p-4 text-sm text-dark-green">
-                                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-dark-green" />
-                                    <p className="font-medium">{flash.success}</p>
-                                </div>
-                            )}
-
                             <form
                                 onSubmit={submit}
                                 className="space-y-5 rounded-2xl border border-grey-border bg-white p-6 sm:p-8"

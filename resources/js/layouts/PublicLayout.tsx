@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { AccessibilityWidget } from '@/components/ui/AccessibilityWidget';
 import { Button } from '@/components/ui/Button';
-import { AlertBanner } from '@/components/ui/Feedback';
+import { useFlashToasts } from '@/components/ui/Feedback';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { DesktopNavigationMenu } from '@/components/ui/NavigationMenu';
 import { useI18n } from '@/i18n';
@@ -36,11 +36,8 @@ export function PublicLayout({
     const [mobileOpen, setMobileOpen] = useState(false);
     const [mobileGroup, setMobileGroup] = useState<'home' | 'programs' | 'services' | null>(null);
     const [scrolled, setScrolled] = useState(false);
-    const [flashDismissed, setFlashDismissed] = useState(false);
 
-    useEffect(() => {
-        setFlashDismissed(false);
-    }, [flash.success, flash.error]);
+    useFlashToasts(flash);
 
     useEffect(() => {
         if (!mobileOpen) return;
@@ -81,18 +78,10 @@ export function PublicLayout({
             label: t.nav.programs,
             active: isActive('/programs'),
             items: [
-                ...(navPrograms.length > 0
-                    ? navPrograms.slice(0, 5).map((program) => ({
-                          label: program.title,
-                          href: `/programs/${program.slug}`,
-                      }))
-                    : [
-                          { label: t.nav.catWorship, href: '/programs?category=Worship+and+Islamic+Activities' },
-                          { label: t.nav.catEducation, href: '/programs?category=Education' },
-                          { label: t.nav.catSocial, href: '/programs?category=Social+and+Humanity' },
-                          { label: t.nav.catYouth, href: '/programs?category=Youth+and+Community' },
-                          { label: t.nav.catEmpowerment, href: '/programs?category=Empowerment' },
-                      ]),
+                ...navPrograms.slice(0, 5).map((program) => ({
+                    label: program.title,
+                    href: `/programs/${program.slug}`,
+                })),
                 { label: t.nav.allPrograms, href: '/programs' },
             ],
         },
@@ -370,46 +359,10 @@ export function PublicLayout({
                     </div>
                 )}
 
-                {/* Flash Messages */}
-                {!flashDismissed && (flash.success || flash.error) && (
-                    <div
-                        className={cn(
-                            'w-full px-4 sm:px-6 lg:px-8',
-                            transparentHeader
-                                ? 'pointer-events-none fixed top-20 right-4 z-[85] max-w-sm px-0 sm:px-0 lg:px-0'
-                                : 'mx-auto mt-4 max-w-7xl',
-                        )}
-                    >
-                        <div className="space-y-2">
-                            {flash.success && (
-                                <AlertBanner
-                                    type="success"
-                                    title={locale === 'id' ? 'Berhasil' : 'Success'}
-                                    message={flash.success}
-                                    onClose={() => setFlashDismissed(true)}
-                                    className="pointer-events-auto"
-                                />
-                            )}
-                            {flash.error && (
-                                <AlertBanner
-                                    type="error"
-                                    title={locale === 'id' ? 'Terjadi Kesalahan' : 'Error'}
-                                    message={flash.error}
-                                    onClose={() => setFlashDismissed(true)}
-                                    className="pointer-events-auto"
-                                />
-                            )}
-                        </div>
-                    </div>
-                )}
-
                 <main
                     className={cn(
                         'flex-1',
-                        !transparentHeader &&
-                            (!flashDismissed && (flash.success || flash.error)
-                                ? 'pt-3 sm:pt-4'
-                                : 'pt-8 sm:pt-10 lg:pt-12'),
+                        !transparentHeader && 'pt-8 sm:pt-10 lg:pt-12',
                     )}
                 >
                     {children}
@@ -590,7 +543,7 @@ export function PublicLayout({
                                                 </a>
                                             </li>
                                             <li className="pt-1 text-xs leading-relaxed text-white/55">
-                                                {site.address || '583M+PJ9, Garawastu, Kec. Sindang, Kabupaten Majalengka, Jawa Barat 45471'}
+                                                {site.address || 'Jl. Sinom Rahayu, Garawastu, Kec. Sindang, Kabupaten Majalengka, Jawa Barat 45471, Indonesia'}
                                             </li>
                                         </ul>
                                     </div>

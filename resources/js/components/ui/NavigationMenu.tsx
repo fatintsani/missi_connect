@@ -191,43 +191,19 @@ export function DesktopNavigationMenu({ currentUrl }: { currentUrl: string }) {
                 {openMenu === 'programs' && (
                     <div
                         onMouseEnter={cancelClose}
-                        className="absolute top-full left-0 z-50 mt-2.5 w-[560px] rounded-xl border border-white/15 bg-dark-green-900/95 p-4 backdrop-blur-md"
+                        className={cn(
+                            'absolute top-full left-0 z-50 mt-2.5 rounded-xl border border-white/15 bg-dark-green-900/95 p-4 backdrop-blur-md',
+                            navPrograms.length > 0 ? 'w-[560px]' : 'w-[300px]',
+                        )}
                     >
-                        <div className="grid grid-cols-2 gap-2">
-                            {(navPrograms.length > 0
-                                ? navPrograms.slice(0, 5).map((program) => ({
-                                      title: program.title,
-                                      desc: program.summary || program.category,
-                                      href: `/programs/${program.slug}`,
-                                  }))
-                                : [
-                                      {
-                                          title: t.nav.catWorship,
-                                          desc: t.nav.catWorshipDesc,
-                                          href: '/programs?category=Worship+and+Islamic+Activities',
-                                      },
-                                      {
-                                          title: t.nav.catEducation,
-                                          desc: t.nav.catEducationDesc,
-                                          href: '/programs?category=Education',
-                                      },
-                                      {
-                                          title: t.nav.catSocial,
-                                          desc: t.nav.catSocialDesc,
-                                          href: '/programs?category=Social+and+Humanity',
-                                      },
-                                      {
-                                          title: t.nav.catYouth,
-                                          desc: t.nav.catYouthDesc,
-                                          href: '/programs?category=Youth+and+Community',
-                                      },
-                                      {
-                                          title: t.nav.catEmpowerment,
-                                          desc: t.nav.catEmpowermentDesc,
-                                          href: '/programs?category=Empowerment',
-                                      },
-                                  ]
-                            )
+                        <div className={cn('grid gap-2', navPrograms.length > 0 ? 'grid-cols-2' : 'grid-cols-1')}>
+                            {navPrograms
+                                .slice(0, 5)
+                                .map((program) => ({
+                                    title: program.title,
+                                    desc: program.summary || program.category,
+                                    href: `/programs/${program.slug}`,
+                                }))
                                 .concat([
                                     {
                                         title: t.nav.allPrograms,

@@ -7,6 +7,7 @@ use App\Models\ActivityLog;
 use App\Models\Campaign;
 use App\Models\Donation;
 use App\Models\DonationVerification;
+use App\Services\MailNotificationService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -65,7 +66,7 @@ class DonationAdminController extends Controller
             ],
         ]);
 
-        DB::transaction(function () use ($request, $donation, $validated) {
+        $result = DB::transaction(function () use ($request, $donation, $validated) {
             $lockedDonation = Donation::query()
                 ->whereKey($donation->id)
                 ->lockForUpdate()
@@ -104,7 +105,16 @@ class DonationAdminController extends Controller
                 'description' => "Memperbarui status donasi {$lockedDonation->donation_code} dari {$fromStatus} ke {$toStatus}",
                 'ip_address' => $request->ip(),
             ]);
+
+            return [
+                'donation' => $lockedDonation->fresh(),
+                'changed' => $fromStatus !== $toStatus,
+            ];
         });
+
+        if ($result['changed']) {
+            app(MailNotificationService::class)->sendDonationStatusUpdated($result['donation']);
+        }
 
         return back()->with('success', __('messages.donation_verified', ['code' => $donation->donation_code]));
     }

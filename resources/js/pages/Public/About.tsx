@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { useImagePreview } from '@/components/ui/ImagePreview';
 import { PillarsGrid } from '@/components/ui/PillarsGrid';
+import { RichTextContent } from '@/components/ui/RichTextContent';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useI18n } from '@/i18n';
 import type { CmsPage } from '@/types';
@@ -31,11 +32,14 @@ export default function About({ profilePage }: { profilePage: CmsPage | null }) 
                         <h1 className="text-3xl font-bold tracking-tight text-dark-green sm:text-4xl">
                             {t.about.title}
                         </h1>
-                        <p className="text-sm leading-relaxed text-grey sm:text-base">
-                            {locale === 'id' && profilePage?.content
-                                ? profilePage.content
-                                : t.about.defaultContent}
-                        </p>
+                        <RichTextContent
+                            html={
+                                locale === 'id' && profilePage?.content
+                                    ? profilePage.content
+                                    : t.about.defaultContent
+                            }
+                            className="text-sm leading-relaxed text-grey sm:text-base"
+                        />
                     </div>
 
                     <div className="mt-12 grid items-center gap-10 lg:grid-cols-12 lg:gap-12">

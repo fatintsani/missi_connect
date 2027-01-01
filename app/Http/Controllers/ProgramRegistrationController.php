@@ -6,6 +6,7 @@ use App\Models\Event;
 use App\Models\FormField;
 use App\Models\Program;
 use App\Models\Registration;
+use App\Services\MailNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -160,6 +161,8 @@ class ProgramRegistrationController extends Controller
                 'notes' => $validated['notes'] ?? null,
             ]);
         });
+
+        app(MailNotificationService::class)->sendProgramRegistrationCreated($registration);
 
         return redirect()
             ->route('registrations.show', $registration->registration_code)

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Program;
 use App\Models\Registration;
+use App\Services\MailNotificationService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -52,6 +53,9 @@ class RegistrationAdminController extends Controller
             'checked_in' => ['nullable', 'boolean'],
         ]);
 
+        $previousStatus = $registration->status;
+        $previousCheckedIn = $registration->checked_in_at !== null;
+
         $confirmedAt = $registration->confirmed_at;
         if ($validated['status'] === 'confirmed' && ! $confirmedAt) {
             $confirmedAt = now();
@@ -78,6 +82,10 @@ class RegistrationAdminController extends Controller
             'description' => "Memperbarui pendaftaran {$registration->registration_code} menjadi {$registration->status}",
             'ip_address' => $request->ip(),
         ]);
+
+        if ($previousStatus !== $registration->status || (! $previousCheckedIn && $registration->checked_in_at !== null)) {
+            app(MailNotificationService::class)->sendProgramRegistrationUpdated($registration);
+        }
 
         return back()->with('success', __('messages.registration_updated', ['code' => $registration->registration_code]));
     }

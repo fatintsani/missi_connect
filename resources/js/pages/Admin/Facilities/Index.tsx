@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
-import { Edit3, Plus, Trash2 } from 'lucide-react';
+import { Download, Edit3, Plus, Trash2, Upload } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { AdminDataTable } from '@/components/ui/AdminDataTable';
 import { AdminPageHeader } from '@/components/ui/AdminPageHeader';
 import { Badge } from '@/components/ui/Badge';
+import { BulkImportModal } from '@/components/ui/BulkImportModal';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useFeedback } from '@/components/ui/Feedback';
@@ -36,6 +37,7 @@ export default function FacilitiesAdmin({
     const [search, setSearch] = useState(filters.search || '');
     const [modalOpen, setModalOpen] = useState(false);
     const [editing, setEditing] = useState<FacilityItem | null>(null);
+    const [importModalOpen, setImportModalOpen] = useState(false);
 
     const form = useForm({
         name: '',
@@ -172,6 +174,30 @@ export default function FacilitiesAdmin({
                             onChange: (val) => applyFilter({ condition: val }),
                         },
                     ]}
+                    toolbarRight={
+                        <div className="flex items-center gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="icon-sm"
+                                onClick={() => setImportModalOpen(true)}
+                                title="Import CSV"
+                                aria-label="Import CSV"
+                            >
+                                <Upload className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button
+                                href="/admin/facilities/export"
+                                external
+                                variant="info"
+                                size="icon-sm"
+                                title={t.admin.actions.exportCsv}
+                                aria-label={t.admin.actions.exportCsv}
+                            >
+                                <Download className="h-3.5 w-3.5" />
+                            </Button>
+                        </div>
+                    }
                     emptyTitle={t.table.emptyTitle}
                     emptyDescription={t.table.emptyDescription}
                     columns={[
@@ -347,6 +373,24 @@ export default function FacilitiesAdmin({
                     </div>
                 </form>
             </Modal>
+
+            <BulkImportModal
+                open={importModalOpen}
+                onClose={() => setImportModalOpen(false)}
+                title="Import Data Fasilitas"
+                description="Unggah file CSV untuk menambahkan banyak inventaris fasilitas masjid sekaligus."
+                importUrl="/admin/facilities/import"
+                templateUrl="/admin/facilities/template"
+                columnsHint={[
+                    'name',
+                    'category',
+                    'location',
+                    'capacity',
+                    'condition',
+                    'status',
+                    'notes',
+                ]}
+            />
         </AdminLayout>
     );
 }

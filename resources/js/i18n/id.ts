@@ -137,7 +137,7 @@ export const id: DeepString<typeof en> = {
             },
             {
                 q: 'Di mana lokasi Masjid Missi Islam Majalengka?',
-                a: 'Masjid Missi Islam berlokasi di 583M+PJ9, Garawastu, Kec. Sindang, Kabupaten Majalengka, Jawa Barat 45471. Area masjid terbuka untuk jamaah harian, santri, dan musafir.',
+                a: 'Masjid Missi Islam berlokasi di Jl. Sinom Rahayu, Garawastu, Kec. Sindang, Kabupaten Majalengka, Jawa Barat 45471, Indonesia. Area masjid terbuka untuk jamaah harian, santri, dan musafir.',
             },
             {
                 q: 'Bagaimana cara mendaftar program atau kajian di masjid?',

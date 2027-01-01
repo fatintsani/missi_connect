@@ -10,6 +10,7 @@ import { Card } from '@/components/ui/Card';
 import { useFeedback } from '@/components/ui/Feedback';
 import { Checkbox, FileUpload, Input, Select, Textarea } from '@/components/ui/FormControls';
 import { Modal } from '@/components/ui/Modal';
+import { RichTextContent } from '@/components/ui/RichTextContent';
 import { useI18n } from '@/i18n';
 import { formatCurrencyIDR, formatDate } from '@/lib/utils';
 import type { Campaign, CampaignUpdate } from '@/types';
@@ -427,7 +428,10 @@ export default function CampaignsAdmin({ campaigns, categories }: CampaignsAdmin
                                         <p className="text-sm font-bold text-dark-green">
                                             {upd.title}
                                         </p>
-                                        <p className="mt-1 text-xs text-grey">{upd.content}</p>
+                                        <RichTextContent
+                                            html={upd.content}
+                                            className="mt-1 text-xs text-grey"
+                                        />
                                         {upd.published_at && (
                                             <p className="mt-1 text-[11px] text-grey">
                                                 {formatDate(upd.published_at, locale)}

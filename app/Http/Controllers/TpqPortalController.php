@@ -6,6 +6,7 @@ use App\Models\LearningRecord;
 use App\Models\TpqAnnouncement;
 use App\Models\TpqAttendance;
 use App\Models\TpqClass;
+use App\Services\MailNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -152,7 +153,7 @@ class TpqPortalController extends Controller
         $isEnrolled = $tpqClass->students()->where('students.id', (int) $validated['student_id'])->exists();
         abort_unless($isEnrolled, 403, 'Student is not enrolled in this class.');
 
-        LearningRecord::query()->create([
+        $record = LearningRecord::query()->create([
             'student_id' => (int) $validated['student_id'],
             'tpq_class_id' => $tpqClass->id,
             'teacher_id' => $user->teacher?->id ?? $tpqClass->teacher_id,
@@ -161,6 +162,8 @@ class TpqPortalController extends Controller
             'progress_status' => $validated['progress_status'],
             'notes' => $validated['notes'] ?? null,
         ]);
+
+        app(MailNotificationService::class)->sendTpqLearningRecordCreated($record);
 
         return back()->with('success', __('messages.tpq_learning_saved'));
     }

@@ -24,7 +24,7 @@ class ProfileController extends Controller
                 'email' => $user->email,
                 'avatar' => $user->avatar,
                 'roles' => $user->roles->map(fn ($r) => $r->name)->values()->all(),
-                'is_admin' => $user->hasRole(['super-admin', 'cms-admin']),
+                'is_admin' => $user->isAdmin(),
             ],
         ]);
     }

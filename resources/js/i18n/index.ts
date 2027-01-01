@@ -12,7 +12,7 @@ const STORAGE_KEY = 'missi_locale';
 let currentLocale: Locale | null = null;
 const listeners = new Set<(loc: Locale) => void>();
 
-function getInitialLocale(fallback: Locale = 'en'): Locale {
+function getInitialLocale(fallback: Locale = 'id'): Locale {
     if (currentLocale) return currentLocale;
     if (typeof window !== 'undefined') {
         const saved = window.localStorage.getItem(STORAGE_KEY);
@@ -34,7 +34,7 @@ function broadcastLocale(next: Locale) {
  * Safe i18n hook for components rendered outside Inertia's <App /> context (e.g. root providers).
  */
 export function useStandaloneI18n() {
-    const [locale, setLocalState] = useState<Locale>(() => getInitialLocale('en'));
+    const [locale, setLocalState] = useState<Locale>(() => getInitialLocale('id'));
 
     useEffect(() => {
         listeners.add(setLocalState);
@@ -48,7 +48,7 @@ export function useStandaloneI18n() {
 
 export function useI18n() {
     const { props } = usePage<SharedProps>();
-    const serverLocale: Locale = props.locale === 'id' ? 'id' : 'en';
+    const serverLocale: Locale = props.locale === 'en' ? 'en' : 'id';
 
     const [locale, setLocalState] = useState<Locale>(() => getInitialLocale(serverLocale));
 

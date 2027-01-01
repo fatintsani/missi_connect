@@ -13,6 +13,7 @@ import {
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { Reveal } from '@/components/motion/Reveal';
 import { Badge } from '@/components/ui/Badge';
+import { RichTextContent } from '@/components/ui/RichTextContent';
 import { Button } from '@/components/ui/Button';
 import { Checkbox, FileUpload, Input, Select, Textarea } from '@/components/ui/FormControls';
 import { useI18n } from '@/i18n';
@@ -111,9 +112,10 @@ export default function CampaignDetail({ campaign, recentDonors }: CampaignDetai
                                         {campaign.title}
                                     </h1>
 
-                                    <p className="text-base leading-relaxed text-dark-green/90">
-                                        {campaign.summary}
-                                    </p>
+                                    <RichTextContent
+                                        html={campaign.summary}
+                                        className="text-base leading-relaxed text-dark-green/90"
+                                    />
                                 </div>
 
                                 {/* Progress Card */}
@@ -169,9 +171,10 @@ export default function CampaignDetail({ campaign, recentDonors }: CampaignDetai
                                     <h2 className="text-xl font-bold text-dark-green">
                                         {isId ? 'Tentang Kampanye' : 'About This Campaign'}
                                     </h2>
-                                    <p className="whitespace-pre-line text-base leading-relaxed text-grey">
-                                        {campaign.description}
-                                    </p>
+                                    <RichTextContent
+                                        html={campaign.description}
+                                        className="text-base leading-relaxed text-grey"
+                                    />
                                 </div>
 
                                 {/* Campaign Updates */}
@@ -205,9 +208,10 @@ export default function CampaignDetail({ campaign, recentDonors }: CampaignDetai
                                                             </span>
                                                         )}
                                                     </div>
-                                                    <p className="text-sm leading-relaxed text-grey">
-                                                        {upd.content}
-                                                    </p>
+                                                    <RichTextContent
+                                                        html={upd.content}
+                                                        className="text-sm leading-relaxed text-grey"
+                                                    />
                                                 </div>
                                             ))}
                                         </div>

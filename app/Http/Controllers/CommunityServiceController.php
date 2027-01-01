@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Collaboration;
 use App\Models\Volunteer;
+use App\Services\MailNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -51,6 +52,8 @@ class CommunityServiceController extends Controller
                 'status' => 'pending',
             ]);
 
+            app(MailNotificationService::class)->sendCollaborationSubmitted($collab);
+
             return back()->with('success', __('messages.collaboration_submitted', ['code' => $collab->collaboration_code]));
         }
 
@@ -81,6 +84,8 @@ class CommunityServiceController extends Controller
             'motivation' => $validated['motivation'] ?? null,
             'status' => 'pending',
         ]);
+
+        app(MailNotificationService::class)->sendVolunteerSubmitted($volunteer);
 
         return back()->with('success', __('messages.volunteer_submitted', ['code' => $volunteer->application_code]));
     }

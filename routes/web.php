@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\BulkDataAdminController;
 use App\Http\Controllers\Admin\CampaignAdminController;
 use App\Http\Controllers\Admin\CmsController;
 use App\Http\Controllers\Admin\CommunityAdminController;
@@ -125,6 +126,8 @@ Route::prefix('admin')
         // Registrations Management
         Route::get('/registrations', [RegistrationAdminController::class, 'index'])->name('registrations.index');
         Route::get('/registrations/export', [RegistrationAdminController::class, 'export'])->name('registrations.export');
+        Route::get('/registrations/template', [BulkDataAdminController::class, 'templateRegistrations'])->name('registrations.template');
+        Route::post('/registrations/import', [BulkDataAdminController::class, 'importRegistrations'])->name('registrations.import');
         Route::put('/registrations/{registration}', [RegistrationAdminController::class, 'update'])->name('registrations.update');
         Route::delete('/registrations/{registration}', [RegistrationAdminController::class, 'destroy'])->name('registrations.destroy');
 
@@ -138,32 +141,61 @@ Route::prefix('admin')
 
         Route::get('/donations', [DonationAdminController::class, 'index'])->name('donations.index');
         Route::get('/donations/export', [DonationAdminController::class, 'export'])->name('donations.export');
+        Route::get('/donations/template', [BulkDataAdminController::class, 'templateDonations'])->name('donations.template');
+        Route::post('/donations/import', [BulkDataAdminController::class, 'importDonations'])->name('donations.import');
         Route::put('/donations/{donation}/verify', [DonationAdminController::class, 'verify'])->name('donations.verify');
         Route::get('/donations/{donation}/evidence', [DonationAdminController::class, 'evidence'])->name('donations.evidence');
 
         // Community & Volunteers Management
         Route::get('/community', [CommunityAdminController::class, 'index'])->name('community.index');
+        Route::get('/community/volunteers/export', [BulkDataAdminController::class, 'exportVolunteers'])->name('community.volunteers.export');
+        Route::get('/community/volunteers/template', [BulkDataAdminController::class, 'templateVolunteers'])->name('community.volunteers.template');
+        Route::post('/community/volunteers/import', [BulkDataAdminController::class, 'importVolunteers'])->name('community.volunteers.import');
+        Route::get('/community/collaborations/export', [BulkDataAdminController::class, 'exportCollaborations'])->name('community.collaborations.export');
+        Route::get('/community/collaborations/template', [BulkDataAdminController::class, 'templateCollaborations'])->name('community.collaborations.template');
+        Route::post('/community/collaborations/import', [BulkDataAdminController::class, 'importCollaborations'])->name('community.collaborations.import');
         Route::put('/community/volunteers/{volunteer}', [CommunityAdminController::class, 'updateVolunteer'])->name('community.volunteers.update');
         Route::delete('/community/volunteers/{volunteer}', [CommunityAdminController::class, 'destroyVolunteer'])->name('community.volunteers.destroy');
         Route::put('/community/collaborations/{collaboration}', [CommunityAdminController::class, 'updateCollaboration'])->name('community.collaborations.update');
 
         // TPQ Management
         Route::get('/tpq', [TpqAdminController::class, 'index'])->name('tpq.index');
+        Route::get('/tpq/students/export', [BulkDataAdminController::class, 'exportStudents'])->name('tpq.students.export');
+        Route::get('/tpq/students/template', [BulkDataAdminController::class, 'templateStudents'])->name('tpq.students.template');
+        Route::post('/tpq/students/import', [BulkDataAdminController::class, 'importStudents'])->name('tpq.students.import');
+        Route::post('/tpq/students', [TpqAdminController::class, 'storeStudent'])->name('tpq.students.store');
         Route::put('/tpq/students/{student}', [TpqAdminController::class, 'updateStudent'])->name('tpq.students.update');
+        Route::delete('/tpq/students/{student}', [TpqAdminController::class, 'destroyStudent'])->name('tpq.students.destroy');
+        Route::get('/tpq/classes/export', [BulkDataAdminController::class, 'exportClasses'])->name('tpq.classes.export');
+        Route::get('/tpq/classes/template', [BulkDataAdminController::class, 'templateClasses'])->name('tpq.classes.template');
+        Route::post('/tpq/classes/import', [BulkDataAdminController::class, 'importClasses'])->name('tpq.classes.import');
         Route::post('/tpq/classes', [TpqAdminController::class, 'storeClass'])->name('tpq.classes.store');
+        Route::put('/tpq/classes/{tpqClass}', [TpqAdminController::class, 'updateClass'])->name('tpq.classes.update');
+        Route::delete('/tpq/classes/{tpqClass}', [TpqAdminController::class, 'destroyClass'])->name('tpq.classes.destroy');
+        Route::get('/tpq/teachers/export', [BulkDataAdminController::class, 'exportTeachers'])->name('tpq.teachers.export');
+        Route::get('/tpq/teachers/template', [BulkDataAdminController::class, 'templateTeachers'])->name('tpq.teachers.template');
+        Route::post('/tpq/teachers/import', [BulkDataAdminController::class, 'importTeachers'])->name('tpq.teachers.import');
         Route::post('/tpq/teachers', [TpqAdminController::class, 'storeTeacher'])->name('tpq.teachers.store');
+        Route::put('/tpq/teachers/{teacher}', [TpqAdminController::class, 'updateTeacher'])->name('tpq.teachers.update');
+        Route::delete('/tpq/teachers/{teacher}', [TpqAdminController::class, 'destroyTeacher'])->name('tpq.teachers.destroy');
         Route::post('/tpq/announcements', [TpqAdminController::class, 'storeAnnouncement'])->name('tpq.announcements.store');
+        Route::put('/tpq/announcements/{tpqAnnouncement}', [TpqAdminController::class, 'updateAnnouncement'])->name('tpq.announcements.update');
         Route::delete('/tpq/announcements/{tpqAnnouncement}', [TpqAdminController::class, 'destroyAnnouncement'])->name('tpq.announcements.destroy');
 
         // Finance Management
         Route::get('/finance', [FinanceAdminController::class, 'index'])->name('finance.index');
         Route::get('/finance/export', [FinanceAdminController::class, 'export'])->name('finance.export');
+        Route::get('/finance/template', [BulkDataAdminController::class, 'templateFinance'])->name('finance.template');
+        Route::post('/finance/import', [BulkDataAdminController::class, 'importFinance'])->name('finance.import');
         Route::post('/finance', [FinanceAdminController::class, 'store'])->name('finance.store');
         Route::put('/finance/{financialTransaction}', [FinanceAdminController::class, 'update'])->name('finance.update');
         Route::delete('/finance/{financialTransaction}', [FinanceAdminController::class, 'destroy'])->name('finance.destroy');
 
         // Facility Management
         Route::get('/facilities', [FacilityAdminController::class, 'index'])->name('facilities.index');
+        Route::get('/facilities/export', [BulkDataAdminController::class, 'exportFacilities'])->name('facilities.export');
+        Route::get('/facilities/template', [BulkDataAdminController::class, 'templateFacilities'])->name('facilities.template');
+        Route::post('/facilities/import', [BulkDataAdminController::class, 'importFacilities'])->name('facilities.import');
         Route::post('/facilities', [FacilityAdminController::class, 'store'])->name('facilities.store');
         Route::put('/facilities/{facility}', [FacilityAdminController::class, 'update'])->name('facilities.update');
         Route::delete('/facilities/{facility}', [FacilityAdminController::class, 'destroy'])->name('facilities.destroy');
@@ -174,6 +206,9 @@ Route::prefix('admin')
 
         // Users & Roles Management
         Route::get('/users-roles', [UserRoleAdminController::class, 'index'])->name('users-roles.index');
+        Route::get('/users-roles/export', [BulkDataAdminController::class, 'exportUsers'])->name('users-roles.export');
+        Route::get('/users-roles/template', [BulkDataAdminController::class, 'templateUsers'])->name('users-roles.template');
+        Route::post('/users-roles/import', [BulkDataAdminController::class, 'importUsers'])->name('users-roles.import');
         Route::post('/users-roles', [UserRoleAdminController::class, 'store'])->name('users-roles.store');
         Route::post('/users-roles/{user}/avatar', [UserRoleAdminController::class, 'updateAvatar'])->name('users-roles.update-avatar');
         Route::put('/users-roles/{user}/roles', [UserRoleAdminController::class, 'updateRoles'])->name('users-roles.update-roles');

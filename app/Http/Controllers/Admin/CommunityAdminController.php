@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Collaboration;
 use App\Models\Volunteer;
+use App\Services\MailNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -65,6 +66,8 @@ class CommunityAdminController extends Controller
             'admin_notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
+        $previousStatus = $volunteer->status;
+
         $volunteer->update([
             'status' => $validated['status'],
             'admin_notes' => $validated['admin_notes'] ?? $volunteer->admin_notes,
@@ -80,6 +83,10 @@ class CommunityAdminController extends Controller
             'description' => "Memperbarui status relawan {$volunteer->full_name} menjadi {$volunteer->status}",
             'ip_address' => $request->ip(),
         ]);
+
+        if ($previousStatus !== $volunteer->status) {
+            app(MailNotificationService::class)->sendVolunteerStatusUpdated($volunteer);
+        }
 
         return back()->with('success', __('messages.volunteer_updated'));
     }
@@ -109,6 +116,8 @@ class CommunityAdminController extends Controller
             'admin_notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
+        $previousStatus = $collaboration->status;
+
         $collaboration->update([
             'status' => $validated['status'],
             'admin_notes' => $validated['admin_notes'] ?? $collaboration->admin_notes,
@@ -123,6 +132,10 @@ class CommunityAdminController extends Controller
             'description' => "Memperbarui status kolaborasi {$collaboration->organization_name} menjadi {$collaboration->status}",
             'ip_address' => $request->ip(),
         ]);
+
+        if ($previousStatus !== $collaboration->status) {
+            app(MailNotificationService::class)->sendCollaborationStatusUpdated($collaboration);
+        }
 
         return back()->with('success', __('messages.collaboration_updated'));
     }

@@ -139,13 +139,6 @@ export default function TpqRegister({ levels }: { levels: string[] }) {
 
                         {/* Right Column: Full-Width Registration Form */}
                         <div className="lg:col-span-8">
-                            {flash.success && (
-                                <div className="mb-6 flex items-start gap-3 rounded-xl border border-soft-green bg-soft-green/20 p-4 text-sm text-dark-green">
-                                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-dark-green" />
-                                    <p className="font-medium">{flash.success}</p>
-                                </div>
-                            )}
-
                             <form
                                 onSubmit={submit}
                                 className="space-y-8 rounded-2xl border border-grey-border bg-white p-6 sm:p-8"
@@ -275,7 +268,17 @@ export default function TpqRegister({ levels }: { levels: string[] }) {
                                         />
                                         <Input
                                             type="email"
-                                            label="Email (Opsional)"
+                                            label={
+                                                isId
+                                                    ? 'Email Aktif (untuk pengiriman akun)'
+                                                    : 'Active Email (for account credentials)'
+                                            }
+                                            required
+                                            placeholder={
+                                                isId
+                                                    ? 'email@contoh.com'
+                                                    : 'email@example.com'
+                                            }
                                             value={form.data.parent_email}
                                             onChange={(e) =>
                                                 form.setData('parent_email', e.target.value)

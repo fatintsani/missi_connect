@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\MailNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -83,6 +84,14 @@ class UserRoleAdminController extends Controller
 
         $user->roles()->sync($validated['role_ids']);
 
+        $roleNames = Role::query()->whereIn('id', $validated['role_ids'])->pluck('name')->all();
+        app(MailNotificationService::class)->sendWelcomeAccount(
+            user: $user,
+            plainPassword: $validated['password'],
+            roleNames: $roleNames,
+            createdByAdmin: true,
+        );
+
         ActivityLog::query()->create([
             'user_id' => $request->user()->id,
             'action' => 'user.created',
@@ -112,6 +121,14 @@ class UserRoleAdminController extends Controller
         }
 
         $user->roles()->sync($validated['role_ids']);
+
+        $roleNames = Role::query()->whereIn('id', $validated['role_ids'])->pluck('name')->all();
+        app(MailNotificationService::class)->sendWelcomeAccount(
+            user: $user,
+            plainPassword: $validated['password'],
+            roleNames: $roleNames,
+            createdByAdmin: true,
+        );
 
         ActivityLog::query()->create([
             'user_id' => $request->user()->id,

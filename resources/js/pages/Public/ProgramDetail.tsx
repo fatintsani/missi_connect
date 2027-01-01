@@ -5,6 +5,7 @@ import { PublicLayout } from '@/layouts/PublicLayout';
 import { Reveal } from '@/components/motion/Reveal';
 import { Button } from '@/components/ui/Button';
 import { useImagePreview } from '@/components/ui/ImagePreview';
+import { RichTextContent, stripHtmlToText } from '@/components/ui/RichTextContent';
 import { useI18n } from '@/i18n';
 import { formatDate } from '@/lib/utils';
 import type { GalleryItem, MosqueEvent, Program } from '@/types';
@@ -64,18 +65,20 @@ export default function ProgramDetail({ program, relatedEvents, galleries }: Pro
 
                                 <div className="mt-8 space-y-6">
                                     {program.summary && (
-                                        <p className="text-base leading-relaxed text-dark-green/90 sm:text-lg">
-                                            {program.summary}
-                                        </p>
+                                        <RichTextContent
+                                            html={program.summary}
+                                            className="text-base leading-relaxed text-dark-green/90 sm:text-lg"
+                                        />
                                     )}
 
                                     <div className="space-y-3 pt-2">
                                         <h2 className="text-xl font-bold tracking-tight text-dark-green">
                                             {t.programs.descTitle}
                                         </h2>
-                                        <p className="whitespace-pre-line text-base leading-relaxed text-grey">
-                                            {program.description}
-                                        </p>
+                                        <RichTextContent
+                                            html={program.description}
+                                            className="text-base leading-relaxed text-grey"
+                                        />
                                     </div>
 
                                     {program.objectives && (
@@ -83,9 +86,10 @@ export default function ProgramDetail({ program, relatedEvents, galleries }: Pro
                                             <h2 className="text-xl font-bold tracking-tight text-dark-green">
                                                 {t.programs.objectivesTitle}
                                             </h2>
-                                            <p className="whitespace-pre-line text-base leading-relaxed text-grey">
-                                                {program.objectives}
-                                            </p>
+                                            <RichTextContent
+                                                html={program.objectives}
+                                                className="text-base leading-relaxed text-grey"
+                                            />
                                         </div>
                                     )}
                                 </div>
@@ -172,7 +176,7 @@ export default function ProgramDetail({ program, relatedEvents, galleries }: Pro
                                                     className="mt-0.5 h-4 w-4 shrink-0 text-terracotta"
                                                     aria-hidden="true"
                                                 />
-                                                <span>{program.target_participants}</span>
+                                                <span>{stripHtmlToText(program.target_participants)}</span>
                                             </li>
                                         )}
                                         <li className="flex items-start gap-2.5">

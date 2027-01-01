@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from '@inertiajs/react';
 import { ArrowUpRight } from 'lucide-react';
+import { stripHtmlToText } from '@/components/ui/RichTextContent';
 import { cn } from '@/lib/utils';
 
 interface ShowcaseCardProps {
@@ -81,7 +82,7 @@ export function ShowcaseCard({
 
                 {description && (
                     <p className="line-clamp-3 text-sm leading-relaxed text-grey">
-                        {description}
+                        {stripHtmlToText(description)}
                     </p>
                 )}
 

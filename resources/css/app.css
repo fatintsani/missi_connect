@@ -66,6 +66,10 @@
         -webkit-text-stroke: 1px rgba(255, 255, 255, 0.14);
     }
 
+    html[data-theme='dark'] .missi-logo-name {
+        filter: brightness(0) invert(1);
+    }
+
     .missi-ambient-canvas {
         background-color: #F5F1E8;
         background-image:

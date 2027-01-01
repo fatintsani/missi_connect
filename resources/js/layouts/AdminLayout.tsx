@@ -31,7 +31,7 @@ import {
     X,
 } from 'lucide-react';
 import { AccessibilityWidget } from '@/components/ui/AccessibilityWidget';
-import { AlertBanner } from '@/components/ui/Feedback';
+import { useFlashToasts } from '@/components/ui/Feedback';
 import { useI18n } from '@/i18n';
 import { cn, formatDate } from '@/lib/utils';
 import type { SharedProps } from '@/types';
@@ -53,6 +53,8 @@ export function AdminLayout({ title, headerActions, children }: AdminLayoutProps
     const { url, props } = usePage<SharedProps>();
     const { auth, flash, adminNotifications } = props;
     const { locale, setLocale, t } = useI18n();
+
+    useFlashToasts(flash);
 
     const primaryNavItems: NavItem[] = useMemo(
         () => [
@@ -942,24 +944,6 @@ export function AdminLayout({ title, headerActions, children }: AdminLayoutProps
                     </header>
 
                     <main className="flex-1 px-4 pt-5 pb-8 sm:px-6">
-                        {(flash.success || flash.error) && (
-                            <div className="mb-4 space-y-2">
-                                {flash.success && (
-                                    <AlertBanner
-                                        type="success"
-                                        title={locale === 'id' ? 'Berhasil' : 'Success'}
-                                        message={flash.success}
-                                    />
-                                )}
-                                {flash.error && (
-                                    <AlertBanner
-                                        type="error"
-                                        title={locale === 'id' ? 'Terjadi Kesalahan' : 'Error'}
-                                        message={flash.error}
-                                    />
-                                )}
-                            </div>
-                        )}
                         {children}
                     </main>
                 </div>

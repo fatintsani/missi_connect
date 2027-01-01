@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
-import { Download, Edit3, Plus, Trash2 } from 'lucide-react';
+import { Download, Edit3, Plus, Trash2, Upload } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { AdminDataTable } from '@/components/ui/AdminDataTable';
 import { AdminPageHeader } from '@/components/ui/AdminPageHeader';
 import { Badge } from '@/components/ui/Badge';
+import { BulkImportModal } from '@/components/ui/BulkImportModal';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useFeedback } from '@/components/ui/Feedback';
@@ -39,6 +40,7 @@ export default function FinanceAdmin({
     const [search, setSearch] = useState(filters.search || '');
     const [modalOpen, setModalOpen] = useState(false);
     const [editing, setEditing] = useState<FinancialTransactionItem | null>(null);
+    const [importModalOpen, setImportModalOpen] = useState(false);
 
     const form = useForm({
         type: 'income' as 'income' | 'expense',
@@ -193,16 +195,28 @@ export default function FinanceAdmin({
                         },
                     ]}
                     toolbarRight={
-                        <Button
-                            href={exportHref}
-                            external
-                            variant="info"
-                            size="icon-sm"
-                            title={t.admin.actions.exportCsv}
-                            aria-label={t.admin.actions.exportCsv}
-                        >
-                            <Download className="h-3.5 w-3.5" />
-                        </Button>
+                        <div className="flex items-center gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="icon-sm"
+                                onClick={() => setImportModalOpen(true)}
+                                title="Import CSV"
+                                aria-label="Import CSV"
+                            >
+                                <Upload className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button
+                                href={exportHref}
+                                external
+                                variant="info"
+                                size="icon-sm"
+                                title={t.admin.actions.exportCsv}
+                                aria-label={t.admin.actions.exportCsv}
+                            >
+                                <Download className="h-3.5 w-3.5" />
+                            </Button>
+                        </div>
                     }
                     emptyTitle={t.table.emptyTitle}
                     emptyDescription={t.table.emptyDescription}
@@ -394,6 +408,25 @@ export default function FinanceAdmin({
                     </div>
                 </form>
             </Modal>
+
+            <BulkImportModal
+                open={importModalOpen}
+                onClose={() => setImportModalOpen(false)}
+                title="Import Transaksi Keuangan"
+                description="Unggah file CSV untuk mencatat banyak transaksi pemasukan dan pengeluaran sekaligus."
+                importUrl="/admin/finance/import"
+                templateUrl="/admin/finance/template"
+                columnsHint={[
+                    'transaction_date',
+                    'type',
+                    'category',
+                    'title',
+                    'amount',
+                    'reference_number',
+                    'campaign_slug',
+                    'description',
+                ]}
+            />
         </AdminLayout>
     );
 }

@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, KeyRound } from 'lucide-react';
+import { AlertCircle, ChevronLeft, ChevronRight, KeyRound } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { useFlashToasts } from '@/components/ui/Feedback';
 import { Checkbox, Input } from '@/components/ui/FormControls';
 import { useI18n } from '@/i18n';
 import { authenticateWithPasskey, isPasskeySupported } from '@/lib/passkey';
@@ -33,6 +34,7 @@ function GoogleIcon() {
 export default function Login({ initialMode = 'login' }: { initialMode?: 'login' | 'register' | 'forgot' }) {
     const { flash } = usePage<SharedProps>().props;
     const { locale, t } = useI18n();
+    useFlashToasts(flash);
     const [mode, setMode] = useState<'login' | 'register' | 'forgot'>(initialMode);
     const [slide, setSlide] = useState(0);
     const [passkeyBusy, setPasskeyBusy] = useState(false);
@@ -155,26 +157,17 @@ export default function Login({ initialMode = 'login' }: { initialMode?: 'login'
                         <p className="text-sm text-grey">{subheading}</p>
                     </div>
 
-                    {(flash.success || flash.error || passkeyError || activeFormErrors.length > 0) && (
+                    {(passkeyError || activeFormErrors.length > 0) && (
                         <div className="mt-4 space-y-2">
-                            {flash.success && (
-                                <div className="flex items-start gap-2.5 rounded-xl border border-soft-green bg-soft-green-tint px-3.5 py-3 text-xs font-medium leading-relaxed text-dark-green">
-                                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-dark-green" />
-                                    <span>{flash.success}</span>
+                            <div className="flex items-start gap-2.5 rounded-xl border border-red-300 bg-red-50 px-3.5 py-3 text-xs font-medium leading-relaxed text-red-800">
+                                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-700" />
+                                <div className="space-y-1">
+                                    {passkeyError && <p>{passkeyError}</p>}
+                                    {activeFormErrors.map((err, i) => (
+                                        <p key={i}>{err}</p>
+                                    ))}
                                 </div>
-                            )}
-                            {(flash.error || passkeyError || activeFormErrors.length > 0) && (
-                                <div className="flex items-start gap-2.5 rounded-xl border border-red-300 bg-red-50 px-3.5 py-3 text-xs font-medium leading-relaxed text-red-800">
-                                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-700" />
-                                    <div className="space-y-1">
-                                        {flash.error && <p>{flash.error}</p>}
-                                        {passkeyError && <p>{passkeyError}</p>}
-                                        {activeFormErrors.map((err, i) => (
-                                            <p key={i}>{err}</p>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
+                            </div>
                         </div>
                     )}
 

@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
-import { Camera, Plus, ShieldCheck, Trash2 } from 'lucide-react';
+import { Camera, Download, Plus, ShieldCheck, Trash2, Upload } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { AdminDataTable } from '@/components/ui/AdminDataTable';
 import { AdminPageHeader } from '@/components/ui/AdminPageHeader';
 import { Badge } from '@/components/ui/Badge';
+import { BulkImportModal } from '@/components/ui/BulkImportModal';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useFeedback } from '@/components/ui/Feedback';
@@ -41,6 +42,7 @@ export default function UsersRolesAdmin({ users, roles, filters }: UsersRolesAdm
     const [search, setSearch] = useState(filters.search || '');
     const [createModal, setCreateModal] = useState(false);
     const [editingUser, setEditingUser] = useState<UserItem | null>(null);
+    const [importModalOpen, setImportModalOpen] = useState(false);
 
     const createForm = useForm<{
         name: string;
@@ -178,6 +180,30 @@ export default function UsersRolesAdmin({ users, roles, filters }: UsersRolesAdm
                             onChange: (val) => applyFilter({ role: val }),
                         },
                     ]}
+                    toolbarRight={
+                        <div className="flex items-center gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="icon-sm"
+                                onClick={() => setImportModalOpen(true)}
+                                title="Import CSV"
+                                aria-label="Import CSV"
+                            >
+                                <Upload className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button
+                                href="/admin/users-roles/export"
+                                external
+                                variant="info"
+                                size="icon-sm"
+                                title={t.admin.actions.exportCsv}
+                                aria-label={t.admin.actions.exportCsv}
+                            >
+                                <Download className="h-3.5 w-3.5" />
+                            </Button>
+                        </div>
+                    }
                     emptyTitle={t.table.emptyTitle}
                     emptyDescription={t.table.emptyDescription}
                     columns={[
@@ -405,6 +431,16 @@ export default function UsersRolesAdmin({ users, roles, filters }: UsersRolesAdm
                     </form>
                 )}
             </Modal>
+
+            <BulkImportModal
+                open={importModalOpen}
+                onClose={() => setImportModalOpen(false)}
+                title="Import Akun Pengguna"
+                description="Unggah file CSV untuk membuat banyak akun pengguna sekaligus."
+                importUrl="/admin/users-roles/import"
+                templateUrl="/admin/users-roles/template"
+                columnsHint={['name', 'username', 'email', 'password', 'roles']}
+            />
         </AdminLayout>
     );
 }

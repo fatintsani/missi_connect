@@ -11,6 +11,7 @@ use App\Models\HomepageSection;
 use App\Models\Page;
 use App\Models\Program;
 use App\Models\Setting;
+use App\Services\MailNotificationService;
 use App\Services\PrayerScheduleService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -232,11 +233,13 @@ class PublicController extends Controller
 
     public function storeContact(StoreContactMessageRequest $request): RedirectResponse
     {
-        ContactMessage::query()->create([
+        $message = ContactMessage::query()->create([
             ...$request->validated(),
             'status' => 'new',
             'ip_address' => $request->ip(),
         ]);
+
+        app(MailNotificationService::class)->sendContactMessageReceived($message);
 
         return back()->with('success', __('messages.contact_received'));
     }
