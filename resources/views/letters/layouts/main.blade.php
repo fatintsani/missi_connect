@@ -10,7 +10,7 @@
     <style>
         @page {
             size: A4 portrait;
-            margin: 0;
+            margin: 0mm;
         }
 
         * {
@@ -170,7 +170,7 @@
         /* Main Content */
         .letter-body {
             flex: 1 0 auto;
-            padding: 24px 32px 28px 32px;
+            padding: 22px 28px 80px 28px;
         }
 
         /* Formal Letterhead Metadata */
@@ -347,14 +347,14 @@
         }
 
         .footer-address-box {
-            flex: 1 1 65%;
+            flex: 1 1 64%;
             background-color: #EFE7C9;
             color: #2B4218;
-            padding: 13px 18px 13px 28px;
+            padding: 12px 16px 12px 24px;
             display: flex;
             align-items: flex-start;
-            gap: 8px;
-            font-size: 9.5px;
+            gap: 6px;
+            font-size: 9px;
             line-height: 1.45;
         }
 
@@ -364,23 +364,23 @@
         }
 
         .footer-social-box {
-            flex: 0 0 35%;
+            flex: 0 0 36%;
             background-color: #B8532A;
             color: #FFFFFF;
-            border-top-left-radius: 28px;
-            padding: 13px 22px 13px 24px;
+            border-top-left-radius: 26px;
+            padding: 12px 20px 12px 22px;
             display: flex;
             flex-direction: column;
             justify-content: center;
-            gap: 5px;
-            font-size: 9.5px;
+            gap: 4px;
+            font-size: 9px;
         }
 
         .footer-social-top {
             display: flex;
             align-items: center;
             flex-wrap: wrap;
-            gap: 6px;
+            gap: 5px;
         }
 
         .footer-social-label {
@@ -402,7 +402,7 @@
             display: flex;
             align-items: center;
             gap: 6px;
-            padding-left: 72px;
+            padding-left: 66px;
             font-weight: 500;
         }
 
@@ -414,16 +414,32 @@
 
         @media print {
             html, body {
-                background-color: #FFFFFF;
+                width: 100% !important;
+                height: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background-color: #FFFFFF !important;
             }
             .print-toolbar {
                 display: none !important;
             }
             .sheet {
-                margin: 0;
-                box-shadow: none;
-                width: 210mm;
-                min-height: 297mm;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-height: 100vh !important;
+            }
+            .letter-body {
+                padding: 20px 24px 86px 24px !important;
+            }
+            .letter-footer {
+                position: fixed !important;
+                bottom: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                width: 100% !important;
             }
         }
     </style>
