@@ -249,3 +249,22 @@ html[data-theme='dark'] .bg-dark-green .text-ivory\/75 {
     text-decoration: underline;
     text-underline-offset: 2px;
 }
+
+@keyframes tv-marquee {
+    0% {
+        transform: translateX(0%);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+.animate-tv-marquee {
+    display: inline-flex;
+    width: max-content;
+    animation: tv-marquee var(--tv-marquee-duration, 38s) linear infinite;
+}
+
+.animate-tv-marquee:hover {
+    animation-play-state: paused;
+}

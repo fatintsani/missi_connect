@@ -108,7 +108,7 @@ export default function ProfileEdit({ profileUser }: ProfileEditProps) {
                                     src={displayedAvatar}
                                     alt={profileUser.name}
                                     referrerPolicy="no-referrer"
-                                    className="h-28 w-28 rounded-full border-2 border-[#A8C5AE] object-cover shadow-xs"
+                                    className="h-28 w-28 rounded-full border-2 border-[#A8C5AE] object-cover"
                                 />
                             ) : (
                                 <span className="flex h-28 w-28 items-center justify-center rounded-full border-2 border-[#A8C5AE] bg-dark-green text-2xl font-bold text-ivory">
@@ -118,7 +118,7 @@ export default function ProfileEdit({ profileUser }: ProfileEditProps) {
                             <label
                                 title={t.profile.choosePhoto}
                                 aria-label={t.profile.choosePhoto}
-                                className="absolute right-0 bottom-0 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-dark-green text-white shadow-sm transition-transform hover:scale-105"
+                                className="absolute right-0 bottom-0 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-dark-green text-white transition-transform hover:scale-105"
                             >
                                 <Camera className="h-4 w-4" />
                                 <input

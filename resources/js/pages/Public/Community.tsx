@@ -1,6 +1,6 @@
 import React from 'react';
 import { Head } from '@inertiajs/react';
-import { Handshake, HeartHandshake, Megaphone, Sparkles, Users } from 'lucide-react';
+import { Handshake, HeartHandshake, Megaphone, Users } from 'lucide-react';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { Reveal } from '@/components/motion/Reveal';
 import { Button } from '@/components/ui/Button';
@@ -10,7 +10,7 @@ import { ShowcaseCard } from '@/components/ui/ShowcaseCard';
 import { useI18n } from '@/i18n';
 import type { Program } from '@/types';
 
-const divisionIcons = [Megaphone, Users, HeartHandshake, Sparkles];
+const divisionIcons = [Megaphone, Users, HeartHandshake, Handshake];
 
 const divisionThemes = [
     {

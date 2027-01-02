@@ -258,7 +258,7 @@ export function FeedbackProvider({ children }: { children: React.ReactNode }) {
                                 title={toast.title}
                                 message={toast.message || ''}
                                 onClose={() => dismissToast(toast.id)}
-                                className="shadow-lg"
+                                className=""
                             />
                         </motion.div>
                     ))}

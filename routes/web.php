@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\RegistrationAdminController;
 use App\Http\Controllers\Admin\ReportsAdminController;
 use App\Http\Controllers\Admin\SettingsAdminController;
 use App\Http\Controllers\Admin\TpqAdminController;
+use App\Http\Controllers\Admin\TvDisplayAdminController;
 use App\Http\Controllers\Admin\UserRoleAdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CommunityServiceController;
@@ -29,6 +30,7 @@ use App\Http\Controllers\ProgramRegistrationController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\TpqPortalController;
 use App\Http\Controllers\TpqRegistrationController;
+use App\Http\Controllers\TvDisplayController;
 use Illuminate\Support\Facades\Route;
 
 // Locale Switcher
@@ -66,6 +68,10 @@ Route::get('/contact', [PublicController::class, 'contact'])->name('contact');
 Route::post('/contact', [PublicController::class, 'storeContact'])
     ->middleware('throttle:5,1')
     ->name('contact.store');
+
+// Mosque TV Information Display (Public Kiosk)
+Route::get('/tv', [TvDisplayController::class, 'show'])->name('tv.display');
+Route::get('/tv/data', [TvDisplayController::class, 'data'])->name('tv.data');
 
 // Authentication & Passkeys
 Route::middleware('guest')->group(function () {
@@ -236,6 +242,20 @@ Route::prefix('admin')
         Route::get('/galleries', [GalleryAdminController::class, 'index'])->name('galleries.index');
         Route::post('/galleries', [GalleryAdminController::class, 'store'])->name('galleries.store');
         Route::delete('/galleries/{gallery}', [GalleryAdminController::class, 'destroy'])->name('galleries.destroy');
+
+        // TV Display Studio
+        Route::get('/tv-display', [TvDisplayAdminController::class, 'index'])->name('tv-display.index');
+        Route::post('/tv-display/config', [TvDisplayAdminController::class, 'updateConfig'])->name('tv-display.config.update');
+        Route::post('/tv-display/audio', [TvDisplayAdminController::class, 'updateAudio'])->name('tv-display.audio.update');
+        Route::post('/tv-display/slides', [TvDisplayAdminController::class, 'storeSlide'])->name('tv-display.slides.store');
+        Route::post('/tv-display/slides/{slide}', [TvDisplayAdminController::class, 'updateSlide'])->name('tv-display.slides.update');
+        Route::delete('/tv-display/slides/{slide}', [TvDisplayAdminController::class, 'destroySlide'])->name('tv-display.slides.destroy');
+        Route::post('/tv-display/infaq', [TvDisplayAdminController::class, 'storeInfaqCard'])->name('tv-display.infaq.store');
+        Route::post('/tv-display/infaq/{infaqCard}', [TvDisplayAdminController::class, 'updateInfaqCard'])->name('tv-display.infaq.update');
+        Route::delete('/tv-display/infaq/{infaqCard}', [TvDisplayAdminController::class, 'destroyInfaqCard'])->name('tv-display.infaq.destroy');
+        Route::post('/tv-display/tickers', [TvDisplayAdminController::class, 'storeTicker'])->name('tv-display.tickers.store');
+        Route::put('/tv-display/tickers/{ticker}', [TvDisplayAdminController::class, 'updateTicker'])->name('tv-display.tickers.update');
+        Route::delete('/tv-display/tickers/{ticker}', [TvDisplayAdminController::class, 'destroyTicker'])->name('tv-display.tickers.destroy');
 
         // Settings
         Route::get('/settings', [SettingsAdminController::class, 'index'])->name('settings.index');

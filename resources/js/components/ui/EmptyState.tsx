@@ -38,7 +38,7 @@ export function EmptyState({
                 src={resolvedImage}
                 alt={title}
                 loading="lazy"
-                className="mb-4 h-24 w-24 object-contain drop-shadow-xs sm:h-28 sm:w-28"
+                className="mb-4 h-24 w-24 object-contain sm:h-28 sm:w-28"
             />
             <h3 className="text-base font-semibold text-dark-green">{title}</h3>
             <p className="mt-1 max-w-md text-sm text-grey">{description}</p>

@@ -3,8 +3,8 @@ import {
     Accessibility,
     Contrast,
     Moon,
+    PauseCircle,
     RotateCcw,
-    Sparkles,
     Sun,
     Underline,
     X,
@@ -188,7 +188,7 @@ export function AccessibilityWidget() {
                                 {(
                                     [
                                         { key: 'highContrast', label: t.a11y.highContrast, Icon: Contrast },
-                                        { key: 'reducedMotion', label: t.a11y.reducedMotion, Icon: Sparkles },
+                                        { key: 'reducedMotion', label: t.a11y.reducedMotion, Icon: PauseCircle },
                                         { key: 'underlineLinks', label: t.a11y.underlineLinks, Icon: Underline },
                                     ] as const
                                 ).map(({ key, label, Icon }) => {

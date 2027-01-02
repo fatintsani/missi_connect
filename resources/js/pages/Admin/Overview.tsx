@@ -5,11 +5,11 @@ import {
     AudioLines,
     Calendar,
     ChevronDown,
+    Compass,
     KeyRound,
     Mic,
     PanelRight,
     Plus,
-    Sparkles,
     Trash2,
 } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
@@ -863,7 +863,7 @@ export default function Overview({ stats, campaigns = [], recentLogs, recentMess
 
                     <div className="flex items-center gap-2 rounded-full border border-grey-border bg-white/95 px-3 py-2 backdrop-blur-md">
                         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-dark-green text-ivory">
-                            <Sparkles className="h-3.5 w-3.5" />
+                            <Compass className="h-3.5 w-3.5" />
                         </span>
                         <input
                             type="text"

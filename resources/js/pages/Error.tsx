@@ -176,7 +176,7 @@ export default function Error({ status }: ErrorPageProps) {
                 <img
                     src={meta.image}
                     alt={titleText}
-                    className="h-40 w-40 object-contain drop-shadow-sm sm:h-48 sm:w-48"
+                    className="h-40 w-40 object-contain sm:h-48 sm:w-48"
                 />
 
                 <h1 className="mt-4 text-4xl font-bold tracking-tight text-dark-green sm:text-5xl">

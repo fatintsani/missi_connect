@@ -108,7 +108,7 @@ export function PillarsGrid() {
                             src={pillarImage}
                             alt={pillar.name}
                             loading="lazy"
-                            className="pointer-events-none absolute -right-2 -bottom-2 h-24 w-24 object-contain opacity-95 drop-shadow-md transition-transform duration-300 group-hover:scale-110 sm:h-28 sm:w-28"
+                            className="pointer-events-none absolute -right-2 -bottom-2 h-24 w-24 object-contain opacity-95 transition-transform duration-300 group-hover:scale-110 sm:h-28 sm:w-28"
                         />
                     </Link>
                 );

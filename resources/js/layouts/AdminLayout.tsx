@@ -21,6 +21,7 @@ import {
     Image as ImageIcon,
     LogOut,
     Menu,
+    Monitor,
     Pin,
     PinOff,
     Search,
@@ -83,6 +84,7 @@ export function AdminLayout({ title, headerActions, children }: AdminLayoutProps
         () => [
             { label: t.admin.nav.cms, href: '/admin/cms', icon: FileEdit },
             { label: t.admin.nav.galleries, href: '/admin/galleries', icon: ImageIcon },
+            { label: 'TV Display', href: '/admin/tv-display', icon: Monitor },
         ],
         [t],
     );
